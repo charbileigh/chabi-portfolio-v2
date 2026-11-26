@@ -39,3 +39,4 @@ use the editor.
 - Project previews use CDN asset pointers and a separate presentation mapping; preserve screenshot aspect ratios without cropping and identify live captures, source-rendered artwork and repository previews accurately in alt text.
 - Welcome state starts open during SSR and hydration, with the portfolio hidden and inert until dismissal, so the intro is the first visible screen even on hash URLs.
 - Colour mode is shared through a root provider, stored as a browser preference after hydration, and applied using semantic CSS tokens; printed CVs use a light palette regardless of screen mode.
+- Map the legacy serif token and project label utilities to the shared sans-serif family so existing headings, welcome text, and project descriptions remain typographically consistent.

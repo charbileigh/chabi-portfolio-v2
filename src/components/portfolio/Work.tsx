@@ -52,7 +52,7 @@ export function Work() {
                 <p className="mt-2 max-w-[52ch] leading-relaxed text-muted-foreground">{p.blurb}</p>
                 <ul className="mt-4 flex flex-wrap gap-2" aria-label="Topics">
                   {p.tags.map((t) => (
-                    <li key={t} className="rounded-full bg-secondary px-3 py-1 font-mono text-[0.7rem] text-muted-foreground">
+                    <li key={t} className="rounded-full bg-secondary px-3 py-1 font-sans text-[0.7rem] text-muted-foreground">
                       {t}
                     </li>
                   ))}
@@ -90,7 +90,7 @@ export function Work() {
                 onClick={() => setFilter(c)}
               >
                 {c}
-                <span className="font-mono text-[0.65rem] opacity-70">
+                <span className="font-sans text-[0.65rem] opacity-70">
                   {c === "All" ? indexProjects.length : indexProjects.filter((p) => p.category === c).length}
                 </span>
               </Button>
@@ -126,7 +126,7 @@ export function Work() {
               {image && destination && <a href={destination.href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} (new tab)`} className="block overflow-hidden border-b bg-parchment"><img src={image.src} alt={image.alt} width={1200} height={800} loading="lazy" className="block aspect-[3/2] w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]" /></a>}
               <div className="flex flex-1 flex-col p-5">
               <p className="folio">{categoryNote[p.category]}</p>
-              <h4 className="mt-3 font-serif text-2xl leading-tight tracking-[-0.03em]">{p.name}</h4>
+              <h4 className="mt-3 font-sans text-2xl font-medium leading-tight tracking-normal">{p.name}</h4>
               <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">{p.blurb}</p>
               <div className="mt-4 flex gap-4 border-t border-rule-soft pt-3 text-sm font-medium">
                 {p.links.map((l, i) => (

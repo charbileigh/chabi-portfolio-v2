@@ -20,7 +20,7 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
           <p className="eyebrow flex items-center gap-3 welcome-rise" style={{ "--rise-delay": "0s" } as React.CSSProperties}>
             <span className="h-px w-7 bg-primary" /> {profile.fullName}
           </p>
-          <h1 id="hero-title" className="display mt-6 text-[clamp(4.2rem,8vw,7rem)]">
+          <h1 id="hero-title" className="display mt-6 text-4xl sm:text-5xl lg:text-6xl">
             Hi, I’m <em className="text-primary">{profile.nickname}.</em>
           </h1>
           <p className="mt-6 max-w-[54ch] text-[1.08rem] leading-relaxed text-foreground/80">

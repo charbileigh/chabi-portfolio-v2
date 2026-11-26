@@ -16,7 +16,7 @@ export const projectImages: Record<string, { src: string; alt: string }> = {
   "Petal Trace": { src: trace.url, alt: "Petal Trace live app showing coverage statistics and its requirements traceability board." },
   "Rose Query": { src: query.url, alt: "Rose Query live SQL playground showing the database explorer, query editor and results." },
   "Petal Cases": { src: cases.url, alt: "Petal Cases live app showing a test collection and test case editor." },
-  "PINK LOOP E2E": { src: shop.url, alt: "The actual PINK LOOP E2E GitHub repository containing the Playwright test suite." },
+  "Pink Loop e2e": { src: shop.url, alt: "The actual Pink Loop e2e GitHub repository containing the Playwright test suite." },
   "Bunny Burrow": { src: bunny.url, alt: "Bunny Burrow live app with a 25-minute focus timer and its bunny companion." },
   "Petal Pause": { src: mood.url, alt: "Petal Pause live mood journal with mood choices, intensity and daily entry controls." },
   "Petal Studio": { src: studio.url, alt: "Petal Studio live drawing workspace with a heart drawn on the canvas, tools and layers." },

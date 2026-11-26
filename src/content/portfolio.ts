@@ -66,7 +66,7 @@ export const indexProjects: IndexProject[] = [
     ],
   },
   {
-    name: "PINK LOOP E2E",
+    name: "Pink Loop e2e",
     blurb: "Playwright tests for an online shop, from catalogue to checkout.",
     category: "Testing",
     links: [

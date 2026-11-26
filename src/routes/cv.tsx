@@ -22,7 +22,7 @@ export const Route = createFileRoute("/cv")({
   component: CvPage,
 });
 
-const selectedOther = ["Petal Cases", "PINK LOOP E2E", "Bunny Burrow"];
+const selectedOther = ["Petal Cases", "Pink Loop e2e", "Bunny Burrow"];
 
 function CvPage() {
   const others = indexProjects.filter((p) => selectedOther.includes(p.name));
@@ -37,7 +37,7 @@ function CvPage() {
         </Button>
       </div>
 
-      <article className="mx-auto max-w-[860px] bg-card px-10 py-10 text-[0.82rem] leading-relaxed shadow-lift print:max-w-none print:px-0 print:py-0 print:shadow-none sm:px-14">
+      <article className="cv-sheet mx-auto max-w-[860px] bg-card px-10 py-10 text-[0.82rem] leading-relaxed shadow-lift print:max-w-none print:px-0 print:py-0 print:shadow-none sm:px-14">
         <header className="flex flex-wrap items-start justify-between gap-6 border-b pb-6">
           <div>
             <h1 className="display text-5xl">

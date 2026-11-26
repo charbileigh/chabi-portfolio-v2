@@ -80,7 +80,7 @@
   --color-ink-panel: var(--ink-panel);
   --color-ink-panel-foreground: var(--ink-panel-foreground);
   --color-rule-soft: var(--rule-soft);
-  --font-serif: "Newsreader", Georgia, serif;
+  --font-serif: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --shadow-card: var(--shadow-card);
@@ -235,24 +235,13 @@
 [data-swatch="evening-lilac"] { --swatch-paper: oklch(0.405 0.035 300); --swatch-ink: oklch(0.82 0.08 355); }
 [data-swatch="mauve"] { --swatch-paper: oklch(0.405 0.027 325); --swatch-ink: oklch(0.82 0.08 355); }
 
-@font-face {
-  font-family: "Newsreader";
-  src: url("/fonts/newsreader-latin.woff2") format("woff2");
-  font-weight: 400 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Newsreader";
-  src: url("/fonts/newsreader-italic-latin.woff2") format("woff2");
-  font-weight: 400 600;
-  font-style: italic;
-  font-display: swap;
-}
-
 @layer base {
   * {
     border-color: var(--color-border);
+  }
+  /* Keep all text upright, including semantic emphasis and AI-rendered Markdown. */
+  *, *::before, *::after {
+    font-style: normal !important;
   }
   html {
     scroll-behavior: smooth;
@@ -283,14 +272,14 @@
 }
 
 @utility folio {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-foreground);
 }
 @utility eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.68rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -298,8 +287,8 @@
 }
 @utility display {
   font-family: var(--font-serif);
-  letter-spacing: -0.055em;
-  line-height: 0.98;
+  letter-spacing: 0;
+  line-height: 1.12;
 }
 @utility link-underline {
   text-decoration-line: underline;
@@ -393,5 +382,17 @@
     --border: oklch(0.87 0.012 60);
   }
   .no-print { display: none !important; }
+  .cv-sheet { font-size: 0.72rem; line-height: 1.35; }
+  .cv-sheet h1 { font-size: 2rem; }
+  .cv-sheet h3 { font-size: 0.9rem; }
+  .cv-sheet p, .cv-sheet li { font-size: 0.7rem; line-height: 1.3; }
+  .cv-sheet li + li { margin-top: 0.15rem; }
+  .cv-sheet header { padding-bottom: 1rem; }
+  .cv-sheet .mt-6 { margin-top: 1rem; }
+  .cv-sheet .mt-5 { margin-top: 0.75rem; }
+  .cv-sheet .mt-3 { margin-top: 0.5rem; }
+  .cv-sheet aside > section + section { margin-top: 0.6rem; }
+  .cv-sheet aside > section { margin-bottom: 0; }
+  .cv-sheet aside .mt-3 { margin-top: 0.35rem; }
   body { background: white; }
 }

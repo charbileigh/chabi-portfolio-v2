@@ -14,4 +14,5 @@
 - [x] Replace generated project artwork with authentic project previews and check desktop/mobile
 - [x] Add three light shades and three soft dark shades with a shade selector and verify all six
 - [x] Make lilac the default shade and add a publications section (ResearchGate paper)
-- [ ] Update existing repo chabi-portfolio-v2 — blocked: can't push from here; source ZIP provided for user to upload (AI guide needs a server, so GitHub Pages alone won't run it)
+- [x] Update existing repo chabi-portfolio-v2 with the latest portfolio code
+- [x] Reduce the opening heading, replace its font throughout, and give Pink Loop e2e normal casing and typography
