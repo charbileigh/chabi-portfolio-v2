@@ -1,20 +1,29 @@
-# Chabi.lol
+# chabi.lol — portfolio v3
 
-## Run locally
+Portfolio of Mmasechaba Francesca Seopa (Chabi), Technical Systems Analyst in Johannesburg.
 
-Serve the static site from this directory.
+## What's inside
+
+- Flower welcome (plays once per tab session, `?intro=1` to replay, Escape to skip)
+- Selected projects plus a filterable index of every project
+- About, tools and skills, credentials
+- **Ask me** — an AI guide that answers in Chabi's words, only from facts on the site
+- Experience timeline and case studies
+- Recruiter summary and a printable one-page CV at `/cv`
+
+## Editing content
+
+All text lives in `src/content/`:
+
+- `portfolio.ts` — profile, projects, roles, skills, case studies
+- `recruiter.ts` — education and the "At a glance" summary
+- `guide-topics.ts` — hand-written answers the AI guide can draw on
+
+## Running locally
 
 ```sh
-python3 -m http.server 8000
+bun install
+bun run dev
 ```
 
-Open http://localhost:8000/. There is no install or build step. The projects, navigation and disclosures also work with JavaScript disabled. JavaScript adds a flower welcome, subtle section animations and an optional portfolio guide. The welcome plays once per tab session and can be skipped with Enter portfolio or Escape. Select Replay welcome on the home page to watch it again, or use `?intro=1` to preview the entrance on arrival. Reduced-motion preferences show a still flower and name.
-
-## Files
-
-- `index.html` holds page content and project links.
-- `styles.css` controls the layout, colours and type.
-- `script.js` handles the welcome, motion preferences, background guide and direct links to disclosures.
-- `assets/` includes original vector illustrations and self-hosted Newsreader fonts. The font licence is included in `assets/fonts/`.
-
-The repository root is ready to serve on GitHub Pages. All asset references are relative, so the site can also run under a project subpath.
+Note: this version runs a small server for the AI guide, so it needs a host that runs server code (it is hosted on Lovable). A plain GitHub Pages deploy will show the site but the Ask me guide won't answer.
