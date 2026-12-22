@@ -1,5 +1,53 @@
 export type GuideTopic = { terms: string[]; answer: string };
 
+/** Recruiter prompts only; answers are grounded in the shared portfolio fact sheet. */
+export const recruiterQuestionGroups = [
+  {
+    label: "Career & fit",
+    questions: [
+      "Give me a 30-second overview of your background",
+      "How does your experience prepare you for AI forward deployed engineering?",
+      "What is your current role, and how has your career progressed?",
+      "What are your strongest skills for a client-facing technical role?",
+      "What AI work have you done, and what are you still building toward?",
+      "Which industries have you worked in?",
+    ],
+  },
+  {
+    label: "Projects & evidence",
+    questions: [
+      "Which project should a recruiter look at first, and why?",
+      "What did you build in Petal Trace, and what does coverage mean?",
+      "How does Rose Query demonstrate your SQL and data skills?",
+      "How do all five projects connect to your career goal?",
+      "What do Pink Loop e2e and Petal Cases demonstrate?",
+      "Why keep Bunny Burrow if your goal is AI engineering?",
+    ],
+  },
+  {
+    label: "Delivery & problem-solving",
+    questions: [
+      "How do you turn a client request into testable requirements?",
+      "Give an example of how you investigate a production issue",
+      "How do you validate integrations and data quality?",
+      "How do you check a change before and after release?",
+      "How do you work with clients, developers, QA and operations?",
+      "How do you evaluate AI prompts and outputs?",
+    ],
+  },
+  {
+    label: "Education & practical details",
+    questions: [
+      "What qualifications have you completed, and what are you studying now?",
+      "Tell me about your Postgraduate Diploma in Disability Studies",
+      "What is your MCom research about?",
+      "What have you published about generative AI?",
+      "Which certifications do you hold?",
+      "Where are you based, and how can I find your CV or contact you?",
+    ],
+  },
+];
+
 export const guideTopics: GuideTopic[] = [
   {
     "terms": [
@@ -24,7 +72,7 @@ export const guideTopics: GuideTopic[] = [
       "configuration engineer",
       "l2 support"
     ],
-    "answer": "My previous role at Digitata Networks was Configuration Engineer: QA Analyst | L2 Support, from January 2023 to March 2026. I configured workflows, tested APIs and data, and investigated production issues."
+    "answer": "My previous role at Digitata Networks was Technical Support & Quality Assurance Analyst, from January 2023 to March 2026. I tested APIs and data, automated repeatable checks and investigated production issues."
   },
   {
     "terms": [
@@ -92,11 +140,14 @@ export const guideTopics: GuideTopic[] = [
       "degree",
       "education",
       "qualification",
+      "postgraduate",
+      "diploma",
+      "disability",
       "university",
       "bsc",
       "mechatronic"
     ],
-    "answer": "I have a BSc in Mechanical and Mechatronic Engineering from the University of Cape Town, where I’m also completing my MCom in Information Systems."
+    "answer": "I have a BSc in Mechanical and Mechatronic Engineering and a Postgraduate Diploma in Disability Studies from the University of Cape Town, where I’m also completing my MCom in Information Systems."
   },
   {
     "terms": [
@@ -150,10 +201,15 @@ export const guideTopics: GuideTopic[] = [
       "project",
       "petal trace",
       "rose query",
+      "pink loop",
+      "petal cases",
+      "bunny burrow",
+      "forward deployed",
+      "career goal",
       "demo",
       "portfolio"
     ],
-    "answer": "Petal Trace connects requirements, test cases and defects. Rose Query is a practice space for SQLite. You can try both live in Selected projects."
+    "answer": "My five projects show the foundations I’m building toward AI forward deployed engineering, not finished AI systems. Petal Trace turns requirements into testable checks; Rose Query develops SQL and data understanding; Pink Loop e2e validates a complete user journey; Petal Cases supports repeatable evaluation; and Bunny Burrow keeps delivery focused on an everyday user need."
   },
   {
     "terms": [

@@ -2,7 +2,7 @@ import { ArrowDown, ArrowRight, FileText, MapPin, RotateCcw } from "lucide-react
 import { Link } from "@tanstack/react-router";
 import cosmos from "@/assets/cosmos.svg";
 import { Button } from "@/components/ui/button";
-import { currentRole, indexProjects, featuredProjects, profile } from "@/content/portfolio";
+import { currentRole, indexProjects, featuredProjects, portfolioNarrative, profile } from "@/content/portfolio";
 
 const facts = [
   { value: "4+", label: "years in software" },
@@ -28,8 +28,7 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
             a workflow, an API call or a database record to see how the system actually works.
           </p>
           <p className="mt-3 max-w-[54ch] leading-relaxed text-muted-foreground">
-            I work on telecoms and IoT platforms. Outside work, I build small browser tools and research how teams test
-            software in Scrum.
+            {portfolioNarrative.introduction}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button asChild variant="hero" size="lg">

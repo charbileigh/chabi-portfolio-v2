@@ -11,6 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CvRouteImport } from './routes/cv'
+import { Route as ProjectsBunnyBurrowRouteImport } from './routes/projects.bunny-burrow'
+import { Route as ProjectsPetalTraceRouteImport } from './routes/projects.petal-trace'
+import { Route as ProjectsPinkLoopRouteImport } from './routes/projects.pink-loop'
+import { Route as ProjectsRoseQueryRouteImport } from './routes/projects.rose-query'
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +27,26 @@ const CvRoute = CvRouteImport.update({
   path: '/cv',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsBunnyBurrowRoute = ProjectsBunnyBurrowRouteImport.update({
+  id: '/projects/bunny-burrow',
+  path: '/projects/bunny-burrow',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsPetalTraceRoute = ProjectsPetalTraceRouteImport.update({
+  id: '/projects/petal-trace',
+  path: '/projects/petal-trace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsPinkLoopRoute = ProjectsPinkLoopRouteImport.update({
+  id: '/projects/pink-loop',
+  path: '/projects/pink-loop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsRoseQueryRoute = ProjectsRoseQueryRouteImport.update({
+  id: '/projects/rose-query',
+  path: '/projects/rose-query',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAskRoute = ApiPublicAskRouteImport.update({
   id: '/api/public/ask',
   path: '/api/public/ask',
@@ -32,30 +56,68 @@ const ApiPublicAskRoute = ApiPublicAskRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
+  '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
+  '/projects/petal-trace': typeof ProjectsPetalTraceRoute
+  '/projects/pink-loop': typeof ProjectsPinkLoopRoute
+  '/projects/rose-query': typeof ProjectsRoseQueryRoute
   '/api/public/ask': typeof ApiPublicAskRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
+  '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
+  '/projects/petal-trace': typeof ProjectsPetalTraceRoute
+  '/projects/pink-loop': typeof ProjectsPinkLoopRoute
+  '/projects/rose-query': typeof ProjectsRoseQueryRoute
   '/api/public/ask': typeof ApiPublicAskRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
+  '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
+  '/projects/petal-trace': typeof ProjectsPetalTraceRoute
+  '/projects/pink-loop': typeof ProjectsPinkLoopRoute
+  '/projects/rose-query': typeof ProjectsRoseQueryRoute
   '/api/public/ask': typeof ApiPublicAskRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cv' | '/api/public/ask'
+  fullPaths:
+    | '/'
+    | '/cv'
+    | '/projects/bunny-burrow'
+    | '/projects/petal-trace'
+    | '/projects/pink-loop'
+    | '/projects/rose-query'
+    | '/api/public/ask'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cv' | '/api/public/ask'
-  id: '__root__' | '/' | '/cv' | '/api/public/ask'
+  to:
+    | '/'
+    | '/cv'
+    | '/projects/bunny-burrow'
+    | '/projects/petal-trace'
+    | '/projects/pink-loop'
+    | '/projects/rose-query'
+    | '/api/public/ask'
+  id:
+    | '__root__'
+    | '/'
+    | '/cv'
+    | '/projects/bunny-burrow'
+    | '/projects/petal-trace'
+    | '/projects/pink-loop'
+    | '/projects/rose-query'
+    | '/api/public/ask'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CvRoute: typeof CvRoute
+  ProjectsBunnyBurrowRoute: typeof ProjectsBunnyBurrowRoute
+  ProjectsPetalTraceRoute: typeof ProjectsPetalTraceRoute
+  ProjectsPinkLoopRoute: typeof ProjectsPinkLoopRoute
+  ProjectsRoseQueryRoute: typeof ProjectsRoseQueryRoute
   ApiPublicAskRoute: typeof ApiPublicAskRoute
 }
 
@@ -75,6 +137,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CvRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects/bunny-burrow': {
+      id: '/projects/bunny-burrow'
+      path: '/projects/bunny-burrow'
+      fullPath: '/projects/bunny-burrow'
+      preLoaderRoute: typeof ProjectsBunnyBurrowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/petal-trace': {
+      id: '/projects/petal-trace'
+      path: '/projects/petal-trace'
+      fullPath: '/projects/petal-trace'
+      preLoaderRoute: typeof ProjectsPetalTraceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/pink-loop': {
+      id: '/projects/pink-loop'
+      path: '/projects/pink-loop'
+      fullPath: '/projects/pink-loop'
+      preLoaderRoute: typeof ProjectsPinkLoopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/rose-query': {
+      id: '/projects/rose-query'
+      path: '/projects/rose-query'
+      fullPath: '/projects/rose-query'
+      preLoaderRoute: typeof ProjectsRoseQueryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ask': {
       id: '/api/public/ask'
       path: '/api/public/ask'
@@ -88,6 +178,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CvRoute: CvRoute,
+  ProjectsBunnyBurrowRoute: ProjectsBunnyBurrowRoute,
+  ProjectsPetalTraceRoute: ProjectsPetalTraceRoute,
+  ProjectsPinkLoopRoute: ProjectsPinkLoopRoute,
+  ProjectsRoseQueryRoute: ProjectsRoseQueryRoute,
   ApiPublicAskRoute: ApiPublicAskRoute,
 }
 export const routeTree = rootRouteImport

@@ -12,16 +12,16 @@ import { Work } from "@/components/portfolio/Work";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Chabi Seopa · Systems, software & quality" },
+      { title: "Chabi Seopa · Systems, data & AI delivery" },
       {
         name: "description",
         content:
-          "Mmasechaba Justicia Francesca Seopa (Chabi), Technical Systems Analyst in Johannesburg. Software projects, Scrum testing research and work on telecoms, IoT and AI delivery.",
+          "Chabi Seopa is a Technical Systems Analyst working toward AI forward deployed engineering. Explore five projects spanning requirements, data, testing and user-focused delivery.",
       },
-      { property: "og:title", content: "Chabi Seopa · Systems, software & quality" },
+      { property: "og:title", content: "Chabi Seopa · Systems, data & AI delivery" },
       {
         property: "og:description",
-        content: "Technical Systems Analyst in Johannesburg — projects, research and experience. Ask the AI guide anything about my work.",
+        content: "Five projects showing the requirements, data, testing and user-focused delivery foundations behind Chabi’s AI forward deployed engineering goal.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

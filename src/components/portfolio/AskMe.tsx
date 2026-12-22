@@ -15,6 +15,7 @@ import {
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Button } from "@/components/ui/button";
 import { suggestedQuestions } from "@/content/portfolio";
+import { recruiterQuestionGroups } from "@/content/guide-topics";
 import { FlowerMark } from "./FlowerMark";
 import { Reveal } from "./Reveal";
 
@@ -51,9 +52,33 @@ export function AskMe() {
             Ask about my <em className="text-primary">background</em>
           </h2>
           <p className="mt-5 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
-            An AI guide that answers from what’s on this site — my roles, research, tools and projects. For anything else,
-            email me.
+            Explore my experience, delivery approach and path toward AI forward deployed engineering. Choose a recruiter
+            question below, ask your own, or follow up on an answer. The guide uses only my public portfolio facts.
           </p>
+          <div className="mt-7 space-y-2">
+            <p className="mb-3 text-sm font-semibold">24 recruiter questions</p>
+            {recruiterQuestionGroups.map((group) => (
+              <details key={group.label} className="rounded-lg border bg-card">
+                <summary className="cursor-pointer px-4 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
+                  {group.label}
+                </summary>
+                <div className="flex flex-col gap-1 border-t p-2">
+                  {group.questions.map((question) => (
+                    <Button
+                      key={question}
+                      variant="ghost"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => ask(question)}
+                      className="h-auto justify-start whitespace-normal py-2 text-left text-xs leading-relaxed"
+                    >
+                      {question}
+                    </Button>
+                  ))}
+                </div>
+              </details>
+            ))}
+          </div>
         </Reveal>
 
         <Reveal delay={100}>
@@ -83,7 +108,7 @@ export function AskMe() {
               )}
             </div>
 
-            <Conversation className="flex-1">
+            <Conversation className="min-h-0 flex-1">
               <ConversationContent className="gap-6 px-5 py-6">
                 {messages.length === 0 ? (
                   <div className="flex h-full flex-col justify-end gap-4 pt-10">
@@ -92,7 +117,7 @@ export function AskMe() {
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {suggestedQuestions.map((q) => (
-                        <Button key={q} variant="petal" size="pill" onClick={() => ask(q)}>
+                        <Button key={q} variant="petal" size="pill" disabled={busy} onClick={() => ask(q)}>
                           {q}
                         </Button>
                       ))}

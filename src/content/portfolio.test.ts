@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerQuestion, findProjects, indexProjects } from "./portfolio";
+import { answerQuestion, featuredProjects, findProjects, indexProjects, projectCaseStudies } from "./portfolio";
 import { publications } from "./recruiter";
 
 describe("Ask me guide", () => {
@@ -18,6 +18,16 @@ describe("Ask me guide", () => {
 });
 
 describe("Project discovery", () => {
+  it("prioritises delivery and data projects while retaining Bunny Burrow", () => {
+    expect([...featuredProjects, ...indexProjects].map((p) => p.name)).toEqual([
+      "Petal Trace", "Rose Query", "Pink Loop e2e", "Petal Cases", "Bunny Burrow",
+    ]);
+  });
+  it("excludes the previous portfolio and unrelated demos from discovery", () => {
+    for (const name of ["original edition", "Petal Pause", "Petal Studio", "Pink Margins", "Coming Soon", "Petal Pops", "CSS Bear Art", "Control room"]) {
+      expect(findProjects(name, "All")).toEqual([]);
+    }
+  });
   it("finds projects by name regardless of case or surrounding whitespace", () => {
     expect(findProjects("  BUNNY  ", "All").map((p) => p.name)).toEqual(["Bunny Burrow"]);
   });
@@ -30,6 +40,30 @@ describe("Project discovery", () => {
   });
   it("returns no results for unmatched input", () => {
     expect(findProjects("nonexistentproject", "All")).toEqual([]);
+  });
+});
+
+describe("Project case studies", () => {
+  it("adds case-study links for Pink Loop e2e and Bunny Burrow but not Petal Cases", () => {
+    expect(indexProjects.find((project) => project.name === "Pink Loop e2e")?.caseStudyPath).toBe("/projects/pink-loop");
+    expect(indexProjects.find((project) => project.name === "Bunny Burrow")?.caseStudyPath).toBe("/projects/bunny-burrow");
+    expect(indexProjects.find((project) => project.name === "Petal Cases")?.caseStudyPath).toBeUndefined();
+  });
+  it("gives both featured projects a complete, evidence-led case study", () => {
+    const studies = Object.values(projectCaseStudies);
+    expect(studies.map((study) => study.projectName)).toEqual(["Petal Trace", "Rose Query", "Pink Loop e2e", "Bunny Burrow"]);
+
+    for (const project of featuredProjects) {
+      const study = studies.find((candidate) => candidate.projectName === project.name);
+      if (!study) throw new Error(`Missing case study for ${project.name}`);
+      expect(project.caseStudyPath).toMatch(/^\/projects\//);
+      expect(study.problem.length).toBeGreaterThan(40);
+      expect(study.contribution.length).toBeGreaterThan(40);
+      expect(study.outcome.length).toBeGreaterThan(40);
+      expect(study.aiConnection).toContain("AI");
+      expect(study.tools.length).toBeGreaterThan(0);
+      expect(study.evidence.length).toBeGreaterThan(0);
+    }
   });
 });
 

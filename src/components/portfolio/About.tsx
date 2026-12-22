@@ -1,5 +1,5 @@
 import { Award, BookOpen, GraduationCap, MapPin } from "lucide-react";
-import { credentials, profile, toolbox } from "@/content/portfolio";
+import { credentials, portfolioNarrative, profile, toolbox } from "@/content/portfolio";
 import { education, publications } from "@/content/recruiter";
 import { Reveal } from "./Reveal";
 
@@ -47,8 +47,9 @@ export function About() {
           </Reveal>
           <Reveal className="mt-7 space-y-4 leading-[1.75] text-muted-foreground" delay={80}>
             <p>
-              I studied at the University of Cape Town, where I earned my BSc in Mechanical and Mechatronic Engineering.
-              Working across development, QA and support gave me different ways to look at the same problem. A change can
+              I studied at the University of Cape Town, where I earned my BSc in Mechanical and Mechatronic Engineering
+              and later completed a Postgraduate Diploma in Disability Studies. Working across development, QA and support
+              gave me different ways to look at the same problem. A change can
               make sense on a diagram and still do something unexpected when real data moves through it.
             </p>
             <p>
@@ -57,8 +58,7 @@ export function About() {
               change.
             </p>
             <p>
-              On the creative side, I like a bit of pink and building things I can actually use. That’s where projects like
-              Bunny Burrow, my offline focus timer, and Petal Studio, my drawing app, fit in.
+              {portfolioNarrative.background}
             </p>
           </Reveal>
 

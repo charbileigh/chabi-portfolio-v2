@@ -7,9 +7,13 @@ export const colourShades = [
   { id: "paper", name: "Paper", dark: false },
   { id: "petal", name: "Petal", dark: false },
   { id: "lilac", name: "Lilac", dark: false },
+  { id: "peach", name: "Peach sorbet", dark: false },
+  { id: "buttercream", name: "Buttercream", dark: false },
   { id: "rose", name: "Dusk rose", dark: true },
   { id: "evening-lilac", name: "Evening lilac", dark: true },
   { id: "mauve", name: "Soft mauve", dark: true },
+  { id: "blue-hour", name: "Blue hour", dark: true },
+  { id: "cocoa", name: "Cocoa bloom", dark: true },
 ] as const;
 type Shade = (typeof colourShades)[number]["id"];
 export function resolveShade(value: string | null): Shade {

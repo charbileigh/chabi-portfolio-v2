@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Github, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,6 +7,7 @@ import {
   featuredProjects,
   findProjects,
   indexProjects,
+  portfolioNarrative,
   projectCategories,
   type ProjectCategory,
 } from "@/content/portfolio";
@@ -16,8 +18,6 @@ import { projectImages } from "./project-images";
 const categoryNote: Record<ProjectCategory, string> = {
   Testing: "Testing & quality",
   Tools: "Everyday tools",
-  Web: "Web & layout",
-  Play: "Play & art",
 };
 
 export function Work() {
@@ -30,7 +30,7 @@ export function Work() {
 
   return (
     <section id="work" aria-labelledby="work-title" className="wrap py-20 md:py-28">
-      <SectionHeading number="01" label="Work" id="work-title" title="Selected projects" aside="Two tools you can try in your browser, then everything else I’ve made." />
+      <SectionHeading number="01" label="Work" id="work-title" title="Selected projects" aside={portfolioNarrative.projects} />
 
       <div className="grid gap-10 md:grid-cols-2">
         {featuredProjects.map((p, i) => {
@@ -50,6 +50,9 @@ export function Work() {
                 <p className="eyebrow">{p.category}</p>
                 <h3 className="mt-2 text-[clamp(2rem,3vw,2.7rem)] leading-tight tracking-[-0.045em]">{p.name}</h3>
                 <p className="mt-2 max-w-[52ch] leading-relaxed text-muted-foreground">{p.blurb}</p>
+                <p className="mt-4 max-w-[52ch] border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-foreground/80">
+                  <span className="font-semibold text-primary">Toward AI delivery: </span>{p.careerLink}
+                </p>
                 <ul className="mt-4 flex flex-wrap gap-2" aria-label="Topics">
                   {p.tags.map((t) => (
                     <li key={t} className="rounded-full bg-secondary px-3 py-1 font-sans text-[0.7rem] text-muted-foreground">
@@ -57,7 +60,10 @@ export function Work() {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-5 flex items-center gap-5 text-sm font-medium">
+                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
+                  <Link to={p.caseStudyPath} aria-label={`Read the ${p.name} case study`} className="inline-flex items-center gap-1 text-primary link-underline">
+                    Read case study <ArrowUpRight className="size-3.5" />
+                  </Link>
                   <a href={p.demo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary link-underline">
                     Live demo <ArrowUpRight className="size-3.5" />
                     <span className="sr-only">for {p.name} (new tab)</span>
@@ -76,8 +82,8 @@ export function Work() {
       <div className="mt-24">
         <Reveal className="flex flex-wrap items-end justify-between gap-4 border-t pt-8">
           <div>
-            <h3 className="text-3xl tracking-[-0.04em]">More projects</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Small apps, test suites and experiments.</p>
+            <h3 className="text-3xl tracking-[-0.04em]">Supporting projects</h3>
+            <p className="mt-1 max-w-[60ch] text-sm text-muted-foreground">{portfolioNarrative.supporting}</p>
           </div>
           <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
             {projectCategories.map((c) => (
@@ -127,8 +133,12 @@ export function Work() {
               <div className="flex flex-1 flex-col p-5">
               <p className="folio">{categoryNote[p.category]}</p>
               <h4 className="mt-3 font-sans text-2xl font-medium leading-tight tracking-normal">{p.name}</h4>
-              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">{p.blurb}</p>
-              <div className="mt-4 flex gap-4 border-t border-rule-soft pt-3 text-sm font-medium">
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{p.blurb}</p>
+              <p className="mt-3 flex-1 border-l-2 border-primary/40 pl-3 text-xs leading-relaxed text-foreground/80">
+                <span className="font-semibold text-primary">Toward AI delivery: </span>{p.careerLink}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-4 border-t border-rule-soft pt-3 text-sm font-medium">
+                {p.caseStudyPath && <Link to={p.caseStudyPath} aria-label={`Read the ${p.name} case study`} className="inline-flex items-center gap-1 text-primary link-underline">Case study <ArrowUpRight className="size-3.5" /></Link>}
                 {p.links.map((l, i) => (
                   <a
                     key={l.label}

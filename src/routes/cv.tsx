@@ -63,7 +63,8 @@ function CvPage() {
           <p className="text-[0.9rem] text-foreground/85">
             Technical Systems Analyst with 4+ years across development, QA, configuration and L2 support on telecoms and
             IoT platforms. I turn business needs into specifications, trace issues through APIs, logs and databases, and
-            verify releases against the original requirements. Currently completing an MCom researching testing in Scrum.
+            verify releases against requirements. My goal is AI forward deployed engineering: combining client discovery,
+            data understanding and rigorous testing to deliver AI solutions people can trust.
           </p>
         </section>
 
@@ -143,18 +144,18 @@ function CvPage() {
               ))}
             </section>
             <section>
-              <h2 className="eyebrow border-b pb-1.5">Selected projects</h2>
+              <h2 className="eyebrow border-b pb-1.5">Projects toward AI delivery</h2>
               <ul className="mt-3 space-y-2">
                 {featuredProjects.map((p) => (
                   <li key={p.name}>
                     <span className="font-semibold">{p.name}</span>
-                    <span className="text-xs text-muted-foreground"> — {p.category}</span>
+                    <span className="text-xs text-muted-foreground"> — {p.cvSummary}</span>
                   </li>
                 ))}
                 {others.map((p) => (
                   <li key={p.name}>
                     <span className="font-semibold">{p.name}</span>
-                    <span className="text-xs text-muted-foreground"> — {p.blurb}</span>
+                    <span className="text-xs text-muted-foreground"> — {p.cvSummary}</span>
                   </li>
                 ))}
               </ul>
