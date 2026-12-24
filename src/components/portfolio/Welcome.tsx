@@ -58,7 +58,7 @@ export function Welcome({ open, replay, onClose }: { open: boolean; replay: bool
       if (e.key === "Escape") dismiss();
     };
     window.addEventListener("keydown", onKey);
-    const timer = replay ? undefined : window.setTimeout(dismiss, 0);
+    const timer = replay ? undefined : window.setTimeout(dismiss, 1800);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);

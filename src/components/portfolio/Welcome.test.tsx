@@ -25,12 +25,14 @@ describe("Welcome entry", () => {
     expect(result.current.replay).toBe(true);
   });
 
-  it("automatically dismisses in 0.2 seconds including the exit", () => {
+  it("automatically dismisses in 2 seconds including the exit", () => {
     vi.useFakeTimers();
     const close = vi.fn();
     render(<Welcome open replay={false} onClose={close} />);
     expect(screen.getByRole("dialog")).not.toHaveClass("welcome-leaving");
-    act(() => { vi.advanceTimersByTime(0); });
+    act(() => { vi.advanceTimersByTime(1799); });
+    expect(screen.getByRole("dialog")).not.toHaveClass("welcome-leaving");
+    act(() => { vi.advanceTimersByTime(1); });
     expect(screen.getByRole("dialog")).toHaveClass("welcome-leaving");
     expect(close).not.toHaveBeenCalled();
     act(() => { vi.advanceTimersByTime(199); });

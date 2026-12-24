@@ -6,11 +6,12 @@ function Task({ x, y, lines }: { x: number; y: number; lines: [string, string] }
   return <g><rect x={x} y={y} width="160" height="74" rx="10" fill="var(--secondary)" stroke="var(--foreground)" strokeWidth="1.5" />{lines.map((line, i) => <text key={line} x={x + 80} y={y + 30 + i * 21} textAnchor="middle" fontSize="15">{line}</text>)}</g>;
 }
 
-export function BpmnDiagram({ name, process }: { name: string; process: ProjectProcess }) {
+export function BpmnDiagram({ name, process, headingLevel = 3, note = 'Simplified BPMN process view of the current implementation.' }: { name: string; process: Omit<ProjectProcess, 'ai'>; headingLevel?: 3 | 4; note?: string }) {
+  const Heading = headingLevel === 4 ? 'h4' : 'h3';
   const title = `${name} · BPMN workflow`;
   const arrow = `${process.id}-arrow`;
   return <figure className="overflow-hidden rounded-xl border bg-card">
-    <figcaption className="border-b p-5"><h3 className="text-xl font-medium">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Simplified BPMN process view of the current implementation. One process pool, responsibility lanes and an exclusive decision with a retry path; not an executable BPMN model.</p></figcaption>
+    <figcaption className="border-b p-5"><Heading className="text-xl font-medium">{title}</Heading><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{note} One process pool, responsibility lanes and an exclusive decision with a retry path; not an executable BPMN model.</p></figcaption>
     <TransformWrapper minScale={0.75} maxScale={3} initialScale={1} smooth={true} wheel={{ step: 0.0015 }} doubleClick={{ disabled: true }}>
       {({ zoomIn, zoomOut, resetTransform }) => <>
         <div className="flex flex-wrap items-center gap-2 border-b px-4 py-3">

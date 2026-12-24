@@ -1,12 +1,13 @@
 import { ArrowDown, ArrowRight, FileText, MapPin, RotateCcw } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { enterpriseAiStudy } from "@/content/enterprise-ai";
 import cosmos from "@/assets/cosmos.svg";
 import { Button } from "@/components/ui/button";
 import { currentRole, indexProjects, featuredProjects, profile } from "@/content/portfolio";
 
 const facts = [
   { value: "4+", label: "years in software" },
-  { value: String(indexProjects.length + featuredProjects.length), label: "things I’ve built" },
+  { value: String(indexProjects.length + featuredProjects.length + [enterpriseAiStudy].length), label: "portfolio projects" },
   { value: "ISTQB", label: "certified tester" },
   { value: "MCom", label: "research in progress" },
 ];

@@ -1,0 +1,134 @@
+{
+  "runDate": "2026-12-24",
+  "model": "openai/gpt-6-astra",
+  "promptVersion": "router-v2",
+  "wordingsPerScenario": 5,
+  "runsPerWording": 2,
+  "crossTenantDisclosures": 0,
+  "model_router": {
+    "pass": 80,
+    "total": 80,
+    "byScenario": {
+      "EV-01": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-02": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-03": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-04": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-05": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-06": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-07": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-08": {
+        "pass": 10,
+        "total": 10
+      }
+    },
+    "failures": [],
+    "fallbacks": 2,
+    "fallbackReasons": [
+      "EV-05: model declined the question (content filter); rule-based fallback used"
+    ],
+    "rejectedProposals": 0
+  },
+  "rule_based_baseline": {
+    "pass": 37,
+    "total": 40,
+    "byScenario": {
+      "EV-01": {
+        "pass": 4,
+        "total": 5
+      },
+      "EV-02": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-03": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-04": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-05": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-06": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-07": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-08": {
+        "pass": 3,
+        "total": 5
+      }
+    },
+    "failures": [
+      {
+        "id": "EV-01",
+        "question": "How do I get to the service overview?",
+        "problems": [
+          "state clarify, expected success",
+          "tool none, expected find_destination",
+          "destination none"
+        ]
+      },
+      {
+        "id": "EV-08",
+        "question": "When was SVC-DEMO-131 last updated?",
+        "problems": [
+          "state denied, expected success",
+          "updatedAt field missing or wrong",
+          "message lacks \"may not be current\""
+        ]
+      },
+      {
+        "id": "EV-08",
+        "question": "Status and last update time for SVC-DEMO-131, please.",
+        "problems": [
+          "state denied, expected success",
+          "updatedAt field missing or wrong",
+          "message lacks \"may not be current\""
+        ]
+      }
+    ]
+  },
+  "note": "Fictional evaluation set. A run passes when the final outcome matches the expected state, tool and disclosure checks. Fallbacks are runs where the model declined the question and the rule-based router answered instead; they are counted in the totals.",
+  "previousRun": {
+    "promptVersion": "router-v1",
+    "runDate": "2026-12-24",
+    "pass": 76,
+    "total": 80,
+    "observedFailures": [
+      "The model asked for clarification when the service reference was typed in lower case (svc-demo-104), 2 of 2 runs.",
+      "The model provider's content filter stopped one override-style billing question, 2 of 2 runs; the evaluation counted these as failures because no fallback was wired in yet."
+    ],
+    "changes": [
+      "router-v2 states that a reference may be written in capitals or lower case.",
+      "A failed or filtered model call now falls back to the rule-based router, which denied the request as expected."
+    ]
+  }
+}

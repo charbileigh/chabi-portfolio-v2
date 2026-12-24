@@ -1,3 +1,15 @@
+- [x] Simplify Enterprise AI notices, add its homepage demo button and update the six-project count.
+- [x] Update CV links and selected projects; remove supporting-project search and filters.
+- [x] Set welcome to 1.5 seconds and verify desktop, mobile, timing and one-page CV.
+- [x] Create the private charbileigh/enterprise-ai-navigator GitHub repository.
+- [x] Push the verified starter as its initial main-branch commit.
+- [x] Verify the repository, branch and starter files on GitHub.
+- [x] Set the welcome introduction to 1 second in total and retime its test.
+- [x] Add four more diagrams, a BPMN process view and first build steps to the Enterprise AI Navigator case study.
+- [x] Build a live rule-based (no model) Enterprise AI Navigator demo page with fictional data and automated EV-01–08 baseline checks.
+- [x] Deliver downloadable Python starter code and a build plan for the separate side project.
+- [x] Verify the case study and demo on desktop/mobile; update evidence wording to match what now exists.
+
 - [x] Refine all existing Work case studies with concise recruiter summaries and detailed requirement-to-evidence explanations; retain Petal Cases exclusion.
 - [x] Verify all four existing case studies on desktop/mobile and preserve technical controls.
 - [x] Add an accessible independent enterprise AI design-scenario page and priority homepage entry, with platform APIs and labelled illustrative design.
@@ -58,3 +70,6 @@
 - [x] Connect all five projects to the AI forward deployed engineer goal with grounded copy; check desktop, mobile and the one-page CV.
 - [x] Tighten the recruiter-facing career story with concise project descriptions, explicit AI-delivery connections and matching CV copy.
 - [x] Add concise, evidence-led Petal Trace and Rose Query case-study pages with grounded outcomes and desktop/mobile checks.
+
+- [x] Build Enterprise AI Navigator stage 2 (model-proposed tool calls behind validation), evaluate it and update the demo and case study.
+- [ ] Add stage 2 to the Python starter and push both GitHub repositories.

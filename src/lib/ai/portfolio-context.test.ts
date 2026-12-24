@@ -21,7 +21,7 @@ describe("Recruiter guide grounding", () => {
     expect(facts).toContain(enterpriseAiStudy.evidence);
     expect(facts).toContain("Do not describe this scenario as Chabi’s work experience");
     for (const scenario of enterpriseAiStudy.evaluation) {
-      expect(facts).toContain(`Evaluation scenario ${scenario.id} — designed, not run:`);
+      expect(facts).toContain(`Evaluation scenario ${scenario.id} — run only on the fictional demo test set:`);
     }
   });
   it("includes all qualifications and the canonical current and previous roles", () => {

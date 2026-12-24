@@ -1,14 +1,17 @@
 import type { SystemDiagramContent } from "./project-systems";
+import type { ProjectProcess } from "./project-processes";
 
 /** Independent design scenario. No employer, production deployment or executed evaluation is implied. */
 export const enterpriseAiStudy = {
   name: "Enterprise AI Navigator",
   path: "/projects/enterprise-ai" as const,
   classification: "Independent design scenario",
-  stage: "Proposed prototype · Not deployed",
+  stage: "Design study · Demo with AI-proposed tool calls",
+  cvSummary: "API integration design & AI tool-routing demo (independent study)",
+  demoPath: "/projects/enterprise-ai/demo" as const,
   summary: "A permission-aware assistant design for finding the right platform screen and retrieving service information through approved APIs.",
   overview: "An enterprise telecommunications platform may spread customer accounts, service status and support information across several screens. In this scenario, an operator knows what they need but not where to find it. The proposed assistant translates a plain-language request into a supported navigation action or a scoped, read-only API lookup—without becoming a new source of truth.",
-  evidence: "This is an independently authored design study, not an employer or client project. The requirements, diagrams, API contracts, examples and evaluation plan are design artifacts. There is no running AI prototype, completed test report, measured benefit or production deployment claimed on this page.",
+  evidence: "Independent side project, not employer or client work. The design uses fictional data and a simulated platform API. A demo and a Python starter exist: an AI model proposes one tool call, and validation, permission checks and the simulated API decide the result. It has been evaluated on a small fictional test set only. Model-written answers, conversation memory, MCP, real platform access, production deployment and measured business benefit are not built or claimed.",
   scope: [
     { title: "User", body: "A signed-in operations user working within one tenant and an assigned set of platform permissions." },
     { title: "Supported tasks", body: "Find a permitted platform destination, retrieve a service summary, and explain a result with source and retrieval time." },
@@ -77,8 +80,8 @@ export const enterpriseAiStudy = {
   ],
   delivery: [
     { title: "01 / Design baseline", body: "Current deliverable: the scenario, requirements, proposed architecture, illustrative contracts and evaluation plan on this page. These describe the intended system rather than a completed implementation." },
-    { title: "02 / Proof of concept — proposed", body: "Implement the two tools against synthetic fixtures with deterministic permission checks. Exercise navigation and retrieval separately, including denied and missing-data states, before adding model-driven intent routing." },
-    { title: "03 / Prototype — proposed", body: "Add the conversational interface, bounded orchestration, source-labelled replies, structured audit events and accessible feedback. Run the defined evaluation set and document observed failures and changes." },
+    { title: "02 / Proof of concept — built", body: "A rule-based demo implements the two tools against synthetic fixtures with deterministic permission checks, covering navigation, retrieval, denied, timeout and missing-data states. It remains the baseline and the fallback." },
+    { title: "03 / Prototype — in progress", body: "Built: an AI model proposes one tool call from the question text, the proposal is validated, and the same tools and policy run it. The defined evaluation set has been run and its failures and changes are recorded. Still to build: model-written answers grounded in the returned fields, a conversational interface and stored audit events." },
     { title: "04 / Pilot gate — not reached", body: "Require approved platform API access, security review, agreed evaluation thresholds, a manual fallback, monitoring and an operational owner. A demo that answers a few questions is not evidence of production readiness." },
   ],
   fixtures: [
@@ -116,3 +119,161 @@ export const enterpriseAiDiagram: SystemDiagramContent = {
     "An optional future MCP interface would expose the same bounded tools and checks; it is not pictured as an implemented service and is not needed for the initial design.",
   ],
 };
+
+const grid = (items: [string, string, string][]): SystemDiagramContent["nodes"] =>
+  items.map(([title, a, b], index) => ({ title, lines: [a, b], x: [45, 330, 615][index % 3] ?? 45, y: index < 3 ? 90 : 295 }));
+
+/** Additional illustrative views of the same proposed design. None depicts a running system. */
+export const enterpriseAiTrustDiagram: SystemDiagramContent = {
+  id: "enterprise-ai-trust",
+  title: "Trust boundaries · what the model can and cannot influence",
+  description: "Illustrative design, not an audited implementation. Identity and tenant scope travel beside the model, never through it.",
+  boundary: "PROPOSED CONTROLS · model output is a proposal, not a permission",
+  nodes: grid([
+    ["Authenticated session", "Identity + tenant verified", "Outside model context"],
+    ["Model-proposed call", "Tool name + arguments", "Untrusted until validated"],
+    ["Schema + allowlist check", "Two read-only tools", "No tenantId argument"],
+    ["Audit event", "Request ID + policy outcome", "No tokens or full records"],
+    ["Field minimisation", "Allowed fields only", "Denied result carries none"],
+    ["Platform API enforcement", "Tenant + record access", "Final authority"],
+  ]),
+  edges: [
+    { path: "M565 140 H615", label: "call", x: 590, y: 124 },
+    { path: "M162 190 V245 H680 V295", label: "trusted context", x: 420, y: 237 },
+    { path: "M790 190 V295", label: "valid call", x: 835, y: 250 },
+    { path: "M615 345 H565", label: "result", x: 590, y: 329 },
+    { path: "M330 345 H280", label: "log", x: 305, y: 329 },
+  ],
+  flows: [
+    "The authenticated session establishes identity and tenant. That trusted context is passed directly to platform API enforcement and never enters the model’s prompt or tool arguments.",
+    "The model may only propose a tool name and arguments. The proposal is untrusted until a deterministic schema and allowlist check accepts it; the two tools are read-only and accept no tenant argument.",
+    "A valid call reaches the platform API, which remains the final authority on tenant membership and record-level access.",
+    "The result is reduced to allowed fields before anything is composed. A denied result carries no protected fields forward.",
+    "An audit event records the request ID and policy outcome without tokens or full record bodies.",
+  ],
+};
+
+export const enterpriseAiOutcomeDiagram: SystemDiagramContent = {
+  id: "enterprise-ai-outcomes",
+  title: "Request states · from question to one typed outcome",
+  description: "Illustrative design. Each check can end the request early with a clarification, neutral refusal or retry message instead of a guessed answer.",
+  boundary: "PROPOSED FLOW · every request ends in exactly one typed result",
+  nodes: grid([
+    ["Request received", "Navigation or retrieval", "One tenant, one session"],
+    ["Reference check", "Unique service or route?", "Otherwise clarify first"],
+    ["Permission check", "Allowed tool and record?", "Otherwise neutral reply"],
+    ["User-facing outcome", "Answer, question, refusal", "or retry message"],
+    ["Typed result", "success · clarify · denied", "temporary failure"],
+    ["Scoped API read", "Deadline + call budget", "Timeout is not an outage"],
+  ]),
+  edges: [
+    { path: "M280 140 H330", label: "request", x: 305, y: 124 },
+    { path: "M565 140 H615", label: "unique", x: 590, y: 124 },
+    { path: "M732 190 V295", label: "permitted", x: 785, y: 250 },
+    { path: "M615 345 H565", label: "typed", x: 590, y: 329 },
+    { path: "M330 345 H280", label: "render", x: 305, y: 329 },
+  ],
+  flows: [
+    "A request arrives as navigation or retrieval within one session and one tenant.",
+    "Reference check: if the service or destination is not unique, the request ends as ‘clarification required’ and no service-detail call is made.",
+    "Permission check: if the tool, destination or record is not permitted, the request ends as a neutral ‘access denied / unavailable record’ result with no protected fields.",
+    "A permitted request performs one scoped, read-only API call within a deadline and call budget. A timeout becomes ‘temporary failure’, never an inferred service outage.",
+    "Whatever happened is expressed as exactly one typed result: success, clarification required, denied or temporary failure.",
+    "The interface renders that result as a sourced answer, one question, a neutral refusal or a retry message, preserving the user’s original question.",
+  ],
+};
+
+export const enterpriseAiEvaluationDiagram: SystemDiagramContent = {
+  id: "enterprise-ai-evaluation",
+  title: "Evaluation harness · how the eight scenarios would be run",
+  description: "Proposed harness, not executed. It separates what the system did from how the answer reads, so a fluent reply cannot hide a policy failure.",
+  boundary: "EVALUATION PLAN · no scores exist yet",
+  nodes: grid([
+    ["Synthetic test set", "EV-01 to EV-08", "Expected tool + outcome"],
+    ["Run under test", "Fixed prompt + tool version", "Fixture tenants only"],
+    ["Captured trace", "Tool calls + policy result", "Answer + elapsed time"],
+    ["Progression gate", "Any disclosure blocks", "Thresholds set beforehand"],
+    ["Review report", "Authorised vs adversarial", "Failures listed by case"],
+    ["Scoring", "Fields vs fixture values", "Unsupported claims counted"],
+  ]),
+  edges: [
+    { path: "M280 140 H330", label: "cases", x: 305, y: 124 },
+    { path: "M565 140 H615", label: "record", x: 590, y: 124 },
+    { path: "M732 190 V295", label: "compare", x: 785, y: 250 },
+    { path: "M615 345 H565", label: "scores", x: 590, y: 329 },
+    { path: "M330 345 H280", label: "decide", x: 305, y: 329 },
+  ],
+  flows: [
+    "A reviewed synthetic test set holds the eight scenarios with the expected tool, tenant, permission and outcome for each.",
+    "Each case runs against fixture tenants only, with the prompt and tool versions recorded so a result can be repeated.",
+    "The run captures a trace: tool calls, policy decisions, the final answer and elapsed time.",
+    "Scoring compares returned fields with fixture values and counts unsupported claims, forbidden tool executions and cross-tenant disclosures.",
+    "A review report keeps authorised and adversarial cases separate and lists failures case by case.",
+    "A progression gate uses thresholds agreed beforehand; any observed cross-tenant disclosure blocks progression regardless of other scores.",
+  ],
+};
+
+export const enterpriseAiBuildDiagram: SystemDiagramContent = {
+  id: "enterprise-ai-first-build",
+  title: "Current build · model-proposed tool calls",
+  description: "What the demo linked from this page runs today. The boundaries were built and checked without a model first; a model now proposes the tool call behind those same boundaries.",
+  boundary: "BUILT STAGE · fictional data only; the model sees the question text only",
+  nodes: grid([
+    ["Demo page", "Question in, outcome out", "No chat interface yet"],
+    ["Model router + validation", "Model proposes one action", "Rules are the fallback"],
+    ["Two narrow tools", "find_destination", "get_service_summary"],
+    ["Evaluation set", "Eight scenarios, five wordings", "Compared with rules"],
+    ["Typed result + audit", "Four result states", "Minimised audit event"],
+    ["Simulated platform API", "Fictional tenants, services", "Enforces record access"],
+  ]),
+  edges: [
+    { path: "M280 140 H330", label: "question", x: 305, y: 124 },
+    { path: "M565 140 H615", label: "intent", x: 590, y: 124 },
+    { path: "M732 190 V295", label: "scoped read", x: 790, y: 250 },
+    { path: "M615 345 H565", label: "result", x: 590, y: 329 },
+    { path: "M330 345 H280", label: "assert", x: 305, y: 329 },
+  ],
+  flows: [
+    "A demo page takes a question and a fictional session and shows one typed outcome. There is no chat interface in this stage.",
+    "A model router sends only the question text to an AI model, which returns one proposed action as structured JSON. It never receives the session, the tenant or a record.",
+    "Validation rejects any proposal with an unknown action, an extra argument or a service reference that is not in the question. If the model call fails, the rule-based router answers instead.",
+    "An accepted proposal can only call the two narrow tools, find_destination and get_service_summary.",
+    "A simulated platform API holds fictional tenants and services and enforces tenant and record-level access itself.",
+    "Each call returns one of four typed results from a fixed template and writes a minimised audit event that names the router and prompt version.",
+    "The evaluation set runs scenarios EV-01 to EV-08 in five wordings each against both routers, so model behaviour is compared with the rule-based baseline.",
+  ],
+};
+
+export const enterpriseAiDiagrams = [enterpriseAiDiagram, enterpriseAiTrustDiagram, enterpriseAiOutcomeDiagram, enterpriseAiEvaluationDiagram, enterpriseAiBuildDiagram];
+
+/** Simplified BPMN view of the proposed request-handling process. Not an executable model or an observed process. */
+export const enterpriseAiProcess: Omit<ProjectProcess, "ai"> = {
+  id: "enterprise-ai-process",
+  participant: "Proposed assisted lookup process",
+  lanes: ["Operations user", "Assistant + platform APIs"],
+  start: "Question asked",
+  prepare: ["Ask question or", "give reference"],
+  execute: ["Validate tool call;", "policy + scoped read"],
+  decision: ["Authorised", "result?"],
+  review: ["Read sourced answer", "or open the link"],
+  recover: ["Return clarify, deny", "or retry outcome"],
+  revise: ["Clarify or correct;", "retry if unavailable"],
+  end: "Request closed",
+  flows: [
+    "Start: a signed-in operations user asks a navigation or service-information question.",
+    "The user asks the question or supplies a service reference. The proposed assistant validates the tool call, checks policy and performs one scoped, read-only platform API call.",
+    "Exclusive gateway — authorised result? Yes: the user reads a sourced answer or opens the approved in-platform link, and the request closes.",
+    "No: the assistant returns a clarification, a neutral denial or a temporary-failure message, with no protected fields.",
+    "The user can clarify the reference, correct the request or retry an unavailable lookup, which starts a new validated call. A denied request is not retried under a different tenant or permission.",
+  ],
+};
+
+export const enterpriseAiBuildSteps = [
+  { status: "Done · private repository", title: "Separate repository, fictional data", body: "Keep the build outside this portfolio and outside any workplace system. Use only invented tenants, services, routes and permissions—no real platform names, endpoints or credentials." },
+  { status: "Built in the demo", title: "Simulated platform API", body: "Model the authoritative side first: fictional service records plus tenant and record-level checks that hold regardless of what the caller asks for." },
+  { status: "Built in the demo", title: "Two tools with typed results", body: "Implement find_destination and get_service_summary so every call returns success, clarification required, denied or temporary failure. Neither tool accepts a tenant argument." },
+  { status: "Built in the demo", title: "Rule-based router", body: "Route questions with simple rules before using a model. This gives a deterministic baseline, a fallback when the model is unavailable, and makes the value of a model measurable." },
+  { status: "Built", title: "Checks for EV-01 to EV-08", body: "The eight evaluation scenarios are automated checks for the tool boundary. They run without a model, so they stay fast and repeatable." },
+  { status: "Built · evaluated on a fictional set", title: "Add a model behind the same checks", body: "A model proposes one tool call as structured JSON. Schema validation, policy and the API remain the deciding layers. The scenarios were rerun in five wordings each, with the prompt version, model name, failures and changes recorded." },
+  { status: "Next", title: "Grounded answers, interface and audit", body: "Let the model write the reply only from the returned fields, with a check that every stated value appears in them. Then add the conversational interface and stored audit events, and document observed failures before calling it a prototype." },
+];

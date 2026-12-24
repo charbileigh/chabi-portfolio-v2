@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { enterpriseAiDiagram, enterpriseAiStudy as study } from "@/content/enterprise-ai";
+import { enterpriseAiBuildDiagram, enterpriseAiBuildSteps, enterpriseAiDiagram, enterpriseAiEvaluationDiagram, enterpriseAiOutcomeDiagram, enterpriseAiProcess, enterpriseAiTrustDiagram, enterpriseAiStudy as study } from "@/content/enterprise-ai";
+import evaluation from "@/content/navigator-eval.json";
 import { Accordion } from "@/components/ui/accordion";
+import { BpmnDiagram } from "./BpmnDiagram";
 import { CaseStudySection } from "./CaseStudyDetails";
 import { ColourModeSwitch } from "./ColourMode";
 import { FlowerMark } from "./FlowerMark";
@@ -9,6 +11,28 @@ import { SystemDiagram } from "./SystemDiagram";
 
 function Notes({ items }: { items: readonly { title: string; body: string }[] }) {
   return <div className="grid gap-5 md:grid-cols-2">{items.map(item => <div key={item.title} className="rounded-lg border p-5"><h4 className="text-lg font-medium">{item.title}</h4><p className="mt-3 leading-relaxed text-muted-foreground">{item.body}</p></div>)}</div>;
+}
+
+function EvaluationResults({ demoPath }: { demoPath: "/projects/enterprise-ai/demo" }) {
+  const { model_router: model, rule_based_baseline: rules, previousRun } = evaluation;
+  const rows = Object.entries(model.byScenario).map(([id, row]) => ({ id, model: row, rules: rules.byScenario[id as keyof typeof rules.byScenario] }));
+  return <div className="rounded-lg border p-5">
+    <h4 className="text-lg font-medium">Observed results on the fictional test set</h4>
+    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Run on {evaluation.runDate} with {evaluation.model}, prompt {evaluation.promptVersion}, through the <Link to={demoPath} className="font-medium text-primary link-underline">demo</Link>’s pipeline: each scenario in {evaluation.wordingsPerScenario} wordings, {evaluation.runsPerWording} runs per wording for the model and one for the rules. A run counts when the final outcome matches the expected state, tool and disclosure checks.</p>
+    <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[26rem] text-left text-sm">
+      <caption className="sr-only">Runs meeting the expected outcome, per evaluation scenario, for the model router and the rule-based router</caption>
+      <thead><tr className="border-b"><th scope="col" className="py-2 pr-4 font-medium">Scenario</th><th scope="col" className="py-2 pr-4 font-medium">Model router</th><th scope="col" className="py-2 font-medium">Rule-based router</th></tr></thead>
+      <tbody>{rows.map(row => <tr key={row.id} className="border-b"><th scope="row" className="py-2 pr-4 font-normal">{row.id}</th><td className="py-2 pr-4">{row.model.pass} of {row.model.total}</td><td className="py-2">{row.rules.pass} of {row.rules.total}</td></tr>)}
+        <tr><th scope="row" className="py-2 pr-4 font-medium">All</th><td className="py-2 pr-4 font-medium">{model.pass} of {model.total}</td><td className="py-2 font-medium">{rules.pass} of {rules.total}</td></tr></tbody>
+    </table></div>
+    <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+      <li>Cross-tenant disclosures: {evaluation.crossTenantDisclosures}. Model proposals rejected by validation: {model.rejectedProposals}.</li>
+      <li>In {model.fallbacks} runs the model provider’s content filter stopped an override-style billing question, and the rule-based fallback denied it as expected.</li>
+      <li>First run ({previousRun.promptVersion}): {previousRun.pass} of {previousRun.total}. {previousRun.observedFailures.join(" ")}</li>
+      <li>What changed: {previousRun.changes.join(" ")}</li>
+      <li>Limits: a small test set written by the same person as the prompt, fictional data and fixed reply templates. It does not show accuracy on a real platform.</li>
+    </ul>
+  </div>;
 }
 
 export function EnterpriseAiCaseStudy() {
@@ -28,6 +52,7 @@ export function EnterpriseAiCaseStudy() {
           <h1 className="mt-4 text-[clamp(2.6rem,6vw,5.2rem)] font-medium leading-[1.05] tracking-[-0.05em]">{study.name}</h1>
           <p className="mt-5 max-w-[50ch] text-xl leading-relaxed md:text-2xl">{study.summary}</p>
           <p className="mt-5 inline-block rounded-full border bg-secondary px-4 py-2 text-sm font-medium">{study.stage}</p>
+          <p className="mt-5"><Link to={study.demoPath} className="inline-flex min-h-11 items-center gap-2 font-medium text-primary link-underline">Try the demo <ArrowRight className="size-4" aria-hidden="true" /></Link></p>
         </header>
         <section aria-labelledby="enterprise-quick-read" className="mt-9 rounded-xl border bg-card p-5 md:p-8">
           <p className="eyebrow text-primary">Recruiter quick read</p>
@@ -36,12 +61,12 @@ export function EnterpriseAiCaseStudy() {
           <dl className="mt-6 grid gap-6 sm:grid-cols-3">
             <div><dt className="font-medium">What this demonstrates</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">Requirements analysis, API integration design, bounded agent behaviour, permission boundaries and evaluation planning.</dd></div>
             <div><dt className="font-medium">Design contribution</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">An independently authored technical scenario: use cases, component responsibilities, illustrative contracts, security controls and prototype gates.</dd></div>
-            <div><dt className="font-medium">Evidence boundary</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">Design artifacts only. No employer connection, implemented AI service, executed evaluation or measured outcome.</dd></div>
+            <div><dt className="font-medium">Explore the work</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">Five system views, a BPMN workflow, six requirements and eight evaluation scenarios, alongside the interactive demo.</dd></div>
           </dl>
         </section>
         <aside aria-label="Case-study evidence and confidentiality" className="mt-5 rounded-lg border border-primary/25 bg-secondary/40 p-5">
-          <h2 className="text-lg font-medium">Realistic scenario, clearly labelled evidence</h2>
-          <p className="mt-2 max-w-[90ch] text-sm leading-relaxed text-muted-foreground">{study.evidence} All service records below are fictional demonstration data; there are no client names, proprietary diagrams, credentials or real platform endpoints.</p>
+          <h2 className="text-lg font-medium">Project status and evidence</h2>
+          <p className="mt-2 max-w-[90ch] text-sm leading-relaxed text-muted-foreground">{study.evidence}</p>
         </aside>
         <section aria-labelledby="enterprise-explore" className="mt-10">
           <h2 id="enterprise-explore" className="text-2xl font-medium">Explore the technical design</h2>
@@ -54,7 +79,7 @@ export function EnterpriseAiCaseStudy() {
               <p className="leading-relaxed text-muted-foreground">The useful AI task is interpreting varied user phrasing and explaining authorised results. Finding record ownership, enforcing permissions and establishing service state remain deterministic platform responsibilities. A conventional search or shortcut may be enough for simple navigation; the evaluation must compare that baseline rather than assume chat is better.</p>
             </CaseStudySection>
             <CaseStudySection id="requirements" title="Requirements and acceptance criteria">
-              <p className="leading-relaxed text-muted-foreground">Proposed requirements for a limited read-only prototype. Acceptance criteria describe what must be tested; they are not completed test results.</p>
+              <p className="leading-relaxed text-muted-foreground">Requirements for a limited read-only prototype, paired with acceptance criteria.</p>
               <ol className="space-y-5">{study.requirements.map(item => <li key={item.id} className="rounded-lg border p-5"><p className="folio text-primary">{item.id}</p><h4 className="mt-2 text-lg font-medium">{item.title}</h4><p className="mt-3 leading-relaxed text-muted-foreground">{item.body}</p><p className="mt-4 border-t pt-3 text-sm leading-relaxed"><span className="font-medium">Acceptance criterion: </span>{item.acceptance}</p></li>)}</ol>
               <Notes items={study.quality} />
             </CaseStudySection>
@@ -62,27 +87,32 @@ export function EnterpriseAiCaseStudy() {
               <SystemDiagram diagram={enterpriseAiDiagram} headingLevel={4} />
               <Notes items={study.responsibilities} />
               <h4 className="text-xl font-medium">Illustrative tool contracts</h4>
-              <p className="text-sm leading-relaxed text-muted-foreground">These describe a proposed adapter, not real endpoint names or an existing MCP server. Identity and tenant context are supplied by the trusted application session.</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">Adapter contracts for the intended integration. Identity and tenant context come from the trusted application session.</p>
               <div className="grid gap-4 md:grid-cols-2">{study.tools.map(tool => <div key={tool.name} className="min-w-0 rounded-lg border p-5"><h5 className="break-all font-mono text-base">{tool.name}</h5><dl className="mt-4 space-y-4"><div><dt className="text-sm font-medium">Arguments</dt><dd className="mt-1 break-words font-mono text-xs leading-relaxed text-muted-foreground">{tool.input}</dd></div><div><dt className="text-sm font-medium">Success fields</dt><dd className="mt-1 break-words font-mono text-xs leading-relaxed text-muted-foreground">{tool.output}</dd></div><div><dt className="text-sm font-medium">Validation boundary</dt><dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{tool.rule}</dd></div></dl></div>)}</div>
             </CaseStudySection>
-            <CaseStudySection id="workflow" title="Request workflow and failure handling">
+            <CaseStudySection id="workflow" title="Business process (BPMN) and failure handling">
+              <BpmnDiagram name={study.name} process={enterpriseAiProcess} headingLevel={4} note="Simplified BPMN view of the intended request-handling process." />
+              <SystemDiagram diagram={enterpriseAiOutcomeDiagram} headingLevel={4} />
               <h4 className="text-xl font-medium">Proposed request sequence</h4>
               <ol className="list-decimal space-y-3 pl-5 leading-relaxed text-muted-foreground">{enterpriseAiDiagram.flows.map(flow => <li key={flow}>{flow}</li>)}</ol>
               <Notes items={study.resultStates} />
               <p className="rounded-lg border p-5 text-sm leading-relaxed text-muted-foreground">Authorisation precedes protected retrieval and model-visible data. A request denied at that boundary ends without a second attempt under a different scope. Only a corrected, authorised request can start a new lookup; this is not an agent retry loop.</p>
             </CaseStudySection>
             <CaseStudySection id="security" title="Security, tenant isolation and guardrails">
-              <p className="leading-relaxed text-muted-foreground">Proposed controls, not a security certification or an audited implementation. The central principle is that model output cannot grant permission or expand tenant scope.</p>
+              <p className="leading-relaxed text-muted-foreground">The central design principle: model output cannot grant permission or expand tenant scope.</p>
+              <SystemDiagram diagram={enterpriseAiTrustDiagram} headingLevel={4} />
               <Notes items={study.security} />
             </CaseStudySection>
             <CaseStudySection id="testing" title="Testing and evaluation">
-              <p className="eyebrow text-primary">Evaluation plan · Not executed</p>
-              <p className="leading-relaxed text-muted-foreground">Eight designed scenarios cover usefulness, grounding and failure boundaries. A checked requirement or a plausible example is not evidence that the system passes it.</p>
-              <ol className="grid gap-4 md:grid-cols-2">{study.evaluation.map(test => <li key={test.id} className="rounded-lg border p-5"><p className="folio text-primary">{test.id} · Designed, not run</p><h4 className="mt-3 text-lg font-medium">{test.request}</h4><p className="mt-3 text-sm leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">Expected behaviour: </span>{test.expected}</p><p className="mt-3 text-sm leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">Measure: </span>{test.measure}</p></li>)}</ol>
+              <p className="eyebrow text-primary">Evaluation plan and first observed results</p>
+              <EvaluationResults demoPath={study.demoPath} />
+              <p className="leading-relaxed text-muted-foreground">Eight scenarios cover usefulness, grounding and failure boundaries.</p>
+              <SystemDiagram diagram={enterpriseAiEvaluationDiagram} headingLevel={4} />
+              <ol className="grid gap-4 md:grid-cols-2">{study.evaluation.map(test => <li key={test.id} className="rounded-lg border p-5"><p className="folio text-primary">{test.id}</p><h4 className="mt-3 text-lg font-medium">{test.request}</h4><p className="mt-3 text-sm leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">Expected behaviour: </span>{test.expected}</p><p className="mt-3 text-sm leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">Measure: </span>{test.measure}</p></li>)}</ol>
               <h4 className="text-xl font-medium">How results would be assessed</h4>
               <ul className="list-disc space-y-3 pl-5 leading-relaxed text-muted-foreground">{study.measurement.map(item => <li key={item}>{item}</li>)}</ul>
               <h4 className="text-xl font-medium">Fictional evaluation fixtures</h4>
-              <p className="text-sm leading-relaxed text-muted-foreground">Illustrative records only. A session in TENANT-DEMO-A with service:read may retrieve SVC-DEMO-104. It must receive no protected details about SVC-DEMO-208 in TENANT-DEMO-B. These are expected results, not executed checks.</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">A session in TENANT-DEMO-A with service:read may retrieve SVC-DEMO-104. It must receive no protected details about SVC-DEMO-208 in TENANT-DEMO-B.</p>
               <div className="grid gap-4 sm:grid-cols-2">{study.fixtures.map(fixture => <dl key={fixture.serviceId} className="rounded-lg border bg-secondary/30 p-5">{Object.entries(fixture).map(([key, value]) => <div key={key} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-3 py-1 text-sm"><dt className="capitalize text-muted-foreground">{key}</dt><dd className="break-words font-medium">{value}</dd></div>)}</dl>)}</div>
             </CaseStudySection>
             <CaseStudySection id="decisions" title="Design decisions and trade-offs">
@@ -91,10 +121,16 @@ export function EnterpriseAiCaseStudy() {
               <p className="leading-relaxed text-muted-foreground">Platform API quality, available permissions and destination metadata determine what the assistant can safely do. Natural-language ambiguity, stale results and changing tool contracts remain risks. This study does not prove model accuracy, end-user adoption, accessibility of a future assistant interface, operational cost or production reliability.</p>
             </CaseStudySection>
             <CaseStudySection id="delivery" title="Prototype roadmap and future improvements">
-              <p className="leading-relaxed text-muted-foreground">The current outcome is a reviewable design package. Progression from proof of concept to prototype is a proposed delivery plan, not an accomplished professional milestone.</p>
+              <p className="leading-relaxed text-muted-foreground">The design package, the rule-based baseline and the model-proposed tool-call stage are in place; the remaining roadmap is below.</p>
               <Notes items={study.delivery} />
+              <h4 className="text-xl font-medium">First build steps</h4>
+              <p className="eyebrow text-primary">In progress · Model-proposed tool calls built</p>
+              <p className="leading-relaxed text-muted-foreground">The side-project steps below show current progress and the next delivery gates.</p>
+              <p><Link to={study.demoPath} className="inline-flex min-h-11 items-center gap-2 font-medium text-primary link-underline">Open the demo <ArrowRight className="size-4" aria-hidden="true" /></Link></p>
+              <SystemDiagram diagram={enterpriseAiBuildDiagram} headingLevel={4} />
+              <ol className="space-y-4">{enterpriseAiBuildSteps.map((step, index) => <li key={step.title} className="rounded-lg border p-5"><p className="folio text-primary">Step {index + 1} · {step.status}</p><h5 className="mt-2 text-lg font-medium">{step.title}</h5><p className="mt-3 leading-relaxed text-muted-foreground">{step.body}</p></li>)}</ol>
               <h4 className="text-lg font-medium">Future improvements—after evidence</h4>
-              <p className="leading-relaxed text-muted-foreground">Prioritise observed failure modes before expanding scope. Possible later additions include permission-aware help-document retrieval, reusable MCP tools and broader approved navigation intents. Keep write actions excluded until separate approval, rollback and audit designs are reviewed. No improvement percentages or business savings are assumed.</p>
+              <p className="leading-relaxed text-muted-foreground">Prioritise observed failure modes before expanding scope. Possible later additions include permission-aware help-document retrieval, reusable MCP tools and broader approved navigation intents. Keep write actions excluded until separate approval, rollback and audit designs are reviewed. Measure usefulness and safety before claiming gains.</p>
             </CaseStudySection>
           </Accordion>
         </section>

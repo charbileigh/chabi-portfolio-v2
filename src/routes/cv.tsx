@@ -3,6 +3,7 @@ import { ArrowLeft, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FlowerMark } from "@/components/portfolio/FlowerMark";
 import { credentials, currentRole, featuredProjects, indexProjects, previousRoles, profile, toolbox } from "@/content/portfolio";
+import { enterpriseAiStudy } from "@/content/enterprise-ai";
 import { education, publications } from "@/content/recruiter";
 
 export const Route = createFileRoute("/cv")({
@@ -52,8 +53,8 @@ function CvPage() {
               <p>
                 <a href={`mailto:${profile.email}`} className="text-primary">{profile.email}</a>
               </p>
-              <p>linkedin.com/in/chabi-seopa</p>
-              <p>github.com/charbileigh</p>
+              <p><a href={profile.linkedin} className="text-primary link-underline">linkedin.com/in/chabi-seopa</a></p>
+              <p><a href={profile.github} className="text-primary link-underline">github.com/charbileigh</a></p>
             </div>
             <FlowerMark size={34} />
           </div>
@@ -145,6 +146,7 @@ function CvPage() {
             <section>
               <h2 className="eyebrow border-b pb-1.5">Selected projects</h2>
               <ul className="mt-3 space-y-2">
+                <li><span className="font-semibold">{enterpriseAiStudy.name}</span><span className="text-xs text-muted-foreground"> — {enterpriseAiStudy.cvSummary}</span></li>
                 {featuredProjects.map((p) => (
                   <li key={p.name}>
                     <span className="font-semibold">{p.name}</span>

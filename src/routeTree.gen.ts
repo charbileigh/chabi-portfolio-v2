@@ -17,6 +17,8 @@ import { Route as ProjectsPetalTraceRouteImport } from './routes/projects.petal-
 import { Route as ProjectsPinkLoopRouteImport } from './routes/projects.pink-loop'
 import { Route as ProjectsRoseQueryRouteImport } from './routes/projects.rose-query'
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
+import { Route as ApiPublicNavigatorRouteImport } from './routes/api/public/navigator'
+import { Route as ProjectsEnterpriseAiDemoRouteImport } from './routes/projects.enterprise-ai_.demo'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +60,17 @@ const ApiPublicAskRoute = ApiPublicAskRouteImport.update({
   path: '/api/public/ask',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicNavigatorRoute = ApiPublicNavigatorRouteImport.update({
+  id: '/api/public/navigator',
+  path: '/api/public/navigator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsEnterpriseAiDemoRoute =
+  ProjectsEnterpriseAiDemoRouteImport.update({
+    id: '/projects/enterprise-ai_/demo',
+    path: '/projects/enterprise-ai/demo',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +81,8 @@ export interface FileRoutesByFullPath {
   '/projects/pink-loop': typeof ProjectsPinkLoopRoute
   '/projects/rose-query': typeof ProjectsRoseQueryRoute
   '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/navigator': typeof ApiPublicNavigatorRoute
+  '/projects/enterprise-ai/demo': typeof ProjectsEnterpriseAiDemoRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +93,8 @@ export interface FileRoutesByTo {
   '/projects/pink-loop': typeof ProjectsPinkLoopRoute
   '/projects/rose-query': typeof ProjectsRoseQueryRoute
   '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/navigator': typeof ApiPublicNavigatorRoute
+  '/projects/enterprise-ai/demo': typeof ProjectsEnterpriseAiDemoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +106,8 @@ export interface FileRoutesById {
   '/projects/pink-loop': typeof ProjectsPinkLoopRoute
   '/projects/rose-query': typeof ProjectsRoseQueryRoute
   '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/navigator': typeof ApiPublicNavigatorRoute
+  '/projects/enterprise-ai_/demo': typeof ProjectsEnterpriseAiDemoRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +120,8 @@ export interface FileRouteTypes {
     | '/projects/pink-loop'
     | '/projects/rose-query'
     | '/api/public/ask'
+    | '/api/public/navigator'
+    | '/projects/enterprise-ai/demo'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +132,8 @@ export interface FileRouteTypes {
     | '/projects/pink-loop'
     | '/projects/rose-query'
     | '/api/public/ask'
+    | '/api/public/navigator'
+    | '/projects/enterprise-ai/demo'
   id:
     | '__root__'
     | '/'
@@ -121,6 +144,8 @@ export interface FileRouteTypes {
     | '/projects/pink-loop'
     | '/projects/rose-query'
     | '/api/public/ask'
+    | '/api/public/navigator'
+    | '/projects/enterprise-ai_/demo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +157,8 @@ export interface RootRouteChildren {
   ProjectsPinkLoopRoute: typeof ProjectsPinkLoopRoute
   ProjectsRoseQueryRoute: typeof ProjectsRoseQueryRoute
   ApiPublicAskRoute: typeof ApiPublicAskRoute
+  ApiPublicNavigatorRoute: typeof ApiPublicNavigatorRoute
+  ProjectsEnterpriseAiDemoRoute: typeof ProjectsEnterpriseAiDemoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +219,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAskRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/navigator': {
+      id: '/api/public/navigator'
+      path: '/api/public/navigator'
+      fullPath: '/api/public/navigator'
+      preLoaderRoute: typeof ApiPublicNavigatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/enterprise-ai_/demo': {
+      id: '/projects/enterprise-ai_/demo'
+      path: '/projects/enterprise-ai/demo'
+      fullPath: '/projects/enterprise-ai/demo'
+      preLoaderRoute: typeof ProjectsEnterpriseAiDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +245,8 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsPinkLoopRoute: ProjectsPinkLoopRoute,
   ProjectsRoseQueryRoute: ProjectsRoseQueryRoute,
   ApiPublicAskRoute: ApiPublicAskRoute,
+  ApiPublicNavigatorRoute: ApiPublicNavigatorRoute,
+  ProjectsEnterpriseAiDemoRoute: ProjectsEnterpriseAiDemoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

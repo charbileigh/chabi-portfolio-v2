@@ -1,14 +1,10 @@
-import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Github, Search, X } from "lucide-react";
+import { ArrowUpRight, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   featuredProjects,
-  findProjects,
   indexProjects,
   portfolioNarrative,
-  projectCategories,
   type ProjectCategory,
 } from "@/content/portfolio";
 import { Reveal } from "./Reveal";
@@ -22,13 +18,6 @@ const categoryNote: Record<ProjectCategory, string> = {
 };
 
 export function Work() {
-  const [filter, setFilter] = useState<(typeof projectCategories)[number]>("All");
-  const [query, setQuery] = useState("");
-  const visible = useMemo(
-    () => findProjects(query, filter),
-    [query, filter],
-  );
-
   return (
     <section id="work" aria-labelledby="work-title" className="wrap py-20 md:py-28">
       <SectionHeading number="01" label="Work" id="work-title" title="Selected projects" />
@@ -40,12 +29,14 @@ export function Work() {
             <h3 className="mt-3 text-3xl font-medium tracking-[-0.04em] md:text-4xl">{enterpriseAiStudy.name}</h3>
             <p className="mt-3 max-w-[65ch] leading-relaxed text-muted-foreground">{enterpriseAiStudy.summary}</p>
             <p className="mt-4 text-sm font-medium">{enterpriseAiStudy.stage}</p>
-            <Link to={enterpriseAiStudy.path} aria-label="Read the Enterprise AI Navigator case study" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary link-underline">Explore the design case study <ArrowUpRight className="size-4" aria-hidden="true" /></Link>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <Button asChild variant="hero"><Link to={enterpriseAiStudy.demoPath} aria-label="Try the Enterprise AI Navigator demo">Try the demo <ArrowUpRight className="size-4" aria-hidden="true" /></Link></Button>
+              <Link to={enterpriseAiStudy.path} aria-label="Read the Enterprise AI Navigator case study" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary link-underline">Explore the design case study <ArrowUpRight className="size-4" aria-hidden="true" /></Link>
+            </div>
           </div>
           <div className="rounded-lg border bg-secondary/40 p-5">
             <p className="folio">Illustrative design flow</p>
             <ol className="mt-4 space-y-3 text-sm">{["User question", "Permission-aware tool selection", "Approved platform API", "Sourced answer or safe refusal"].map((step, index) => <li key={step} className="flex gap-3"><span className="text-primary">{String(index + 1).padStart(2, "0")}</span><span>{step}</span></li>)}</ol>
-            <p className="mt-4 border-t pt-3 text-xs leading-relaxed text-muted-foreground">An independent scenario—not an employer project. Fictional data, proposed architecture and an evaluation plan; no deployed AI or measured results.</p>
           </div>
         </div>
       </Reveal>
@@ -100,43 +91,10 @@ export function Work() {
             <h3 className="text-3xl tracking-[-0.04em]">Supporting projects</h3>
             <p className="mt-1 max-w-[60ch] text-sm text-muted-foreground">{portfolioNarrative.supporting}</p>
           </div>
-          <div role="group" aria-label="Filter projects" className="flex flex-wrap gap-2">
-            {projectCategories.map((c) => (
-              <Button
-                key={c}
-                variant="chip"
-                size="pill"
-                data-active={filter === c}
-                aria-pressed={filter === c}
-                onClick={() => setFilter(c)}
-              >
-                {c}
-                <span className="font-sans text-[0.65rem] opacity-70">
-                  {c === "All" ? indexProjects.length : indexProjects.filter((p) => p.category === c).length}
-                </span>
-              </Button>
-            ))}
-          </div>
         </Reveal>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <div className="relative w-full sm:max-w-sm">
-            <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-3 size-4 text-muted-foreground" />
-            <Input type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} aria-label="Search projects" placeholder="Search projects…" className="h-10 bg-card pl-10 pr-10" />
-            {query && <Button variant="ghost" size="icon-sm" aria-label="Clear project search" title="Clear search" onClick={() => setQuery("")} className="absolute right-1 top-1"><X /></Button>}
-          </div>
-          <p role="status" className="text-xs text-muted-foreground">{visible.length} {visible.length === 1 ? "project" : "projects"}</p>
-        </div>
-
-        {visible.length === 0 && (
-          <div className="py-12 text-center">
-            <Search aria-hidden="true" className="mx-auto size-6 text-primary" />
-            <h4 className="mt-4 font-serif text-2xl">No matching projects</h4>
-            <Button variant="link" onClick={() => { setQuery(""); setFilter("All"); }}>Reset filters</Button>
-          </div>
-        )}
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((p) => {
+          {indexProjects.map((p) => {
             const image = projectImages[p.name];
             const destination = p.links[0];
             return (
