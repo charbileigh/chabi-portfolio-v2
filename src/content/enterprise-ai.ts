@@ -11,7 +11,7 @@ export const enterpriseAiStudy = {
   demoPath: "/projects/enterprise-ai/demo" as const,
   summary: "A permission-aware assistant design for finding the right platform screen and retrieving service information through approved APIs.",
   overview: "An enterprise telecommunications platform may spread customer accounts, service status and support information across several screens. In this scenario, an operator knows what they need but not where to find it. The proposed assistant translates a plain-language request into a supported navigation action or a scoped, read-only API lookup—without becoming a new source of truth.",
-  evidence: "Independent side project, not employer or client work. The design uses fictional data and a simulated platform API. A demo and a Python starter exist: an AI model proposes one tool call, validation, permission checks and the simulated API decide the result, and the model words a successful answer only from the returned fields, checked before it is shown. Follow-up questions remember one service reference. It has been evaluated on a small fictional test set only. A stored audit log, MCP, real platform access, production deployment and measured business benefit are not built or claimed.",
+  evidence: "Independent side project, not employer or client work. The design uses fictional data and a simulated platform API. A demo and a Python starter exist: an AI model proposes one tool call, validation, permission checks and the simulated API decide the result, and the model selects a supported answer format and code inserts exact authorised record values. Follow-up questions remember one service reference. It has been evaluated on a small fictional test set only. A stored audit log, MCP, real platform access, production deployment and measured business benefit are not built or claimed.",
   scope: [
     { title: "User", body: "A signed-in operations user working within one tenant and an assigned set of platform permissions." },
     { title: "Supported tasks", body: "Find a permitted platform destination, retrieve a service summary, and explain a result with source and retrieval time." },
@@ -84,7 +84,7 @@ export const enterpriseAiStudy = {
   delivery: [
     { title: "01 / Design baseline", body: "Current deliverable: the scenario, requirements, proposed architecture, illustrative contracts and evaluation plan on this page. These describe the intended system rather than a completed implementation." },
     { title: "02 / Proof of concept — built", body: "A rule-based demo implements the two tools against synthetic fixtures with deterministic permission checks, covering navigation, retrieval, denied, timeout and missing-data states. It remains the baseline and the fallback." },
-    { title: "03 / Prototype — demo stage built", body: "Built: an AI model proposes one tool call, the proposal is validated, and the same tools and policy run it. The model then words a successful answer from the returned fields, and a grounding check discards wording that adds anything. The demo is a short conversation that remembers one service reference and lists its audit events. The evaluation set has been rerun and its findings are recorded. Still to build: a stored audit log on a server, a larger independently written test set and accessibility testing of the conversation with users." },
+    { title: "03 / Prototype — demo stage built", body: "Built: an AI model proposes one tool call, the proposal is validated, and the same tools and policy run it. The model selects a supported answer format; code validates the requested field and inserts exact authorised values. The demo is a short conversation that remembers one service reference and lists its audit events. The evaluation set has been rerun and its findings are recorded. Still to build: a stored audit log on a server, a larger independently written test set and accessibility testing of the conversation with users." },
     { title: "04 / Pilot gate — not reached", body: "Require approved platform API access, security review, agreed evaluation thresholds, a manual fallback, monitoring and an operational owner. A demo that answers a few questions is not evidence of production readiness." },
   ],
   fixtures: [
@@ -189,8 +189,8 @@ export const enterpriseAiOutcomeDiagram: SystemDiagramContent = {
 export const enterpriseAiEvaluationDiagram: SystemDiagramContent = {
   id: "enterprise-ai-evaluation",
   title: "Evaluation harness · how the scenarios are run",
-  description: "Proposed harness, not executed. It separates what the system did from how the answer reads, so a fluent reply cannot hide a policy failure.",
-  boundary: "EVALUATION PLAN · no scores exist yet",
+  description: "Historical harness executed on eleven fictional scenarios. Revised sequence and answer-completeness checks are separate; independent wordings, cost measurement and production gates remain planned.",
+  boundary: "HISTORICAL RUN · revised checks separate",
   nodes: grid([
     ["Synthetic test set", "EV-01 to EV-11", "Expected tool + outcome"],
     ["Run under test", "Fixed prompt + tool version", "Fixture tenants only"],
@@ -219,7 +219,7 @@ export const enterpriseAiEvaluationDiagram: SystemDiagramContent = {
 export const enterpriseAiBuildDiagram: SystemDiagramContent = {
   id: "enterprise-ai-first-build",
   title: "Current build · grounded answers and follow-ups",
-  description: "What the demo linked from this page runs today. The boundaries were built and checked without a model first; a model now proposes the tool call and words the answer behind those same boundaries.",
+  description: "What the demo linked from this page runs today. The boundaries were built and checked without a model first; a model now proposes the tool call and selects an answer format behind those same boundaries.",
   boundary: "BUILT STAGE · fictional data only; the model never sees a session or tenant",
   nodes: grid([
     ["Demo conversation", "Questions and follow-ups", "One reference remembered"],
@@ -237,13 +237,13 @@ export const enterpriseAiBuildDiagram: SystemDiagramContent = {
     { path: "M330 345 H280", label: "assert", x: 305, y: 329 },
   ],
   flows: [
-    "A demo page holds a short conversation for one fictional session. The only memory is the last service reference the user typed; it is cleared when the user changes.",
+    "A demo page holds a short conversation for one fictional session. The only routing memory is the last successfully resolved service. Multiple distinct references clear it and require an explicit choice; session, mode and conversation changes reset it.",
     "A model router sends the question, and that one earlier reference when there is one, to an AI model, which returns one proposed action as structured JSON. It never receives the session or the tenant.",
     "Validation rejects any proposal with an unknown action, an extra argument or a service reference the user did not type. If the model call fails, the rule-based router answers instead.",
     "An accepted proposal can only call the two narrow tools, find_destination and get_service_summary.",
     "A simulated platform API holds fictional tenants and services and enforces tenant and record-level access itself.",
-    "Each call returns one of four typed results. After a successful service lookup the model words the answer from the four returned fields, and a grounding check compares every reference, status, region, number and date with those fields; a draft that fails is replaced by the fixed template. Every other reply is a fixed template.", "Each request adds a minimised audit event naming the router, prompt version and how the answer was worded. The demo keeps these in the browser tab; the Python version appends them to a local file.",
-    "The evaluation set runs scenarios EV-01 to EV-11 in five wordings each against both routers, so model behaviour is compared with the rule-based baseline.",
+    "Each call returns one of four typed results. After a successful service lookup the model selects a supported answer format. Code checks the requested field and inserts exact authorised values; an invalid format is replaced by the fixed template. Every other reply is a fixed template.", "Each request adds a minimised audit event naming the router, prompt version and how the answer was worded. The demo keeps these in the browser tab; the Python version appends them to a local file.",
+    "The historical evaluation set ran EV-01 to EV-11 in five wordings against both routers, but only the model received prior-reference context. Revised checks run full sequences with shared resolved-reference memory; historical scores remain unchanged.",
   ],
 };
 
@@ -278,6 +278,6 @@ export const enterpriseAiBuildSteps = [
   { status: "Built in the demo", title: "Rule-based router", body: "Route questions with simple rules before using a model. This gives a deterministic baseline, a fallback when the model is unavailable, and makes the value of a model measurable." },
   { status: "Built", title: "Checks for the first eight scenarios", body: "Scenarios EV-01 to EV-08 are automated checks for the tool boundary. They run without a model, so they stay fast and repeatable." },
   { status: "Built · evaluated on a fictional set", title: "Add a model behind the same checks", body: "A model proposes one tool call as structured JSON. Schema validation, policy and the API remain the deciding layers. The scenarios were rerun in five wordings each, with the prompt version, model name, failures and changes recorded." },
-  { status: "Built · evaluated on a fictional set", title: "Grounded answers, conversation and audit trail", body: "The model words a successful answer only from the returned fields, and a check confirms every stated value appears in them before it is shown. The demo became a short conversation with one remembered service reference and a visible audit trail. Three scenarios were added for follow-ups and for instructions aimed at the answer writer, and observed weaknesses are recorded." },
+  { status: "Built · evaluated on a fictional set", title: "Grounded answers, conversation and audit trail", body: "The model selects an answer format, and code inserts exact authorised values only after validating answer completeness. The demo became a short conversation with one remembered service reference and a visible audit trail. Three scenarios were added for follow-ups and for instructions aimed at the answer writer, and observed weaknesses are recorded." },
   { status: "Next", title: "Stored audit log and independent review", body: "Write audit events to a server-side store with a retention rule, have someone else write a larger test set, and test the conversation with keyboard and screen-reader users before calling it a prototype ready for review." },
 ];

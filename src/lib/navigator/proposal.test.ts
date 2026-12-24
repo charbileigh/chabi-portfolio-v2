@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { demoSessions, type Session } from "./engine";
-import { executeProposal, lastUserReference, PROPOSAL_SCHEMA, ROUTER_INSTRUCTIONS, routerInstructions, validateProposal } from "./proposal";
+import { executeProposal, PROPOSAL_SCHEMA, ROUTER_INSTRUCTIONS, routerInstructions, validateProposal } from "./proposal";
 
 const session = (id: string): Session => {
   const found = demoSessions.find(item => item.id === id);
@@ -72,11 +72,6 @@ describe("Enterprise AI Navigator · model proposals are validated before anythi
 });
 
 describe("Enterprise AI Navigator · follow-up memory is one reference the user typed", () => {
-  it("remembers the most recent reference from the user's own questions only", () => {
-    expect(lastUserReference(["What is SVC-DEMO-104?", "Where is the help centre?", "check svc-demo-131"])).toBe("SVC-DEMO-131");
-    expect(lastUserReference(["Where is the help centre?"])).toBeUndefined();
-  });
-
   it("accepts a follow-up lookup for the earlier reference and adds it to the router instructions", () => {
     const { validation, outcome } = executeProposal(lookup("SVC-DEMO-104"), "And which region is it in?", operatorA, { context: { previousReference: "SVC-DEMO-104" } });
     expect(validation.ok).toBe(true);

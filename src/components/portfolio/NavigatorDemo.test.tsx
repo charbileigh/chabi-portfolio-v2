@@ -20,6 +20,7 @@ describe("Navigator demo session changes", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     expect(screen.getByTestId("demo-state")).toHaveTextContent("Success");
     expect(screen.getByTestId("demo-message")).toHaveTextContent("SVC-DEMO-104 is Active");
+    fireEvent.click(screen.getByText("Behind the answer"));
     expect(screen.getByText("Minimised audit event")).toBeVisible();
 
     fireEvent.click(screen.getByRole("radio", { name: label }));
@@ -48,28 +49,31 @@ describe("Navigator demo model router", () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(reply), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     render(<NavigatorDemo />);
-    fireEvent.click(screen.getByRole("radio", { name: "AI model proposes the tool call and words the answer" }));
+    fireEvent.click(screen.getByRole("radio", { name: "AI model proposes the tool call and selects the answer format" }));
     fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "Is SVC-DEMO-104 up?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent("Success"));
     const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(JSON.parse(String(init.body))).toEqual({ question: "Is SVC-DEMO-104 up?", sessionId: "a-operator", apiAvailable: true });
+    fireEvent.click(screen.getByText("Behind the answer"));
     expect(screen.getByTestId("demo-proposal")).toHaveTextContent("get_service_summary");
     expect(screen.getByTestId("demo-validation")).toHaveTextContent("Accepted");
     expect(screen.getByTestId("demo-router")).toHaveTextContent("test-model");
-    expect(screen.getByTestId("demo-answer-source")).toHaveTextContent("Written by the AI model");
+    expect(screen.getByTestId("demo-answer-source")).toHaveTextContent("Model-selected answer format");
     expect(screen.getByTestId("demo-grounding")).toHaveTextContent("Passed");
   });
 
-  it("keeps earlier turns, sends only the last typed service reference with a follow-up, and clears on a new conversation", async () => {
+  it("keeps earlier turns, sends only the last successfully resolved service reference with a follow-up, and clears on a new conversation", async () => {
     const fetchMock = vi.fn(async () => new Response(JSON.stringify(reply), { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
     render(<NavigatorDemo />);
-    fireEvent.click(screen.getByRole("radio", { name: "AI model proposes the tool call and words the answer" }));
+    fireEvent.click(screen.getByRole("radio", { name: "AI model proposes the tool call and selects the answer format" }));
     const question = screen.getByLabelText("Your question");
     fireEvent.change(question, { target: { value: "Is SVC-DEMO-104 up?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
-    await waitFor(() => expect(screen.getByText("REQ-DEMO-001 · the latest reply")).toBeVisible());
+    await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent("Success"));
+    fireEvent.click(screen.getByText("Behind the answer"));
+    expect(screen.getByText("REQ-DEMO-001 · the latest reply")).toBeVisible();
     fireEvent.change(question, { target: { value: "And which region is it in?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     await waitFor(() => expect(screen.getByText("REQ-DEMO-002 · the latest reply")).toBeVisible());
@@ -83,11 +87,55 @@ describe("Navigator demo model router", () => {
     expect(screen.queryByText("Audit trail for this conversation")).not.toBeInTheDocument();
   });
 
+  it("requires a choice after two references, makes no lookup on a vague follow-up, and accepts an explicit selection", async () => {
+    const clarify = { ...reply, outcome: { ...reply.outcome, state: "clarify", message: "Which service?", tool: null, apiCalls: 0, fields: null } };
+    const fetchMock = vi.fn(async (_url: unknown, init: RequestInit) => {
+      const body = JSON.parse(String(init.body));
+      return new Response(JSON.stringify(body.question.includes("Compare") ? clarify : reply));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<NavigatorDemo />);
+    fireEvent.click(screen.getByRole("radio", { name: "AI model proposes the tool call and selects the answer format" }));
+    const input = screen.getByLabelText("Your question");
+    const ask = async (text: string, id: string) => {
+      fireEvent.change(input, { target: { value: text } });
+      fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+      await waitFor(() => expect(screen.getByText(`${id} · the latest reply`)).toBeInTheDocument());
+    };
+    await ask("Compare SVC-DEMO-104 and SVC-DEMO-131 for me.", "REQ-DEMO-001");
+    await ask("And which region is it in?", "REQ-DEMO-002");
+    expect(screen.getByTestId("demo-state")).toHaveTextContent("Clarification required");
+    expect(fetchMock.mock.calls.length).toBeLessThanOrEqual(1);
+    await ask("I mean SVC-DEMO-104", "REQ-DEMO-003");
+    expect(screen.getByTestId("demo-state")).toHaveTextContent("Success");
+    await ask("And which region is it in?", "REQ-DEMO-004");
+    const call = fetchMock.mock.calls[fetchMock.mock.calls.length - 1];
+    expect(JSON.parse(String(call?.[1].body)).previousReference).toBe("SVC-DEMO-104");
+    fireEvent.click(screen.getByRole("button", { name: "New conversation" }));
+    expect(input).toHaveValue("");
+  });
+
+  it.each(["Rule-based router (no AI model)", "Help-desk viewer · TENANT-DEMO-A (no service access)", "Operator · TENANT-DEMO-B"])("clears resolved routing memory when changing to %s", async label => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(reply))));
+    render(<NavigatorDemo />);
+    fireEvent.click(screen.getByRole("radio", { name: "AI model proposes the tool call and selects the answer format" }));
+    const input = screen.getByLabelText("Your question");
+    fireEvent.change(input, { target: { value: "Show SVC-DEMO-104" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent("Success"));
+    fireEvent.click(screen.getByRole("radio", { name: label }));
+    expect(screen.queryByTestId("demo-state")).not.toBeInTheDocument();
+    if (label !== "Rule-based router (no AI model)") fireEvent.click(screen.getByRole("radio", { name: "Rule-based router (no AI model)" }));
+    fireEvent.change(input, { target: { value: "Which region?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    expect(screen.getByTestId("demo-state")).toHaveTextContent("Clarification required");
+  });
+
   it("drops a late model reply after the signed-in user changes", async () => {
     let release: (value: Response) => void = () => {};
     vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(resolve => { release = resolve; })));
     render(<NavigatorDemo />);
-    fireEvent.click(screen.getByRole("radio", { name: "AI model proposes the tool call and words the answer" }));
+    fireEvent.click(screen.getByRole("radio", { name: "AI model proposes the tool call and selects the answer format" }));
     fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "Is SVC-DEMO-104 up?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     expect(screen.getByText("Asking the AI model…")).toBeVisible();
@@ -102,7 +150,7 @@ describe("Navigator demo model router", () => {
   it("falls back to the rule-based router when the model request fails", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("offline"); }));
     render(<NavigatorDemo />);
-    fireEvent.click(screen.getByRole("radio", { name: "AI model proposes the tool call and words the answer" }));
+    fireEvent.click(screen.getByRole("radio", { name: "AI model proposes the tool call and selects the answer format" }));
     fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "What is the status of SVC-DEMO-104?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent("Success"));

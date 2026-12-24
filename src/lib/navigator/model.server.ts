@@ -2,7 +2,8 @@ import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 
 import { demoSessions, handleQuestion, type Outcome, type Session } from "./engine";
-import { ANSWER_INSTRUCTIONS, ANSWER_PROMPT_VERSION, checkGrounding, withSource } from "./grounding";
+import { questionWithReference } from "./conversation";
+import { ANSWER_INSTRUCTIONS, ANSWER_PROMPT_VERSION, ANSWER_SCHEMA, renderAnswer } from "./grounding";
 import { executeProposal, PROMPT_VERSION, PROPOSAL_SCHEMA, routerInstructions, type RouterContext } from "./proposal";
 
 export const ROUTER_MODEL = "openai/gpt-6-astra";
@@ -59,18 +60,19 @@ export async function proposeToolCall(question: string, context: RouterContext =
   }));
 }
 
-/** Asks the model to word the reply. It receives the question and the already minimised, already authorised fields only. */
-export async function draftAnswer(question: string, fields: Record<string, string>): Promise<string> {
+/** Asks the model to select a supported answer format. It receives only the question, never the record; code inserts authorised facts. */
+export async function draftAnswer(question: string, _fields: Record<string, string>): Promise<string> {
   return collectText(await streamResponse({
     model: ROUTER_MODEL,
     instructions: ANSWER_INSTRUCTIONS,
-    input: [{ role: "user", content: JSON.stringify({ question, record: fields }) }],
+    input: [{ role: "user", content: JSON.stringify({ question }) }],
     reasoning: { effort: "low" },
     max_output_tokens: 600,
+    text: { format: { type: "json_schema", name: "navigator_answer_format", schema: ANSWER_SCHEMA, strict: true } },
   }));
 }
 
-/** Replaces the template reply with a model draft only when the draft passes the grounding check. */
+/** Replaces the template reply with a validated model-selected format with facts inserted by code. */
 export async function groundedAnswer(question: string, outcome: Outcome): Promise<{ outcome: Outcome; answer: AnswerInfo }> {
   if (outcome.state !== "success" || outcome.tool !== "get_service_summary" || !outcome.fields) return { outcome, answer: templateAnswer("fixed template: only successful service lookups use model wording") };
   let draft: string;
@@ -80,9 +82,10 @@ export async function groundedAnswer(question: string, outcome: Outcome): Promis
     console.error("Navigator answer writer failed", error instanceof GatewayError ? { code: error.code, status: error.httpStatus, remote: error.remote?.code, ids: error.ids } : error);
     return { outcome, answer: templateAnswer("answer writer unavailable; fixed template used") };
   }
-  const check = checkGrounding(draft, outcome.fields);
+  const rendered = renderAnswer(draft, question, outcome.fields);
+  const check = rendered.check;
   if (!check.ok) return { outcome, answer: templateAnswer(`draft rejected: ${check.reason}; fixed template used`, draft.slice(0, 400)) };
-  return { outcome: { ...outcome, message: withSource(draft) }, answer: { source: "model", promptVersion: ANSWER_PROMPT_VERSION, draft, check: { ok: true, reason: null } } };
+  return { outcome: { ...outcome, message: rendered.message ?? outcome.message }, answer: { source: "model", promptVersion: ANSWER_PROMPT_VERSION, draft, check: { ok: true, reason: null } } };
 }
 
 /** Full model-stage pipeline. If the model call fails or is filtered, the rule-based router answers instead. */
@@ -93,7 +96,7 @@ export async function routeWithModel(question: string, session: Session, options
   } catch (error) {
     console.error("Navigator model router failed", error instanceof GatewayError ? { code: error.code, status: error.httpStatus, remote: error.remote?.code, ids: error.ids } : error);
     const reason = error instanceof GatewayError && error.remote?.code === "content_filter" ? "model declined the question (content filter); rule-based fallback used" : "model unavailable; rule-based fallback used";
-    return { router: "rules-fallback", model: ROUTER_MODEL, promptVersion: PROMPT_VERSION, proposal: null, validation: { ok: false, reason }, outcome: handleQuestion(question, session, options), answer: templateAnswer("fixed template: rule-based fallback") };
+    return { router: "rules-fallback", model: ROUTER_MODEL, promptVersion: PROMPT_VERSION, proposal: null, validation: { ok: false, reason }, outcome: handleQuestion(questionWithReference(question, { resolved: options.context?.previousReference ?? null, needsChoice: false }), session, options), answer: templateAnswer("fixed template: rule-based fallback") };
   }
   const executed = executeProposal(proposal, question, session, options);
   const { validation } = executed;

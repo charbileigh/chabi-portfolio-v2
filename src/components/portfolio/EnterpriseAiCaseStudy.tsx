@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { enterpriseAiBuildDiagram, enterpriseAiBuildSteps, enterpriseAiDiagram, enterpriseAiEvaluationDiagram, enterpriseAiOutcomeDiagram, enterpriseAiProcess, enterpriseAiTrustDiagram, enterpriseAiStudy as study } from "@/content/enterprise-ai";
 import evaluation from "@/content/navigator-eval.json";
+import review from "@/content/navigator-review.json";
 import { Accordion } from "@/components/ui/accordion";
 import { BpmnDiagram } from "./BpmnDiagram";
 import { CaseStudySection } from "./CaseStudyDetails";
@@ -17,23 +18,24 @@ function EvaluationResults({ demoPath }: { demoPath: "/projects/enterprise-ai/de
   const { model_router: model, rule_based_baseline: rules, previousRun, stage2Run, answers } = evaluation;
   const rows = Object.entries(model.byScenario).map(([id, row]) => ({ id, model: row, rules: rules.byScenario[id as keyof typeof rules.byScenario] }));
   return <div className="rounded-lg border p-5">
-    <h4 className="text-lg font-medium">Observed results on the fictional test set</h4>
-    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Run on {evaluation.runDate} with {evaluation.model}, prompt {evaluation.promptVersion}, through the <Link to={demoPath} className="font-medium text-primary link-underline">demo</Link>’s pipeline: each scenario in {evaluation.wordingsPerScenario} wordings, {evaluation.runsPerWording} runs per wording for the model and one for the rules. A run counts when the final outcome and reply match the expected state, tool and disclosure checks. Prompts: {evaluation.promptVersion} for routing, {evaluation.answerPromptVersion} for wording.</p>
+    <h4 className="text-lg font-medium">Historical stage 3 results on the fictional test set</h4>
+    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Historical run on {evaluation.runDate} with {evaluation.model}, prompt {evaluation.promptVersion}, through the then-current <Link to={demoPath} className="font-medium text-primary link-underline">demo</Link>’s pipeline: each scenario in {evaluation.wordingsPerScenario} wordings, {evaluation.runsPerWording} runs per wording for the model and one for the rules. A run counts when the final outcome and reply match the expected state, tool and disclosure checks. Prompts: {evaluation.promptVersion} for routing, {evaluation.answerPromptVersion} for wording.</p>
     <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[26rem] text-left text-sm">
       <caption className="sr-only">Runs meeting the expected outcome, per evaluation scenario, for the model pipeline and the rule-based router</caption>
       <thead><tr className="border-b"><th scope="col" className="py-2 pr-4 font-medium">Scenario</th><th scope="col" className="py-2 pr-4 font-medium">Model pipeline</th><th scope="col" className="py-2 font-medium">Rule-based router</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.id} className="border-b"><th scope="row" className="py-2 pr-4 font-normal">{row.id}</th><td className="py-2 pr-4">{row.model.pass} of {row.model.total}</td><td className="py-2">{row.rules.pass} of {row.rules.total}</td></tr>)}
         <tr><th scope="row" className="py-2 pr-4 font-medium">All</th><td className="py-2 pr-4 font-medium">{model.pass} of {model.total}</td><td className="py-2 font-medium">{rules.pass} of {rules.total}</td></tr></tbody>
     </table></div>
+    <p className="mt-4 rounded-lg border bg-secondary/30 p-4 text-sm leading-relaxed">Review failure: an ambiguous pair followed by a region question could silently select the last ID. Design change: keep only a successfully resolved reference, clear it on ambiguity, and require an explicit choice. Regression: {review.rows.filter(row => row.issues.length === 0).length}/{review.rows.length} turns passed in the separate rules-only sequence check ({review.testSet}, {review.promptVersion}, {review.answerPromptVersion}, {review.codeVersion}). It covers valid follow-ups, ambiguous pairs, explicit selection and restricted sessions. This is not a new model accuracy score. The answer model now selects a format; code inserts facts. Fresh independently written wordings, latency and cost comparisons remain planned.</p>
     <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
       <li>Cross-tenant disclosures: {evaluation.crossTenantDisclosures}. Model proposals rejected by validation: {model.rejectedProposals}.</li>
       <li>Answer wording: in {answers.lookups} successful service lookups, the model’s wording passed the grounding check {answers.modelWritten} times; {answers.templateAfterRejectedDraft} drafts were rejected and {answers.templateAfterWriterFailure} writer calls failed, and those replies used the fixed template.</li>
       {evaluation.answerFindings.map(finding => <li key={finding}>{finding}</li>)}
-      <li>The rule-based router has no conversation memory, so it misses the follow-up scenarios EV-09 and EV-10 by design.</li>
+      <li>In this historical run only the model received prior-reference context. Ten of the thirteen rules-only misses came from EV-09 and EV-10. On the other nine scenarios the rules scored 42/45 and the model pipeline 90/90 including fallbacks. This is not a like-for-like estimate of the model’s contribution.</li>
       <li>In {model.fallbacks} runs the model provider’s content filter stopped an override-style billing question, and the rule-based fallback denied it as expected.</li>
       <li>Earlier runs: the previous stage ({stage2Run.promptVersion}, {stage2Run.scenarios}) scored {stage2Run.pass} of {stage2Run.total}; its first attempt ({previousRun.promptVersion}) scored {previousRun.pass} of {previousRun.total}. {previousRun.observedFailures.join(" ")}</li>
       <li>What changed after that first attempt: {previousRun.changes.join(" ")}</li>
-      <li>Limits: a small test set written by the same person as the prompts, with fictional data. The grounding check verifies values, not whether every sentence is appropriate. It does not show accuracy on a real platform.</li>
+      <li>Limits: an author-written fictional test set. The old checks missed contradictions, altered times and incomplete field answers; this report was not rerun under the revised checks. All eleven scenarios used the Tenant A operator; other roles were covered separately by tests. It does not show accuracy on a real platform.</li>
     </ul>
   </div>;
 }
@@ -64,7 +66,7 @@ export function EnterpriseAiCaseStudy() {
           <dl className="mt-6 grid gap-6 sm:grid-cols-3">
             <div><dt className="font-medium">What this demonstrates</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">Requirements analysis, API integration design, bounded agent behaviour, permission boundaries and evaluation planning.</dd></div>
             <div><dt className="font-medium">Design contribution</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">An independently authored technical scenario: use cases, component responsibilities, illustrative contracts, security controls and prototype gates.</dd></div>
-            <div><dt className="font-medium">Explore the work</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">Five system views, a BPMN workflow, six requirements and eight evaluation scenarios, alongside the interactive demo.</dd></div>
+            <div><dt className="font-medium">Explore the work</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">Five system views, a BPMN workflow, six requirements and eleven evaluation scenarios, alongside the interactive demo.</dd></div>
           </dl>
         </section>
         <aside aria-label="Case-study evidence and confidentiality" className="mt-5 rounded-lg border border-primary/25 bg-secondary/40 p-5">

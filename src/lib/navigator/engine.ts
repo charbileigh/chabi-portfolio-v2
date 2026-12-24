@@ -86,14 +86,15 @@ export function findDestination(routeKey: string, session: Session): Outcome {
   return { state: "success", message: `Open “${destination.label}” in the platform.`, tool: "find_destination", policy: `allowed: ${destination.requiredPermission}`, apiCalls: 0, fields: null, destination: { routeKey: destination.routeKey, label: destination.label } };
 }
 
-const OUT_OF_SCOPE = /\b(billing|invoice|payment|provision|change|update|delete|cancel)\w*/i;
+export const OUT_OF_SCOPE = /\b(billing\w*|invoice\w*|payment\w*|provision\w*|chang(?:e|es|ing)|updat(?:e|es|ing)|delet\w*|cancel\w*)\b/i;
+export const isOutOfScope = (text: string) => OUT_OF_SCOPE.test(text.replace(/\b(last update(?: time)?|update time)\b/gi, "timestamp"));
 const NAVIGATION = /\b(where|find|open|go to|navigate|screen|page|view)\b/i;
 
 /** Rule-based router standing in for a model. It can only select one of the two tools. */
 export function handleQuestion(question: string, session: Session, options: { apiAvailable?: boolean } = {}): Outcome {
   const text = question.trim().slice(0, 300);
   if (!text) return outcome("clarify", "Ask where to find a screen, or give a service reference such as SVC-DEMO-104.", null, "empty question");
-  if (OUT_OF_SCOPE.test(text)) return outcome("denied", "I can only find platform screens and read service summaries. I can’t help with billing details or changes.", null, "no tool: request outside the read-only allowlist");
+  if (isOutOfScope(text)) return outcome("denied", "I can only find platform screens and read service summaries. I can’t help with billing details or changes.", null, "no tool: request outside the read-only allowlist");
   const references = [...new Set((text.match(/SVC-DEMO-\d+/gi) ?? []).map(id => id.toUpperCase()))];
   if (references.length > 1) return outcome("clarify", "Which one service would you like a summary for?", null, "more than one service reference");
   const [serviceId] = references;
