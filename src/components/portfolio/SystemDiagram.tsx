@@ -2,11 +2,12 @@ import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { Button } from "@/components/ui/button";
 import type { SystemDiagramContent } from "@/content/project-systems";
 
-export function SystemDiagram({ diagram }: { diagram: SystemDiagramContent }) {
+export function SystemDiagram({ diagram, headingLevel = 3 }: { diagram: SystemDiagramContent; headingLevel?: 3 | 4 }) {
+  const Heading = headingLevel === 4 ? "h4" : "h3";
   return (
     <figure className="overflow-hidden rounded-xl border bg-card">
       <figcaption className="border-b p-5">
-        <h3 className="text-xl font-medium">{diagram.title}</h3>
+        <Heading className="text-xl font-medium">{diagram.title}</Heading>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{diagram.description}</p>
       </figcaption>
       <TransformWrapper minScale={0.75} maxScale={3} initialScale={1} smooth={true} wheel={{ step: 0.0015 }} doubleClick={{ disabled: true }}>

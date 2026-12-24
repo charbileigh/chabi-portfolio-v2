@@ -1,3 +1,9 @@
+- [x] Refine all existing Work case studies with concise recruiter summaries and detailed requirement-to-evidence explanations; retain Petal Cases exclusion.
+- [x] Verify all four existing case studies on desktop/mobile and preserve technical controls.
+- [x] Add an accessible independent enterprise AI design-scenario page and priority homepage entry, with platform APIs and labelled illustrative design.
+- [x] Verify desktop/mobile reading, expansion, diagrams and guide grounding.
+- [x] Keep the scenario separate from work, label proposed prototype and fictional data, and avoid unverified implementation or outcome claims.
+
 - [x] Limit welcome to one second and prevent replay on return navigation; verify desktop/mobile and manual replay.
 
 - [x] Apply expandable case-study sections to Petal Trace, Pink Loop e2e and Bunny Burrow, with grounded implementation detail.

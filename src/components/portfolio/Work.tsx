@@ -14,6 +14,7 @@ import {
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 import { projectImages } from "./project-images";
+import { enterpriseAiStudy } from "@/content/enterprise-ai";
 
 const categoryNote: Record<ProjectCategory, string> = {
   Testing: "Testing & quality",
@@ -31,6 +32,23 @@ export function Work() {
   return (
     <section id="work" aria-labelledby="work-title" className="wrap py-20 md:py-28">
       <SectionHeading number="01" label="Work" id="work-title" title="Selected projects" />
+
+      <Reveal as="article" className="mb-12 rounded-xl border border-primary/25 bg-card p-6 md:p-9">
+        <div className="grid gap-7 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          <div>
+            <p className="eyebrow text-primary">{enterpriseAiStudy.classification} · AI integration</p>
+            <h3 className="mt-3 text-3xl font-medium tracking-[-0.04em] md:text-4xl">{enterpriseAiStudy.name}</h3>
+            <p className="mt-3 max-w-[65ch] leading-relaxed text-muted-foreground">{enterpriseAiStudy.summary}</p>
+            <p className="mt-4 text-sm font-medium">{enterpriseAiStudy.stage}</p>
+            <Link to={enterpriseAiStudy.path} aria-label="Read the Enterprise AI Navigator case study" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary link-underline">Explore the design case study <ArrowUpRight className="size-4" aria-hidden="true" /></Link>
+          </div>
+          <div className="rounded-lg border bg-secondary/40 p-5">
+            <p className="folio">Illustrative design flow</p>
+            <ol className="mt-4 space-y-3 text-sm">{["User question", "Permission-aware tool selection", "Approved platform API", "Sourced answer or safe refusal"].map((step, index) => <li key={step} className="flex gap-3"><span className="text-primary">{String(index + 1).padStart(2, "0")}</span><span>{step}</span></li>)}</ol>
+            <p className="mt-4 border-t pt-3 text-xs leading-relaxed text-muted-foreground">An independent scenario—not an employer project. Fictional data, proposed architecture and an evaluation plan; no deployed AI or measured results.</p>
+          </div>
+        </div>
+      </Reveal>
 
       <div className="grid gap-10 md:grid-cols-2">
         {featuredProjects.map((p, i) => {

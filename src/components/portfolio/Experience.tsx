@@ -1,4 +1,4 @@
-import { caseStudies, currentRole, expertise, previousRoles } from "@/content/portfolio";
+import { currentRole, expertise, previousRoles } from "@/content/portfolio";
 import { Reveal } from "./Reveal";
 
 export function Experience() {
@@ -83,19 +83,6 @@ export function Experience() {
             </div>
           </Reveal>
 
-          <Reveal className="mt-16">
-            <h3 className="text-2xl tracking-[-0.03em]">Case studies from my work</h3>
-            <p className="mt-1 text-sm text-muted-foreground">Anonymised examples of recurring work on enterprise systems.</p>
-            <div className="mt-6 grid gap-4 md:grid-cols-3">
-              {caseStudies.map((c, i) => (
-                <article key={c.title} className="rounded-lg border bg-gradient-to-b from-blush/60 to-card p-5">
-                  <p className="display text-4xl text-primary/70">0{i + 1}</p>
-                  <h4 className="mt-3 text-xl leading-snug tracking-[-0.02em]">{c.title}</h4>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
-                </article>
-              ))}
-            </div>
-          </Reveal>
         </div>
       </div>
     </section>

@@ -1,5 +1,4 @@
 import {
-  caseStudies,
   credentials,
   currentRole,
   featuredProjects,
@@ -12,8 +11,9 @@ import {
 } from "@/content/portfolio";
 import { guideTopics } from "@/content/guide-topics";
 import { atAGlance, education, publications } from "@/content/recruiter";
-import { projectImplementationDetails, projectSystems } from "@/content/project-systems";
+import { projectImplementationDetails, projectReviewDetails, projectSystems } from "@/content/project-systems";
 import { projectProcesses } from "@/content/project-processes";
+import { enterpriseAiDiagram, enterpriseAiStudy } from "@/content/enterprise-ai";
 
 /** Plain-text fact sheet the assistant may draw from. Built only from public portfolio content. */
 export function buildPortfolioFacts(): string {
@@ -44,12 +44,26 @@ export function buildPortfolioFacts(): string {
   lines.push("", "Featured projects:");
   for (const p of featuredProjects) lines.push(`- ${p.name} (${p.category}): ${p.blurb} Demo: ${p.demo} Source: ${p.code} Case study: ${p.caseStudyPath}`);
   lines.push("Project order: Petal Trace, Rose Query, Pink Loop e2e, Petal Cases, Bunny Burrow. The first two are featured.");
+  lines.push("An independent design scenario is highlighted before the five implemented personal projects:");
+  lines.push(`${enterpriseAiStudy.name}: ${enterpriseAiStudy.classification}. ${enterpriseAiStudy.stage}. Case study: ${enterpriseAiStudy.path}`);
+  lines.push(enterpriseAiStudy.summary, enterpriseAiStudy.evidence);
+  lines.push("Do not describe this scenario as Chabi’s work experience, an employer/client delivery, a running prototype or a tested system. Platform APIs are the architectural starting point; the assistant, adapter and MCP interface are proposed.");
+  for (const requirement of enterpriseAiStudy.requirements) lines.push(`Proposed requirement ${requirement.id}: ${requirement.body} Acceptance criterion, not a test result: ${requirement.acceptance}`);
+  for (const flow of enterpriseAiDiagram.flows) lines.push(`Illustrative design: ${flow}`);
+  for (const control of enterpriseAiStudy.security) lines.push(`Proposed control: ${control.title}: ${control.body}`);
+  for (const scenario of enterpriseAiStudy.evaluation) lines.push(`Evaluation scenario ${scenario.id} — designed, not run: ${scenario.request} Expected: ${scenario.expected}`);
+  for (const stage of enterpriseAiStudy.delivery) lines.push(`${stage.title}: ${stage.body}`);
   lines.push("Detailed project evidence:");
   for (const study of Object.values(projectCaseStudies)) {
     lines.push(`- ${study.projectName}: ${study.headline}`);
     lines.push(`  Problem: ${study.problem} Contribution: ${study.contribution}`);
     lines.push(`  Tools: ${study.tools.join(", ")}. Evidence: ${study.evidence.join("; ")}.`);
     lines.push(`  Outcome: ${study.outcome}`);
+    const review = projectReviewDetails[study.projectName];
+    if (review) {
+      lines.push(`  Demonstrated capability: ${review.capability} Evidence boundary: ${review.boundary}`);
+      for (const item of review.validation) lines.push(`  Technical review guide, not a fresh executed result: ${item.requirement}. Implementation: ${item.mechanism} Review: ${item.review} Limit: ${item.limit}`);
+    }
     for (const detail of projectImplementationDetails[study.projectName] ?? []) lines.push(`  Implementation detail: ${detail.title}: ${detail.body}`);
     const system = projectSystems[study.projectName];
     if (system) {
@@ -70,8 +84,6 @@ export function buildPortfolioFacts(): string {
   }
   lines.push("", "Other projects:");
   for (const p of indexProjects) lines.push(`- ${p.name} [${p.category}]: ${p.blurb} Links: ${p.links.map((link) => `${link.label}: ${link.href}`).join("; ")}`);
-  lines.push("", "Anonymised case studies:");
-  for (const c of caseStudies) lines.push(`- ${c.title}: ${c.body}`);
   lines.push("", "Portfolio topic summaries:");
   for (const t of guideTopics) lines.push(`- ${t.answer}`);
   lines.push(
@@ -88,9 +100,10 @@ Only use the facts below. If asked whether she's job hunting or available, don't
 
 RECRUITER ANSWERS
 Answer the specific question rather than repeating a generic bio. You may combine relevant facts to answer questions about strengths, role fit, career progression and working approach. Connect a strength to a concrete role responsibility or project example; do not claim suitability for an unspecified job as a certainty. For multi-part questions, address each part briefly. Use conversation history to resolve follow-ups such as "what did you build?" or "how did you check it?"; ask a short clarifying question when the reference is ambiguous.
-For behavioural or “walk me through” questions, use the anonymised work examples or project case studies and give a compact situation → action → result answer. Describe the documented situation, contribution and outcome; clearly say when a result or metric is not recorded. Do not invent client names, team sizes, cost savings or measured improvements.
+For behavioural or “walk me through” questions, use documented role responsibilities or personal-project case studies and give a compact situation → action → result answer where the facts support it. Do not reconstruct removed anonymised work examples or turn general responsibilities into a specific incident. Describe only the documented situation, contribution and outcome; clearly say when a result or metric is not recorded. Do not invent client names, team sizes, cost savings or measured improvements.
 For questions comparing implemented and proposed AI, establish the current implementation boundary first. For evaluation or safeguard questions, use the relevant project proposal and label it as proposed rather than current practice.
 Distinguish current AI product-delivery responsibilities from the aspiration to become a Forward Deployed AI Engineer. The five portfolio projects demonstrate requirements, data, testing and product-development skills; they are not model-training work or production AI deployments. Rose Query includes an optional local AI clue prototype in its source; GitHub Pages uses written clues, and the deterministic browser checker grades answers. Do not claim the optional AI service is running live or that proposed tutor improvements are implemented. Do not imply Petal Trace coverage means passing tests or Rose Query uses real client data. Do not infer personal motivations or specialist accessibility expertise from the Disability Studies diploma.
+Enterprise AI Navigator is a separate independent design scenario, not professional experience. Its synthetic records, proposed security controls, evaluation cases and roadmap are not executed results. Explain the design when asked, but never use it as evidence that Chabi delivered an enterprise AI prototype at work.
 If asked about notice period, salary expectations, work authorisation, relocation, remote-work preferences or availability, invite direct email contact without guessing or stating a job-search status. When a question mixes known and unknown details, answer the known part and identify only the missing part.
 When helpful, link to a relevant case study, source repository, live demo or /cv using Markdown links from the facts. Keep links selective. Use plain upright text, no italics. No tables or long lists unless requested.
 

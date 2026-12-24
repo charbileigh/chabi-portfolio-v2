@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CvRouteImport } from './routes/cv'
 import { Route as ProjectsBunnyBurrowRouteImport } from './routes/projects.bunny-burrow'
+import { Route as ProjectsEnterpriseAiRouteImport } from './routes/projects.enterprise-ai'
 import { Route as ProjectsPetalTraceRouteImport } from './routes/projects.petal-trace'
 import { Route as ProjectsPinkLoopRouteImport } from './routes/projects.pink-loop'
 import { Route as ProjectsRoseQueryRouteImport } from './routes/projects.rose-query'
@@ -30,6 +31,11 @@ const CvRoute = CvRouteImport.update({
 const ProjectsBunnyBurrowRoute = ProjectsBunnyBurrowRouteImport.update({
   id: '/projects/bunny-burrow',
   path: '/projects/bunny-burrow',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsEnterpriseAiRoute = ProjectsEnterpriseAiRouteImport.update({
+  id: '/projects/enterprise-ai',
+  path: '/projects/enterprise-ai',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsPetalTraceRoute = ProjectsPetalTraceRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
   '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
+  '/projects/enterprise-ai': typeof ProjectsEnterpriseAiRoute
   '/projects/petal-trace': typeof ProjectsPetalTraceRoute
   '/projects/pink-loop': typeof ProjectsPinkLoopRoute
   '/projects/rose-query': typeof ProjectsRoseQueryRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
   '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
+  '/projects/enterprise-ai': typeof ProjectsEnterpriseAiRoute
   '/projects/petal-trace': typeof ProjectsPetalTraceRoute
   '/projects/pink-loop': typeof ProjectsPinkLoopRoute
   '/projects/rose-query': typeof ProjectsRoseQueryRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
   '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
+  '/projects/enterprise-ai': typeof ProjectsEnterpriseAiRoute
   '/projects/petal-trace': typeof ProjectsPetalTraceRoute
   '/projects/pink-loop': typeof ProjectsPinkLoopRoute
   '/projects/rose-query': typeof ProjectsRoseQueryRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cv'
     | '/projects/bunny-burrow'
+    | '/projects/enterprise-ai'
     | '/projects/petal-trace'
     | '/projects/pink-loop'
     | '/projects/rose-query'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cv'
     | '/projects/bunny-burrow'
+    | '/projects/enterprise-ai'
     | '/projects/petal-trace'
     | '/projects/pink-loop'
     | '/projects/rose-query'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/cv'
     | '/projects/bunny-burrow'
+    | '/projects/enterprise-ai'
     | '/projects/petal-trace'
     | '/projects/pink-loop'
     | '/projects/rose-query'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CvRoute: typeof CvRoute
   ProjectsBunnyBurrowRoute: typeof ProjectsBunnyBurrowRoute
+  ProjectsEnterpriseAiRoute: typeof ProjectsEnterpriseAiRoute
   ProjectsPetalTraceRoute: typeof ProjectsPetalTraceRoute
   ProjectsPinkLoopRoute: typeof ProjectsPinkLoopRoute
   ProjectsRoseQueryRoute: typeof ProjectsRoseQueryRoute
@@ -142,6 +155,13 @@ declare module '@tanstack/react-router' {
       path: '/projects/bunny-burrow'
       fullPath: '/projects/bunny-burrow'
       preLoaderRoute: typeof ProjectsBunnyBurrowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/enterprise-ai': {
+      id: '/projects/enterprise-ai'
+      path: '/projects/enterprise-ai'
+      fullPath: '/projects/enterprise-ai'
+      preLoaderRoute: typeof ProjectsEnterpriseAiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/petal-trace': {
@@ -179,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CvRoute: CvRoute,
   ProjectsBunnyBurrowRoute: ProjectsBunnyBurrowRoute,
+  ProjectsEnterpriseAiRoute: ProjectsEnterpriseAiRoute,
   ProjectsPetalTraceRoute: ProjectsPetalTraceRoute,
   ProjectsPinkLoopRoute: ProjectsPinkLoopRoute,
   ProjectsRoseQueryRoute: ProjectsRoseQueryRoute,

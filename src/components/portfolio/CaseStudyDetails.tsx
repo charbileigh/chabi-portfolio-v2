@@ -1,19 +1,21 @@
 import type { ReactNode } from "react";
 import type { CaseStudyProject, ProjectCaseStudy } from "@/content/portfolio";
 import { featuredProjects, indexProjects } from "@/content/portfolio";
-import { projectImplementationDetails, projectSystems } from "@/content/project-systems";
+import { projectImplementationDetails, projectReviewDetails, projectSystems } from "@/content/project-systems";
 import { projectProcesses } from "@/content/project-processes";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { SystemDiagram } from "./SystemDiagram";
 import { BpmnDiagram } from "./BpmnDiagram";
 import { RoseQueryEvaluation, RoseQueryLld } from "./RoseQueryLld";
 
-function Detail({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+export function CaseStudySection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return <AccordionItem value={id} className="rounded-lg border bg-card px-5 md:px-7">
-    <AccordionTrigger className="gap-4 py-5 text-lg tracking-[-0.02em] md:text-xl">{title}</AccordionTrigger>
+    <AccordionTrigger className="gap-4 py-5 text-lg tracking-[-0.02em] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring md:text-xl">{title}</AccordionTrigger>
     <AccordionContent className="space-y-6 pb-7">{children}</AccordionContent>
   </AccordionItem>;
 }
+
+const Detail = CaseStudySection;
 
 function Text({ title, body }: { title: string; body: string }) {
   return <div><h3 className="text-lg font-medium">{title}</h3><p className="mt-3 max-w-[80ch] leading-relaxed text-muted-foreground">{body}</p></div>;
@@ -29,10 +31,19 @@ export function CaseStudyDetails({ project, study }: { project: CaseStudyProject
   if (!system || !process) return null;
   const introduction = [...featuredProjects, ...indexProjects].find(item => item.name === project.name)?.blurb ?? study.headline;
   const implementation = projectImplementationDetails[project.name];
+  const review = projectReviewDetails[project.name];
 
   return <section className="mt-10" aria-labelledby="explore-study-title">
     <p className="eyebrow text-primary">At a glance</p>
     <p className="mt-3 max-w-[70ch] text-lg leading-relaxed">{introduction}</p>
+    {review && <div className="mt-5 rounded-xl border bg-card p-5 md:p-7">
+      <p className="eyebrow text-primary">Recruiter quick read</p>
+      <dl className="mt-4 grid gap-6 md:grid-cols-3">
+        <div><dt className="font-medium">What it demonstrates</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{review.capability}</dd></div>
+        <div><dt className="font-medium">My contribution</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{study.contribution}</dd></div>
+        <div><dt className="font-medium">Implementation & evidence boundary</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{review.boundary}</dd></div>
+      </dl>
+    </div>}
     <h2 id="explore-study-title" className="mt-8 text-2xl font-medium tracking-[-0.03em]">Explore the case study</h2>
     <p className="mt-2 text-sm text-muted-foreground">Start with the overview, or open a technical section to explore the detail. You can keep several sections open.</p>
     <Accordion type="multiple" className="mt-5 space-y-3">
@@ -59,6 +70,7 @@ export function CaseStudyDetails({ project, study }: { project: CaseStudyProject
         </>}
       </Detail>
       <Detail id="testing" title="Testing and evaluation">
+        {review && <div><h3 className="text-xl font-medium">Requirements → implementation → evidence</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">A technical review guide grounded in the documented implementation. Review steps below are not a claim that a fresh live run has passed.</p><ol className="mt-5 space-y-4">{review.validation.map(item => <li key={item.requirement} className="rounded-lg border p-5"><h4 className="text-lg font-medium">{item.requirement}</h4><dl className="mt-4 space-y-3 text-sm leading-relaxed"><div><dt className="font-medium">Implementation mechanism</dt><dd className="mt-1 text-muted-foreground">{item.mechanism}</dd></div><div><dt className="font-medium">What to inspect or exercise</dt><dd className="mt-1 text-muted-foreground">{item.review}</dd></div><div><dt className="font-medium">What the evidence does not prove</dt><dd className="mt-1 text-muted-foreground">{item.limit}</dd></div></dl></li>)}</ol></div>}
         <div><h3 className="text-xl font-medium">Evidence in the project</h3><List items={study.evidence} /></div>
         {project.name === "Rose Query" && <RoseQueryEvaluation />}
         <div><h3 className="text-xl font-medium">Constraints & failure handling</h3><List items={system.limitations} /></div>

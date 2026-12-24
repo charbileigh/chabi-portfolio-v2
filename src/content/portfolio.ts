@@ -321,21 +321,6 @@ export const previousRoles = [
   { title: "Asset Care Engineering Intern", company: "Pragma Global", period: "Jun – Jul 2019" },
 ] as { title: string; company: string; period: string; body?: string; highlights?: string[]; taskTitles?: string[] }[];
 
-export const caseStudies = [
-  {
-    title: "From a request to a workflow",
-    body: "I clarified the business rules, exceptions and data needs with the people involved, then mapped the workflow and wrote acceptance criteria the team could use to build and test it.",
-  },
-  {
-    title: "Tracing a production issue",
-    body: "I reproduced the reported behaviour, followed the API request to the database and compared the stored values with what appeared on screen. That gave the team a specific fault to investigate and a way to check the fix.",
-  },
-  {
-    title: "Checking a release",
-    body: "I reviewed the dependencies, tested the configuration and checked the API and database results. After deployment, I verified that the change behaved as expected.",
-  },
-];
-
 export const suggestedQuestions = [
   "Can you give me a concise overview of your professional background?",
   "What AI work do you do in your current role?",

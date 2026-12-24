@@ -17,6 +17,49 @@ export type ProjectSystem = {
   sourceFiles: string[];
 };
 
+export const projectReviewDetails: Record<string, {
+  capability: string;
+  boundary: string;
+  validation: { requirement: string; mechanism: string; review: string; limit: string }[];
+}> = {
+  "Petal Trace": {
+    capability: "Requirements analysis, relationship modelling and transparent quality reporting.",
+    boundary: "Implemented single-browser board; linked coverage and test outcomes remain separate. No shared account system or central database.",
+    validation: [
+      { requirement: "Keep requirements connected to test evidence", mechanism: "Requirements reference test IDs; defects reference tests, allowing traversal without duplicated records.", review: "Review a requirement with several tests and a test shared across requirements; inspect the defects reached through each link.", limit: "A relationship proves linkage, not that the requirement is satisfied." },
+      { requirement: "Expose gaps without overstating quality", mechanism: "Coverage is derived from whether a requirement has a linked test; passing, failing and not-run remain independent test values.", review: "Compare an unlinked requirement with one linked to a failing or not-run test. Inspect coverage and outcome separately.", limit: "A fully linked board is not a release approval or a pass rate." },
+      { requirement: "Keep local edits recoverable", mechanism: "The board attempts browser storage on edits and provides JSON export; storage failure warns that changes are temporary.", review: "Inspect persistence, the export snapshot and the documented storage-failure path.", limit: "Export is portable evidence, not shared synchronisation or an implemented import workflow." },
+    ],
+  },
+  "Rose Query": {
+    capability: "Relational data reasoning, isolated execution, deterministic validation and bounded AI assistance.",
+    boundary: "Implemented browser playground; optional local AI tutor in source. Static hosting uses written clues, and the checker—not the model—grades answers.",
+    validation: [
+      { requirement: "Practice edits must not affect grading", mechanism: "Exploration and checking use separate workers and separate SQLite databases. The checker starts from a fresh read-only seed.", review: "Modify the exploration data, then check a challenge against the reference seed. Inspect both workers’ responsibilities.", limit: "The grade describes the seeded sample, not the learner’s modified database." },
+      { requirement: "Accept equivalent answers, not just matching text", mechanism: "Compare column position, values, duplicates and required ordering against the expected result.", review: "Use the twelve documented answer attempts to inspect alternative correct queries and common mistakes; the newly created Python exercise is evaluated separately.", limit: "Sample equivalence can miss errors that only appear in other data distributions." },
+      { requirement: "Give a clue without transferring grading authority", mechanism: "Written feedback remains available; an explicitly requested optional generated clue uses minimised catalogue context and validated output.", review: "Inspect generated-versus-fallback labels, provider-failure handling and separation from answer checking.", limit: "Source tests simulate provider replies; live teaching quality and learning gains are not established." },
+    ],
+  },
+  "Pink Loop e2e": {
+    capability: "End-to-end validation, environment-aware testing and actionable failure diagnostics.",
+    boundary: "Implemented standalone test repository, not the storefront itself. Authored tests are not a current passing live-shop report or physical-device validation.",
+    validation: [
+      { requirement: "Validate the full shopping journey", mechanism: "Catalogue, search, category and cart assertions exercise the user-facing workflow; a separate opt-in scenario covers authentication and fictional checkout.", review: "Inspect each spec’s preconditions and expected visible outcomes before running it against an authorised target.", limit: "No real payment processing or current production pass rate is claimed." },
+      { requirement: "Check both presentation and response behaviour", mechanism: "Browser checks examine inventory chat and theme persistence; direct API assertions examine /api/chat responses and input rejection.", review: "Compare UI assertions with API checks and identify failures that only one layer would reveal.", limit: "Neither assertion layer alone proves every internal service correct." },
+      { requirement: "Keep state-changing tests deliberate", mechanism: "BASE_URL selects an already-running shop; EXTERNAL_AUTH=1 explicitly enables account and fictional-order creation in PostgreSQL mode.", review: "Confirm the target is an approved test environment before enabling writes; review generated account/order data and retained diagnostics.", limit: "The opt-in is a test configuration safeguard, not the shop’s authorisation boundary; automated cleanup is a proposed improvement." },
+    ],
+  },
+  "Bunny Burrow": {
+    capability: "State modelling, deadline-based recovery and local-first reliability with honest device limits.",
+    boundary: "Implemented browser focus companion with local state and offline caching. Closed-app alarms, background audio and cross-device synchronisation are not guaranteed.",
+    validation: [
+      { requirement: "Recover a suspended or reopened session", mechanism: "The pure timer model stores clock deadlines and catches up elapsed sessions rather than relying on every tick executing.", review: "Inspect restoration, pause/resume and cycle tests; review how completed focus sessions are credited after recovery.", limit: "Recovery after reopening does not prove an alarm ran while the app was closed." },
+      { requirement: "Avoid duplicate progress and retain summaries", mechanism: "Reward accounting is handled in the timer model. Detailed history expires after 24 hours while summary progress remains.", review: "Inspect repeat restoration and history-expiry behaviour, including cleanup on reopen and before backup export.", limit: "Summary persistence is device-local and cannot survive cleared site data without a backup." },
+      { requirement: "Support offline use without confusing cache and state", mechanism: "A versioned service worker caches files and audio; localStorage holds preferences and timer state, with JSON backup/restore.", review: "Confirm caching readiness before an offline check and inspect byte-range audio handling and cache-update behaviour.", limit: "Successful model tests do not establish physical-device audio or notification reliability." },
+    ],
+  },
+};
+
 const horizontalEdges = [
   { path: "M280 140 H330", label: "input", x: 305, y: 123 },
   { path: "M565 140 H615", label: "state", x: 590, y: 123 },
