@@ -108,7 +108,7 @@ export function handleQuestion(question: string, session: Session, options: { ap
 }
 
 /** Minimised audit event: decisions and identifiers only, never record bodies or credentials. */
-export function auditEvent(requestId: string, session: Session, result: Outcome, routing?: { router: string; promptVersion?: string }) {
+export function auditEvent(requestId: string, session: Session, result: Outcome, routing?: { router: string; promptVersion?: string; answer?: string }) {
   const event = { requestId, session: session.id, tool: result.tool ?? "none", outcome: result.state, policy: result.policy, apiCalls: result.apiCalls };
   return routing ? { ...event, ...routing } : event;
 }

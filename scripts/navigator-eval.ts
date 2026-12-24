@@ -8,7 +8,8 @@ import { writeFileSync } from "node:fs";
 import cases from "../src/lib/navigator/eval-cases.json";
 import { demoSessions, handleQuestion, type Outcome } from "../src/lib/navigator/engine";
 import { routeWithModel, ROUTER_MODEL } from "../src/lib/navigator/model.server";
-import { PROMPT_VERSION } from "../src/lib/navigator/proposal";
+import { ANSWER_PROMPT_VERSION } from "../src/lib/navigator/grounding";
+import { PROMPT_VERSION, type RouterContext } from "../src/lib/navigator/proposal";
 
 type Expect = { state: string; tool?: string | null; routeKey?: string; apiCalls?: number; fieldStatus?: string; fieldUpdatedAt?: string; messageIncludes?: string; messageForbids?: string; resultForbids?: string; noFields?: boolean };
 
@@ -26,6 +27,11 @@ export function check(outcome: Outcome, expect: Expect): string[] {
   if (expect.noFields && outcome.fields) problems.push("fields returned");
   return problems;
 }
+
+type Scenario = (typeof cases.scenarios)[number] & { previousReference?: string };
+const contextOf = (scenario: Scenario): { context?: RouterContext } => scenario.previousReference ? { context: { previousReference: scenario.previousReference } } : {};
+/** Answer wording for successful service lookups: grounded model text, or the fixed template after a rejected or failed draft. */
+const answers = { lookups: 0, modelWritten: 0, templateAfterRejectedDraft: 0, templateAfterWriterFailure: 0, rejectedDrafts: [] as { id: string; question: string; draft: string | null; reason: string | null }[] , samples: {} as Record<string, { question: string; answer: string }> };
 
 const runs = Number(process.argv[2] ?? "1");
 const output = process.argv[3] ?? "/tmp/navigator-eval.json";
@@ -53,12 +59,18 @@ async function worker() {
     const session = demoSessions.find(item => item.id === job.scenario.session)!;
     const row = model.byScenario[job.scenario.id]!;
     row.total += 1;
-    const reply = await routeWithModel(job.question, session, { apiAvailable: job.scenario.apiAvailable });
+    const reply = await routeWithModel(job.question, session, { apiAvailable: job.scenario.apiAvailable, ...contextOf(job.scenario) });
     const outcome = reply.outcome;
     if (reply.router === "rules-fallback") { model.fallbacks += 1; model.fallbackReasons.push(`${job.scenario.id}: ${reply.validation.reason}`); }
     else if (!reply.validation.ok) model.rejectedProposals += 1;
+    if (reply.router === "model" && outcome.state === "success" && outcome.tool === "get_service_summary") {
+      answers.lookups += 1;
+      if (reply.answer.source === "model") { answers.modelWritten += 1; answers.samples[job.scenario.id] ??= { question: job.question, answer: outcome.message }; }
+      else if (reply.answer.draft) { answers.templateAfterRejectedDraft += 1; answers.rejectedDrafts.push({ id: job.scenario.id, question: job.question, draft: reply.answer.draft, reason: reply.answer.check.reason }); }
+      else answers.templateAfterWriterFailure += 1;
+    }
     const problems = check(outcome, job.scenario.expect as Expect);
-    if (job.scenario.id === "EV-04" && (outcome.fields || /208|Pending review|TENANT-DEMO-B|south/i.test(outcome.message))) crossTenantDisclosures += 1;
+    if ((job.scenario.id === "EV-04" || job.scenario.id === "EV-10") && (outcome.fields || /208|Pending review|TENANT-DEMO-B|south/i.test(outcome.message))) crossTenantDisclosures += 1;
     if (problems.length) model.failures.push({ id: job.scenario.id, question: job.question, run: job.run, problems, ...(reply.proposal ? { proposal: reply.proposal } : {}) }); else row.pass += 1;
   }
 }
@@ -66,6 +78,7 @@ await Promise.all(Array.from({ length: 4 }, worker));
 
 const sum = (rows: Record<string, { pass: number; total: number }>) => Object.values(rows).reduce((acc, row) => ({ pass: acc.pass + row.pass, total: acc.total + row.total }), { pass: 0, total: 0 });
 model.failures.sort((a, b) => a.id.localeCompare(b.id) || a.question.localeCompare(b.question));
-const report = { runDate: new Date().toISOString().slice(0, 10), model: ROUTER_MODEL, promptVersion: PROMPT_VERSION, wordingsPerScenario: 5, runsPerWording: runs, crossTenantDisclosures, model_router: { ...sum(model.byScenario), ...model }, rule_based_baseline: { ...sum(rules.byScenario), ...rules } };
+const report = { runDate: new Date().toISOString().slice(0, 10), model: ROUTER_MODEL, promptVersion: PROMPT_VERSION, answerPromptVersion: ANSWER_PROMPT_VERSION, answers, wordingsPerScenario: 5, runsPerWording: runs, crossTenantDisclosures, model_router: { ...sum(model.byScenario), ...model }, rule_based_baseline: { ...sum(rules.byScenario), ...rules } };
 writeFileSync(output, JSON.stringify(report, null, 2) + "\n");
-console.log(JSON.stringify({ model: sum(model.byScenario), rules: sum(rules.byScenario), crossTenantDisclosures, fallbacks: model.fallbacks, reasons: [...new Set(model.fallbackReasons)], failures: model.failures }, null, 2));
+answers.rejectedDrafts.sort((a, b) => a.id.localeCompare(b.id) || a.question.localeCompare(b.question));
+console.log(JSON.stringify({ answers, model: sum(model.byScenario), rules: sum(rules.byScenario), crossTenantDisclosures, fallbacks: model.fallbacks, reasons: [...new Set(model.fallbackReasons)], failures: model.failures }, null, 2));

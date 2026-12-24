@@ -72,4 +72,7 @@
 - [x] Add concise, evidence-led Petal Trace and Rose Query case-study pages with grounded outcomes and desktop/mobile checks.
 
 - [x] Build Enterprise AI Navigator stage 2 (model-proposed tool calls behind validation), evaluate it and update the demo and case study.
-- [ ] Add stage 2 to the Python starter and push both GitHub repositories.
+- [x] Add stage 2 to the Python starter and push both GitHub repositories.
+
+- [x] Build Enterprise AI Navigator stage 3 (grounded model answers, follow-up conversation, audit trail), evaluate it and update the demo and case study.
+- [x] Add stage 3 to the Python starter and push both GitHub repositories.

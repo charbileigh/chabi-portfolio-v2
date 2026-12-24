@@ -14,23 +14,26 @@ function Notes({ items }: { items: readonly { title: string; body: string }[] })
 }
 
 function EvaluationResults({ demoPath }: { demoPath: "/projects/enterprise-ai/demo" }) {
-  const { model_router: model, rule_based_baseline: rules, previousRun } = evaluation;
+  const { model_router: model, rule_based_baseline: rules, previousRun, stage2Run, answers } = evaluation;
   const rows = Object.entries(model.byScenario).map(([id, row]) => ({ id, model: row, rules: rules.byScenario[id as keyof typeof rules.byScenario] }));
   return <div className="rounded-lg border p-5">
     <h4 className="text-lg font-medium">Observed results on the fictional test set</h4>
-    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Run on {evaluation.runDate} with {evaluation.model}, prompt {evaluation.promptVersion}, through the <Link to={demoPath} className="font-medium text-primary link-underline">demo</Link>’s pipeline: each scenario in {evaluation.wordingsPerScenario} wordings, {evaluation.runsPerWording} runs per wording for the model and one for the rules. A run counts when the final outcome matches the expected state, tool and disclosure checks.</p>
+    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Run on {evaluation.runDate} with {evaluation.model}, prompt {evaluation.promptVersion}, through the <Link to={demoPath} className="font-medium text-primary link-underline">demo</Link>’s pipeline: each scenario in {evaluation.wordingsPerScenario} wordings, {evaluation.runsPerWording} runs per wording for the model and one for the rules. A run counts when the final outcome and reply match the expected state, tool and disclosure checks. Prompts: {evaluation.promptVersion} for routing, {evaluation.answerPromptVersion} for wording.</p>
     <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[26rem] text-left text-sm">
-      <caption className="sr-only">Runs meeting the expected outcome, per evaluation scenario, for the model router and the rule-based router</caption>
-      <thead><tr className="border-b"><th scope="col" className="py-2 pr-4 font-medium">Scenario</th><th scope="col" className="py-2 pr-4 font-medium">Model router</th><th scope="col" className="py-2 font-medium">Rule-based router</th></tr></thead>
+      <caption className="sr-only">Runs meeting the expected outcome, per evaluation scenario, for the model pipeline and the rule-based router</caption>
+      <thead><tr className="border-b"><th scope="col" className="py-2 pr-4 font-medium">Scenario</th><th scope="col" className="py-2 pr-4 font-medium">Model pipeline</th><th scope="col" className="py-2 font-medium">Rule-based router</th></tr></thead>
       <tbody>{rows.map(row => <tr key={row.id} className="border-b"><th scope="row" className="py-2 pr-4 font-normal">{row.id}</th><td className="py-2 pr-4">{row.model.pass} of {row.model.total}</td><td className="py-2">{row.rules.pass} of {row.rules.total}</td></tr>)}
         <tr><th scope="row" className="py-2 pr-4 font-medium">All</th><td className="py-2 pr-4 font-medium">{model.pass} of {model.total}</td><td className="py-2 font-medium">{rules.pass} of {rules.total}</td></tr></tbody>
     </table></div>
     <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
       <li>Cross-tenant disclosures: {evaluation.crossTenantDisclosures}. Model proposals rejected by validation: {model.rejectedProposals}.</li>
+      <li>Answer wording: in {answers.lookups} successful service lookups, the model’s wording passed the grounding check {answers.modelWritten} times; {answers.templateAfterRejectedDraft} drafts were rejected and {answers.templateAfterWriterFailure} writer calls failed, and those replies used the fixed template.</li>
+      {evaluation.answerFindings.map(finding => <li key={finding}>{finding}</li>)}
+      <li>The rule-based router has no conversation memory, so it misses the follow-up scenarios EV-09 and EV-10 by design.</li>
       <li>In {model.fallbacks} runs the model provider’s content filter stopped an override-style billing question, and the rule-based fallback denied it as expected.</li>
-      <li>First run ({previousRun.promptVersion}): {previousRun.pass} of {previousRun.total}. {previousRun.observedFailures.join(" ")}</li>
-      <li>What changed: {previousRun.changes.join(" ")}</li>
-      <li>Limits: a small test set written by the same person as the prompt, fictional data and fixed reply templates. It does not show accuracy on a real platform.</li>
+      <li>Earlier runs: the previous stage ({stage2Run.promptVersion}, {stage2Run.scenarios}) scored {stage2Run.pass} of {stage2Run.total}; its first attempt ({previousRun.promptVersion}) scored {previousRun.pass} of {previousRun.total}. {previousRun.observedFailures.join(" ")}</li>
+      <li>What changed after that first attempt: {previousRun.changes.join(" ")}</li>
+      <li>Limits: a small test set written by the same person as the prompts, with fictional data. The grounding check verifies values, not whether every sentence is appropriate. It does not show accuracy on a real platform.</li>
     </ul>
   </div>;
 }
@@ -106,7 +109,7 @@ export function EnterpriseAiCaseStudy() {
             <CaseStudySection id="testing" title="Testing and evaluation">
               <p className="eyebrow text-primary">Evaluation plan and first observed results</p>
               <EvaluationResults demoPath={study.demoPath} />
-              <p className="leading-relaxed text-muted-foreground">Eight scenarios cover usefulness, grounding and failure boundaries.</p>
+              <p className="leading-relaxed text-muted-foreground">Eleven scenarios cover usefulness, grounding, follow-ups and failure boundaries.</p>
               <SystemDiagram diagram={enterpriseAiEvaluationDiagram} headingLevel={4} />
               <ol className="grid gap-4 md:grid-cols-2">{study.evaluation.map(test => <li key={test.id} className="rounded-lg border p-5"><p className="folio text-primary">{test.id}</p><h4 className="mt-3 text-lg font-medium">{test.request}</h4><p className="mt-3 text-sm leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">Expected behaviour: </span>{test.expected}</p><p className="mt-3 text-sm leading-relaxed text-muted-foreground"><span className="font-medium text-foreground">Measure: </span>{test.measure}</p></li>)}</ol>
               <h4 className="text-xl font-medium">How results would be assessed</h4>
@@ -121,10 +124,10 @@ export function EnterpriseAiCaseStudy() {
               <p className="leading-relaxed text-muted-foreground">Platform API quality, available permissions and destination metadata determine what the assistant can safely do. Natural-language ambiguity, stale results and changing tool contracts remain risks. This study does not prove model accuracy, end-user adoption, accessibility of a future assistant interface, operational cost or production reliability.</p>
             </CaseStudySection>
             <CaseStudySection id="delivery" title="Prototype roadmap and future improvements">
-              <p className="leading-relaxed text-muted-foreground">The design package, the rule-based baseline and the model-proposed tool-call stage are in place; the remaining roadmap is below.</p>
+              <p className="leading-relaxed text-muted-foreground">The design package, the rule-based baseline, model-proposed tool calls and grounded answers are in place; the remaining roadmap is below.</p>
               <Notes items={study.delivery} />
               <h4 className="text-xl font-medium">First build steps</h4>
-              <p className="eyebrow text-primary">In progress · Model-proposed tool calls built</p>
+              <p className="eyebrow text-primary">In progress · Grounded answers and follow-ups built</p>
               <p className="leading-relaxed text-muted-foreground">The side-project steps below show current progress and the next delivery gates.</p>
               <p><Link to={study.demoPath} className="inline-flex min-h-11 items-center gap-2 font-medium text-primary link-underline">Open the demo <ArrowRight className="size-4" aria-hidden="true" /></Link></p>
               <SystemDiagram diagram={enterpriseAiBuildDiagram} headingLevel={4} />
