@@ -11,7 +11,7 @@ export type ProjectProcess = {
   revise: [string, string];
   end: string;
   flows: string[];
-  ai: { opportunity: string; delivery: string; safeguards: string; evaluation: string };
+  ai: { current?: string; opportunity: string; delivery: string; safeguards: string; evaluation: string };
 };
 
 /** Simplified BPMN process views, not executable BPMN models. AI extensions are proposals only. */
@@ -28,14 +28,15 @@ export const projectProcesses: Record<string, ProjectProcess> = {
     },
   },
   'Rose Query': {
-    id: 'query-process', participant: 'SQL learning process', lanes: ['Learner', 'Rose Query / worker'],
-    start: 'Query needed', prepare: ['Inspect schema;', 'write SQL'], execute: ['Execute SQL', 'in worker'], decision: ['Result without', 'error/timeout?'], review: ['Inspect rows', 'and timing'], recover: ['Show error; reset', 'worker on timeout'], revise: ['Revise SQL;', 'check reset data'], end: 'Result reviewed',
-    flows: ['Start: a learner explores the fictional shop database.', 'Learner inspects the schema and writes SQL; the worker executes statements locally.', 'Exclusive gateway — result without error or timeout? Yes: inspect rows and timing, ending this query cycle.', 'No: show the error, or reboot the seeded worker after an eight-second timeout. Revise SQL and check data before retrying; earlier statements may have changed data before a later error.'],
+    id: 'query-process', participant: 'Challenge answer review process', lanes: ['Learner', 'Rose Query / checker'],
+    start: 'Challenge chosen', prepare: ['Inspect schema;', 'write and check'], execute: ['Check fresh sample', 'in read-only worker'], decision: ['Sample result', 'matches?'], review: ['Review match', 'and sample limits'], recover: ['Show mismatch', 'or check error'], revise: ['Read clue if offered;', 'revise and retry'], end: 'Answer reviewed',
+    flows: ['Start: a learner selects a challenge, inspects the schema, writes SQL and chooses Check answer.', 'A separate read-only worker executes one SELECT or WITH query on a fresh sample and compares its result with the challenge reference. The editable database remains unchanged.', 'Exclusive gateway — sample result matches? Yes: review the match and sample-data limitations, ending this answer-review cycle.', 'No: a mismatch produces written feedback and an optional extra clue. A SQL error or eight-second checker timeout produces retry feedback instead; neither resets the editable database.', 'The learner can read an offered clue, revise SQL and check again. GitHub Pages uses written clues; the optional configured local service can generate a requested follow-up. Clues never determine the grade.'],
     ai: {
-      opportunity: 'Proposed: a schema-grounded SQL tutor could translate a learning question into a draft query and explain joins or errors. Hints should support learning rather than silently complete every challenge.',
-      delivery: 'Send only the fictional schema and the learner’s question to a server-side model service. Return a draft and explanation; keep execution in the existing worker after user confirmation. Begin with single SELECT statements and retain the manual editor fallback.',
-      safeguards: 'Parse and restrict generated SQL rather than relying on a prompt. Reject multiple statements and writes in AI-assisted mode, retain timeouts and display limits, and never imply access to real client databases. Treat user prompts and schema comments as untrusted input.',
-      evaluation: 'Use fixed questions with expected result sets, including joins, aggregates and ambiguous requests. Check result equivalence, unsafe-query rejection and explanation grounding; record response time and model cost before expanding scope.',
+      current: 'Implemented in the source: Rose Tutor provides written clues on GitHub Pages. An optional local FastAPI/OpenAI service generates an extra clue only when requested after a mismatch. It receives catalogue context, not learner SQL or result rows; validated replies are labelled and failures use written clues. The browser checker—not the model—grades answers. This is an optional prototype, not a verified live AI deployment.',
+      opportunity: 'Proposed improvement: evolve the existing optional clue prototype into a tested teaching assistant that helps learners reason about joins, filtering and aggregates without giving away the answer. Start by proving that a generated second clue adds value over the written one—not by adding autonomous SQL execution.',
+      delivery: 'Version the current clue prompt and build a reviewed evaluation set from the twelve documented answer attempts. Pilot the existing challenge-ID and mismatch-only interface with explicit opt-in. Before offering hosted access, add an appropriate access boundary and provider spending controls; keep the static written-hint mode and deterministic checker available.',
+      safeguards: 'Preserve the current minimised context, output validation, source labels and written fallback. The assistant must acknowledge it cannot see the exact SQL mistake. Never let generated text alter grades, reference answers or the editable database. Any future sharing of learner SQL requires a separate explicit choice and data-handling design.',
+      evaluation: 'Compare AI and written second clues on the same reviewed mistakes. Score schema grounding, actionable teaching, answer leakage and unsupported diagnoses; log generated versus fallback replies separately. Add cross-seed checks for grading robustness, then measure latency, cost and learner revisions in an opt-in pilot. Set acceptance criteria before rollout; no improvement is claimed yet.',
     },
   },
   'Pink Loop e2e': {

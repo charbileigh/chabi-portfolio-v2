@@ -2,7 +2,7 @@ import { ArrowDown, ArrowRight, FileText, MapPin, RotateCcw } from "lucide-react
 import { Link } from "@tanstack/react-router";
 import cosmos from "@/assets/cosmos.svg";
 import { Button } from "@/components/ui/button";
-import { currentRole, indexProjects, featuredProjects, portfolioNarrative, profile } from "@/content/portfolio";
+import { currentRole, indexProjects, featuredProjects, profile } from "@/content/portfolio";
 
 const facts = [
   { value: "4+", label: "years in software" },
@@ -26,9 +26,6 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
           <p className="mt-6 max-w-[54ch] text-[1.08rem] leading-relaxed text-foreground/80">
             I’m a {profile.role} in Johannesburg. I like sitting with a client to understand what they need, then tracing
             a workflow, an API call or a database record to see how the system actually works.
-          </p>
-          <p className="mt-3 max-w-[54ch] leading-relaxed text-muted-foreground">
-            {portfolioNarrative.introduction}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button asChild variant="hero" size="lg">

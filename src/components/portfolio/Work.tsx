@@ -30,7 +30,7 @@ export function Work() {
 
   return (
     <section id="work" aria-labelledby="work-title" className="wrap py-20 md:py-28">
-      <SectionHeading number="01" label="Work" id="work-title" title="Selected projects" aside={portfolioNarrative.projects} />
+      <SectionHeading number="01" label="Work" id="work-title" title="Selected projects" />
 
       <div className="grid gap-10 md:grid-cols-2">
         {featuredProjects.map((p, i) => {
@@ -50,9 +50,6 @@ export function Work() {
                 <p className="eyebrow">{p.category}</p>
                 <h3 className="mt-2 text-[clamp(2rem,3vw,2.7rem)] leading-tight tracking-[-0.045em]">{p.name}</h3>
                 <p className="mt-2 max-w-[52ch] leading-relaxed text-muted-foreground">{p.blurb}</p>
-                <p className="mt-4 max-w-[52ch] border-l-2 border-primary/40 pl-3 text-sm leading-relaxed text-foreground/80">
-                  <span className="font-semibold text-primary">Toward AI delivery: </span>{p.careerLink}
-                </p>
                 <ul className="mt-4 flex flex-wrap gap-2" aria-label="Topics">
                   {p.tags.map((t) => (
                     <li key={t} className="rounded-full bg-secondary px-3 py-1 font-sans text-[0.7rem] text-muted-foreground">
@@ -134,9 +131,6 @@ export function Work() {
               <p className="folio">{categoryNote[p.category]}</p>
               <h4 className="mt-3 font-sans text-2xl font-medium leading-tight tracking-normal">{p.name}</h4>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{p.blurb}</p>
-              <p className="mt-3 flex-1 border-l-2 border-primary/40 pl-3 text-xs leading-relaxed text-foreground/80">
-                <span className="font-semibold text-primary">Toward AI delivery: </span>{p.careerLink}
-              </p>
               <div className="mt-4 flex flex-wrap gap-4 border-t border-rule-soft pt-3 text-sm font-medium">
                 {p.caseStudyPath && <Link to={p.caseStudyPath} aria-label={`Read the ${p.name} case study`} className="inline-flex items-center gap-1 text-primary link-underline">Case study <ArrowUpRight className="size-3.5" /></Link>}
                 {p.links.map((l, i) => (

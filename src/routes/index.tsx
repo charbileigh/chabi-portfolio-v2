@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { About } from "@/components/portfolio/About";
 import { AskMe } from "@/components/portfolio/AskMe";
-import { AtAGlance, Contact } from "@/components/portfolio/Contact";
+import { Contact } from "@/components/portfolio/Contact";
 import { Experience } from "@/components/portfolio/Experience";
 import { Hero } from "@/components/portfolio/Hero";
 import { useRevealSetup } from "@/components/portfolio/Reveal";
@@ -12,16 +12,16 @@ import { Work } from "@/components/portfolio/Work";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Chabi Seopa · Systems, data & AI delivery" },
+      { title: "Chabi Seopa · Technical Systems Analyst" },
       {
         name: "description",
         content:
-          "Chabi Seopa is a Technical Systems Analyst working toward AI forward deployed engineering. Explore five projects spanning requirements, data, testing and user-focused delivery.",
+          "Chabi Seopa is a Technical Systems Analyst in Johannesburg with experience across systems analysis, software development, quality assurance, data analysis and systems integration.",
       },
-      { property: "og:title", content: "Chabi Seopa · Systems, data & AI delivery" },
+      { property: "og:title", content: "Chabi Seopa · Technical Systems Analyst" },
       {
         property: "og:description",
-        content: "Five projects showing the requirements, data, testing and user-focused delivery foundations behind Chabi’s AI forward deployed engineering goal.",
+        content: "Explore Chabi’s professional experience and five projects spanning requirements, SQL, testing and user-focused tools.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -44,10 +44,9 @@ function Index() {
       <main id="main" tabIndex={-1}>
         <Hero onReplay={welcome.show} />
         <Work />
+        <Experience />
         <About />
         <AskMe />
-        <Experience />
-        <AtAGlance />
         <Contact />
       </main>
       </div>

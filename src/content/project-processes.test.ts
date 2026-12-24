@@ -18,4 +18,14 @@ describe("Case-study process and proposed AI grounding", () => {
       for (const flow of process.flows) expect(facts).toContain(flow);
     }
   });
+
+  it("includes Rose Query’s current optional tutor separately from proposed improvements", () => {
+    const process = projectProcesses["Rose Query"];
+    if (!process?.ai.current) throw new Error("Missing current Rose Tutor evidence");
+    const facts = buildPortfolioFacts();
+    expect(facts).toContain(`Current optional AI implementation: ${process.ai.current}`);
+    expect(facts).toContain(`Proposed AI extension — not implemented or measured: ${process.ai.opportunity}`);
+    expect(process.flows.join(" ")).toContain("neither resets the editable database");
+    expect(projectCaseStudies.roseQuery.outcome).toContain("not correctness on every dataset");
+  });
 });

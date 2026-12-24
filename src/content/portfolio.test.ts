@@ -60,7 +60,6 @@ describe("Project case studies", () => {
       expect(study.problem.length).toBeGreaterThan(40);
       expect(study.contribution.length).toBeGreaterThan(40);
       expect(study.outcome.length).toBeGreaterThan(40);
-      expect(study.aiConnection).toContain("AI");
       expect(study.tools.length).toBeGreaterThan(0);
       expect(study.evidence.length).toBeGreaterThan(0);
     }

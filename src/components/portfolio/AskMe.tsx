@@ -28,6 +28,7 @@ export function AskMe() {
   const [text, setText] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const busy = status === "submitted" || status === "streaming";
+  const recruiterQuestionCount = recruiterQuestionGroups.reduce((total, group) => total + group.questions.length, 0);
 
   useEffect(() => {
     // Keep the composer focused after each answer, but don't steal focus on page load.
@@ -46,21 +47,21 @@ export function AskMe() {
       <div className="wrap grid gap-12 py-20 md:grid-cols-[1fr_1.8fr] md:gap-20 md:py-28">
         <Reveal>
           <p className="folio">
-            <span className="text-primary">03</span> / Ask me
+            <span className="text-primary">04</span> / Ask me
           </p>
           <h2 id="ask-title" className="display mt-3 text-[clamp(2.7rem,4.6vw,4rem)]">
             Ask about my <em className="text-primary">background</em>
           </h2>
           <p className="mt-5 max-w-[34ch] text-sm leading-relaxed text-muted-foreground">
-            Explore my experience, delivery approach and path toward AI forward deployed engineering. Choose a recruiter
-            question below, ask your own, or follow up on an answer. The guide uses only my public portfolio facts.
+            Explore my experience, technical skills, projects and delivery approach. Choose a recruiter question below,
+            ask your own, or follow up on an answer. The guide uses only my public portfolio facts.
           </p>
           <div className="mt-7 space-y-2">
-            <p className="mb-3 text-sm font-semibold">24 recruiter questions</p>
+            <p className="mb-3 text-sm font-semibold">{recruiterQuestionCount} recruiter questions</p>
             {recruiterQuestionGroups.map((group) => (
               <details key={group.label} className="rounded-lg border bg-card">
                 <summary className="cursor-pointer px-4 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring">
-                  {group.label}
+                  {group.label} <span className="text-muted-foreground">({group.questions.length})</span>
                 </summary>
                 <div className="flex flex-col gap-1 border-t p-2">
                   {group.questions.map((question) => (

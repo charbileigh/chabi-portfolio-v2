@@ -1,0 +1,170 @@
+{
+  "source": "charbileigh/Rose-query-sql-playground at 53e61eb",
+  "seed_sql": "\nPRAGMA foreign_keys=ON;\nCREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, city TEXT, joined_on TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL NOT NULL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered_on TEXT, status TEXT);\nCREATE TABLE order_items (id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), quantity INTEGER, unit_price REAL);\nINSERT INTO customers VALUES (1,'Lerato Molefe','Johannesburg','2026-01-12'),(2,'Aisha Patel','Cape Town','2026-02-03'),(3,'Sipho Dlamini','Durban','2026-02-14'),(4,'Mia Jacobs','Cape Town','2026-03-01'),(5,'Thabo Mokoena','Pretoria','2026-03-19'),(6,'Zoe Daniels','Johannesburg','2026-04-02'),(7,'Noor Adams','Cape Town','2026-04-14'),(8,'Alex Smith','Durban','2026-05-07');\nINSERT INTO products VALUES (1,'Rose notebook','Stationery',89,42),(2,'Everyday tote','Accessories',180,25),(3,'Ceramic mug','Home',145,18),(4,'Desk lamp','Home',450,9),(5,'Gel pen set','Stationery',65,60),(6,'Linen journal','Stationery',220,16),(7,'Canvas pouch','Accessories',120,30),(8,'Glass vase','Home',320,7),(9,'Bookmark set','Stationery',45,50),(10,'Cotton throw','Home',590,6),\n(11,'Tea towel','Home',79,3);\nINSERT INTO orders VALUES (1,1,'2026-06-02','Delivered'),(2,2,'2026-06-04','Delivered'),(3,3,'2026-06-08','Shipped'),(4,1,'2026-06-11','Delivered'),(5,4,'2026-06-15','Processing'),(6,5,'2026-06-18','Delivered'),(7,6,'2026-06-21','Cancelled'),(8,2,'2026-07-01','Delivered'),(9,7,'2026-07-03','Shipped'),(10,3,'2026-07-06','Processing'),(11,5,'2026-07-09','Delivered'),(12,4,'2026-07-12','Shipped');\nINSERT INTO order_items VALUES (1,1,1,2,89),(2,1,5,1,65),(3,2,4,1,450),(4,2,3,2,145),(5,3,2,1,180),(6,4,6,1,220),(7,4,9,3,45),(8,5,10,1,590),(9,6,7,2,120),(10,6,1,1,89),(11,7,8,1,320),(12,8,3,1,145),(13,8,5,2,65),(14,9,2,2,180),(15,10,6,1,220),(16,11,4,1,450),(17,11,9,2,45),(18,12,8,1,320);\n",
+  "challenges": [
+    {
+      "id": "01",
+      "title": "Find your favourites",
+      "topic": "SELECT + WHERE",
+      "task": "Return the name and price of all Stationery products priced below R100. Sort by price, lowest first.",
+      "hint": "Use WHERE category = 'Stationery' AND price < 100, then ORDER BY price.",
+      "sql": "SELECT name, price\nFROM products\nWHERE category = 'Stationery' AND price < 100\nORDER BY price;",
+      "ordered": true,
+      "feedback": {
+        "columns": "Select just the product name and price, in that order.",
+        "too_many": "A Home item also costs less than R100. How could you filter by both category and price?",
+        "too_few": "Check both filters. Each Stationery product below R100 belongs in the result.",
+        "order": "You found the right products. Put the lowest price first.",
+        "values": "Check that each product belongs to Stationery and costs less than R100."
+      },
+      "clues": {
+        "columns": "Imagine printing a price tag. Which two fields tell a shopper what the item is and how much it costs?",
+        "too_many": "The tea towel costs R79, so it passes the price test. What second test would keep it out of a Stationery list?",
+        "too_few": "A bookmark set costs R45 and a notebook costs R89. Both are Stationery. Would your conditions let both through?",
+        "order": "The R45 bookmark set should come before the R65 gel pen set. Which field should control the order?",
+        "values": "Read one row as a shopper would. Does it show the product name followed by the price, and does that product meet both conditions?"
+      }
+    },
+    {
+      "id": "02",
+      "title": "Meet the customers",
+      "topic": "Filtering",
+      "task": "Find the names of customers from Cape Town. Sort their names alphabetically.",
+      "hint": "Filter city with WHERE, then use ORDER BY name.",
+      "sql": "SELECT name\nFROM customers\nWHERE city = 'Cape Town'\nORDER BY name;",
+      "ordered": true,
+      "feedback": {
+        "columns": "Return just the customer names. You can filter on city without selecting it.",
+        "too_many": "Which field tells you whether a customer lives in Cape Town?",
+        "too_few": "Check the city spelling and look for any extra filters that might exclude customers.",
+        "order": "You found the right names. Sort them alphabetically from A to Z.",
+        "values": "Check the city filter and make sure the result contains customer names."
+      },
+      "clues": {
+        "columns": "The city helps decide who belongs on the list. Does it need to appear on the list itself?",
+        "too_many": "Pick a customer from Durban. Which condition would prevent that person from appearing in your result?",
+        "too_few": "Preview the customers table and compare the city text with your filter, including the space between the two words.",
+        "order": "Compare Aisha Patel and Sipho Dlamini. Which name should appear first when you read the names from A to Z?",
+        "values": "Use the customer preview to check one row. Is the value you display the person's name or the place where they live?"
+      }
+    },
+    {
+      "id": "03",
+      "title": "Connect the dots",
+      "topic": "JOIN",
+      "task": "List each order ID, customer name and order status, sorted by order ID.",
+      "hint": "Join orders.customer_id to customers.id. Aliases keep column names clear.",
+      "sql": "SELECT o.id, c.name, o.status\nFROM orders AS o\nJOIN customers AS c ON o.customer_id = c.id\nORDER BY o.id;",
+      "ordered": true,
+      "feedback": {
+        "columns": "Return the order ID, customer name and order status, in that order.",
+        "too_many": "An order should appear just once. Check whether the join pairs it with more than one customer.",
+        "too_few": "One customer can place several orders. Which column on each order identifies the customer who placed it?",
+        "order": "The rows match. Try sorting them by order ID, lowest first.",
+        "values": "Check who placed each order. The order ID and the customer ID identify different things."
+      },
+      "clues": {
+        "columns": "Read the requested output from left to right. Which table supplies the middle field, and which one supplies the other two?",
+        "too_many": "Follow one order through the join. How many customer records should it be paired with?",
+        "too_few": "Orders 1 and 4 belong to the same customer. In the orders table, which value stays the same for both even though the order numbers differ?",
+        "order": "Two purchases by one person can be far apart in the list. Which identifier puts the purchases in order regardless of the buyer?",
+        "values": "Trace order 4 in the sample shop. Should its buyer be the customer numbered 4, or the customer recorded on that order?"
+      }
+    },
+    {
+      "id": "04",
+      "title": "See the bigger picture",
+      "topic": "GROUP BY",
+      "task": "Show the number of products and average price per category. Round the average to two decimal places.",
+      "hint": "Use COUNT(*), ROUND(AVG(price), 2) and GROUP BY category.",
+      "sql": "SELECT category, COUNT(*) AS product_count,\n       ROUND(AVG(price), 2) AS average_price\nFROM products\nGROUP BY category;",
+      "ordered": false,
+      "feedback": {
+        "columns": "Include the category, product count and average price, in that order.",
+        "too_many": "Each category needs a single summary. Check for extra grouping columns.",
+        "too_few": "Which column should divide the products into separate groups before you count and average them?",
+        "values": "Count products in each category and round the average price to two decimal places."
+      },
+      "clues": {
+        "columns": "Sketch a summary row with a category label followed by two numbers. What does each number represent?",
+        "too_many": "A notebook and a pen belong in the same summary row. Would grouping by anything besides their category separate them?",
+        "too_few": "Imagine sorting products into baskets before calculating any averages. What label would you put on each basket?",
+        "values": "Compare the product count and the average separately. For the average, check when you round and how many decimal places you keep."
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "id": "01-A",
+      "challenge": "01",
+      "sql": "SELECT name, price FROM products WHERE price < 100 ORDER BY price;",
+      "expected": "too_many"
+    },
+    {
+      "id": "01-B",
+      "challenge": "01",
+      "sql": "SELECT name, price FROM products WHERE category = 'Stationery' AND price < 100 ORDER BY price DESC;",
+      "expected": "order"
+    },
+    {
+      "id": "01-C",
+      "challenge": "01",
+      "sql": "SELECT p.name, p.price FROM products p WHERE 100 > p.price AND p.category = 'Stationery' ORDER BY p.price ASC;",
+      "expected": "match"
+    },
+    {
+      "id": "02-A",
+      "challenge": "02",
+      "sql": "SELECT name FROM customers WHERE city = 'Cape Town' ORDER BY customer_name;",
+      "expected": "column_error"
+    },
+    {
+      "id": "02-B",
+      "challenge": "02",
+      "sql": "SELECT name FROM customers WHERE city = 'Cape Town' ORDER BY name DESC;",
+      "expected": "order"
+    },
+    {
+      "id": "02-C",
+      "challenge": "02",
+      "sql": "SELECT c.name FROM customers AS c WHERE c.city = 'Cape Town' ORDER BY 1;",
+      "expected": "match"
+    },
+    {
+      "id": "03-A",
+      "challenge": "03",
+      "sql": "SELECT o.id, c.name, o.status FROM orders AS o JOIN customers AS c ON o.id = c.id ORDER BY o.id;",
+      "expected": "too_few"
+    },
+    {
+      "id": "03-B",
+      "challenge": "03",
+      "sql": "SELECT o.id, c.name, o.status FROM orders AS o JOIN customers AS c ORDER BY o.id;",
+      "expected": "too_many"
+    },
+    {
+      "id": "03-C",
+      "challenge": "03",
+      "sql": "SELECT ord.id, person.name, ord.status FROM customers person INNER JOIN orders ord ON person.id = ord.customer_id ORDER BY ord.id ASC;",
+      "expected": "match"
+    },
+    {
+      "id": "04-A",
+      "challenge": "04",
+      "sql": "SELECT category, COUNT(*) AS product_count, ROUND(AVG(price), 2) AS average_price FROM products;",
+      "expected": "too_few"
+    },
+    {
+      "id": "04-B",
+      "challenge": "04",
+      "sql": "SELECT category, COUNT(*) AS product_count, ROUND(AVG(price)) AS average_price FROM products GROUP BY category;",
+      "expected": "values"
+    },
+    {
+      "id": "04-C",
+      "challenge": "04",
+      "sql": "SELECT category, COUNT(id) AS product_count, ROUND(AVG(price), 2) AS average_price FROM products GROUP BY category ORDER BY category DESC;",
+      "expected": "match"
+    }
+  ]
+}

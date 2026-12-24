@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { profile } from "@/content/portfolio";
 import { ColourModeSwitch } from "./ColourMode";
 
-export function useWelcome() {
+const WelcomeContext = createContext<ReturnType<typeof useWelcomeState> | null>(null);
+
+function useWelcomeState(initialOpen: boolean) {
   // Render the intro on the server too: never flash the portfolio before hydration.
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(initialOpen);
   const [replay, setReplay] = useState(false);
   const show = useCallback(() => {
     setReplay(true);
@@ -14,6 +16,17 @@ export function useWelcome() {
   }, []);
   const close = useCallback(() => setOpen(false), []);
   return { open, replay, show, close };
+}
+
+export function WelcomeProvider({ children, initialOpen = true }: { children: ReactNode; initialOpen?: boolean }) {
+  const welcome = useWelcomeState(initialOpen);
+  return <WelcomeContext.Provider value={welcome}>{children}</WelcomeContext.Provider>;
+}
+
+export function useWelcome() {
+  const welcome = useContext(WelcomeContext);
+  if (!welcome) throw new Error("useWelcome requires WelcomeProvider");
+  return welcome;
 }
 
 export function Welcome({ open, replay, onClose }: { open: boolean; replay: boolean; onClose: () => void }) {
@@ -28,7 +41,7 @@ export function Welcome({ open, replay, onClose }: { open: boolean; replay: bool
       exitTimer.current = null;
       setLeaving(false);
       onClose();
-    }, 330);
+    }, 200);
   }, [onClose]);
 
   useEffect(() => () => {
@@ -45,7 +58,7 @@ export function Welcome({ open, replay, onClose }: { open: boolean; replay: bool
       if (e.key === "Escape") dismiss();
     };
     window.addEventListener("keydown", onKey);
-    const timer = replay ? undefined : window.setTimeout(dismiss, 6500);
+    const timer = replay ? undefined : window.setTimeout(dismiss, 0);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", onKey);
@@ -102,7 +115,7 @@ export function Welcome({ open, replay, onClose }: { open: boolean; replay: bool
         <h2 id="welcome-name" className="welcome-name text-4xl sm:text-6xl welcome-rise">
           {profile.firstName} <em className="text-primary">{profile.rest}</em>
         </h2>
-        <p className="mt-3 text-muted-foreground welcome-rise" style={{ "--rise-delay": "2.1s" } as React.CSSProperties}>
+        <p className="mt-3 text-muted-foreground welcome-rise" style={{ "--rise-delay": "0.2s" } as React.CSSProperties}>
           You can call me {profile.nickname}.
         </p>
         <Button
@@ -112,7 +125,7 @@ export function Welcome({ open, replay, onClose }: { open: boolean; replay: bool
           variant="petal"
           size="lg"
           className="welcome-rise mt-8 rounded-full"
-          style={{ "--rise-delay": "2.3s" } as React.CSSProperties}
+          style={{ "--rise-delay": "0.25s" } as React.CSSProperties}
         >
           Enter portfolio <ArrowDown className="size-4" />
         </Button>

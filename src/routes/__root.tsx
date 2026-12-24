@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -14,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { ColourModeProvider } from "@/components/portfolio/ColourMode";
+import { WelcomeProvider } from "@/components/portfolio/Welcome";
 
 function NotFoundComponent() {
   return (
@@ -126,13 +128,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const initialHome = useRouterState({ select: state => state.location.pathname === "/" });
 
   return (
     <QueryClientProvider client={queryClient}>
       <ColourModeProvider>
+      <WelcomeProvider initialOpen={initialHome}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster position="bottom-center" />
+      </WelcomeProvider>
       </ColourModeProvider>
     </QueryClientProvider>
   );

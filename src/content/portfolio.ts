@@ -6,7 +6,7 @@ export const profile = {
   rest: "Justicia Francesca Seopa",
   nickname: "Chabi",
   role: "Technical Systems Analyst",
-  careerGoal: "AI forward deployed engineer",
+  careerGoal: "Forward Deployed AI Engineer",
   location: "Johannesburg, South Africa",
   email: "chabi.seopa@gmail.com",
   linkedin: "https://linkedin.com/in/chabi-seopa",
@@ -14,10 +14,8 @@ export const profile = {
 };
 
 export const portfolioNarrative = {
-  introduction: "I’m working toward AI forward deployed engineering: helping clients define the right problem, understand their data and deliver solutions they can trust. My five projects show that progression through requirements, SQL, testing and user-focused tools.",
-  projects: "A five-project path toward AI forward deployed engineering: make requirements testable, understand client data, validate complete journeys, repeat checks and design around real user needs. These projects build delivery foundations; they are not AI systems.",
-  supporting: "The next three projects extend the same path: end-to-end validation, repeatable evaluation and user-focused delivery.",
-  background: "My path toward AI forward deployed engineering brings together requirements, data, testing and AI product delivery. The five projects follow that progression: Petal Trace makes requirements testable, Rose Query builds data understanding, Pink Loop e2e validates complete journeys, Petal Cases makes checks repeatable, and Bunny Burrow keeps the work grounded in a real user need.",
+  supporting: "Practical testing and product-development projects, with source code and live demos where available.",
+  background: "My long-term goal is to become a Forward Deployed AI Engineer, combining my experience in systems analysis, software engineering and data with applied AI to solve real-world business problems.",
 };
 
 export type CaseStudyPath = "/projects/petal-trace" | "/projects/rose-query" | "/projects/pink-loop" | "/projects/bunny-burrow";
@@ -34,7 +32,6 @@ export type FeaturedProject = {
   name: string;
   category: string;
   blurb: string;
-  careerLink: string;
   cvSummary: string;
   demo: string;
   code: string;
@@ -47,8 +44,7 @@ export const petalTraceProject: FeaturedProject = {
   name: "Petal Trace",
   category: "Requirements & testing",
   blurb: "A traceability board linking requirements, test cases and defects so coverage gaps are easier to see.",
-  careerLink: "Turning client needs into testable requirements and clear evidence that a solution is ready.",
-  cvSummary: "Requirements → testable delivery",
+  cvSummary: "Requirements & test traceability",
   demo: "https://charbileigh.github.io/Petal-trace-traceability-board/",
   code: "https://github.com/charbileigh/Petal-trace-traceability-board",
   cover: "trace",
@@ -59,9 +55,8 @@ export const petalTraceProject: FeaturedProject = {
 export const roseQueryProject: FeaturedProject = {
   name: "Rose Query",
   category: "SQL & data",
-  blurb: "An in-browser SQL playground for inspecting a shop database, writing joins and checking the returned rows.",
-  careerLink: "Building the data understanding needed to ground future AI solutions in a client’s actual data.",
-  cvSummary: "SQL → data understanding",
+  blurb: "A SQL practice playground with sample-data answer checking, written clues and an optional AI tutor service.",
+  cvSummary: "SQL & answer checking",
   demo: "https://charbileigh.github.io/Rose-query-sql-playground/",
   code: "https://github.com/charbileigh/Rose-query-sql-playground",
   cover: "query",
@@ -79,7 +74,6 @@ export type ProjectCaseStudy = {
   tools: string[];
   evidence: string[];
   outcome: string;
-  aiConnection: string;
 };
 
 export const projectCaseStudies = {
@@ -95,21 +89,20 @@ export const projectCaseStudies = {
       "Documented scripted checks covering creation, linking, calculations, results, defects and filtering",
     ],
     outcome: "The working demo gives a reviewer one place to find requirements without tests, inspect linked evidence and export a portable board snapshot. Coverage deliberately means having a linked test—not proof that the test passed.",
-    aiConnection: "AI forward deployed engineering requires clear expected behaviour and honest evidence. Petal Trace is practice in connecting requirements to checks while communicating what the evidence does—and does not—prove.",
   },
   roseQuery: {
     projectName: "Rose Query",
-    headline: "Making SQL exploration immediate, visible and safe to practise.",
-    problem: "Exploring relational data and testing SQL usually requires database setup, adding friction when the goal is to understand tables, relationships and query results.",
-    contribution: "I built a browser-only SQL playground around a fictional shop database, with a schema explorer, query editor, result tables and four guided challenges with hints and example answers.",
-    tools: ["HTML", "CSS", "JavaScript", "SQLite", "sql.js / WebAssembly", "Web Workers"],
+    headline: "Helping learners understand SQL mistakes—with local checks and optional AI clues.",
+    problem: "A query can run without being correct: joining two primary keys, for example, may return plausible rows for the wrong customers. Learners need a low-setup way to inspect relationships, compare results and get a useful clue without being handed the solution.",
+    contribution: "I built a SQLite playground around a fictional shop database, with schema exploration, editable data and four guided challenges. A separate read-only worker checks answers against a fresh sample database, while Rose Tutor offers written feedback. An optional Python/FastAPI service can generate an extra OpenAI clue on request; SQL execution and grading stay in the browser.",
+    tools: ["HTML", "CSS", "JavaScript", "SQLite", "sql.js / WebAssembly", "Web Workers", "Python / FastAPI", "OpenAI (optional)"],
     evidence: [
-      "Real SELECT, JOIN, aggregate and data-changing queries",
-      "Four related tables: customers, products, orders and order items",
-      "Multiple result sets, row counts, execution timing and an eight-second query timeout",
+      "Separate workers for editable SQL exploration and read-only answer checking",
+      "Result-based checking of columns, cell values, duplicate rows and required ordering—not SQL text matching",
+      "Twelve documented answer attempts, including alternative correct queries and common mistakes",
+      "Optional clue generation with structured output checks, explicit source labels and written fallback hints",
     ],
-    outcome: "The working demo lets a user inspect schema, run real SQLite queries and immediately see returned rows or errors without an account or server database. Changes remain tab-local and disappear on refresh or reset.",
-    aiConnection: "Forward deployed AI work depends on understanding data before proposing a solution. Rose Query builds that foundation through inspecting structure, joining related records and checking output rather than trusting a query blindly.",
+    outcome: "On GitHub Pages, learners can run SQL, check challenge answers and use written clues without an account or AI key. The optional local server adds generated follow-up clues when configured. A matching answer means equivalence on this fictional sample, not correctness on every dataset. Repository tests include simulated provider responses; no measured learning gains or live AI-quality results are claimed.",
   },
   pinkLoop: {
     projectName: "Pink Loop e2e",
@@ -119,7 +112,6 @@ export const projectCaseStudies = {
     tools: ["TypeScript", "Playwright", "Chromium", "HTML reports", "Browser traces"],
     evidence: ["Catalogue, search, category, cart and fictional-payment assertions", "Theme persistence, inventory-chat UI and API checks", "Desktop, iPhone and iPad profiles with failure diagnostics"],
     outcome: "The repository provides repeatable checks and diagnostic artifacts for a separately running shop. It demonstrates authored validation coverage; no current live-shop pass rate, real payment processing or physical-device result is claimed.",
-    aiConnection: "AI-enabled delivery still depends on the whole user journey. This project practises checking both user-visible behaviour and inventory-grounded responses, while keeping test infrastructure separate from the product.",
   },
   bunnyBurrow: {
     projectName: "Bunny Burrow",
@@ -129,7 +121,6 @@ export const projectCaseStudies = {
     tools: ["HTML", "CSS", "JavaScript", "localStorage", "Service Worker", "HTML audio", "Media Session"],
     evidence: ["Pure timer model and model tests for restoration, cycles and history expiry", "Versioned offline asset cache with audio byte-range handling", "Local JSON backup/restore and deadline-based session recovery"],
     outcome: "The app supports focus sessions and device-local progress with recovery after reopening. Detailed history expires after 24 hours while summary progress remains. Notifications and background playback are best-effort browser features, not guaranteed closed-app alarms.",
-    aiConnection: "Forward deployed engineering starts with a real user need and honest constraints. Bunny Burrow demonstrates choosing a local-first solution, separating responsibilities and handling failure without adding AI where it is not needed.",
   },
 } satisfies Record<string, ProjectCaseStudy>;
 
@@ -152,7 +143,6 @@ export type ProjectCategory = Exclude<(typeof projectCategories)[number], "All">
 export type IndexProject = {
   name: string;
   blurb: string;
-  careerLink: string;
   cvSummary: string;
   category: ProjectCategory;
   caseStudyPath?: CaseStudyPath;
@@ -164,7 +154,6 @@ export const indexProjects: IndexProject[] = [
     name: "Pink Loop e2e",
     caseStudyPath: "/projects/pink-loop",
     blurb: "Playwright tests that follow an online shop journey from catalogue to checkout.",
-    careerLink: "Practising end-to-end validation of AI-enabled workflows, not just isolated features.",
     cvSummary: "End-to-end workflow validation",
     category: "Testing",
     links: [
@@ -177,8 +166,7 @@ export const indexProjects: IndexProject[] = [
   {
     name: "Petal Cases",
     blurb: "A test-case builder with CSV export for clear, reusable checks.",
-    careerLink: "Defining expected behaviour and repeatable checks for evaluating AI-enabled solutions.",
-    cvSummary: "Repeatable evaluation & CSV export",
+    cvSummary: "Reusable test cases & CSV export",
     category: "Testing",
     links: [
       { label: "Demo", href: "https://charbileigh.github.io/Petal-cases-case-creation/" },
@@ -189,8 +177,7 @@ export const indexProjects: IndexProject[] = [
     name: "Bunny Burrow",
     caseStudyPath: "/projects/bunny-burrow",
     blurb: "An offline Pomodoro timer that remembers a session.",
-    careerLink: "Keeping technology decisions grounded in a real user need, even when AI is not needed.",
-    cvSummary: "User-focused offline tool",
+    cvSummary: "Offline focus timer",
     category: "Tools",
     links: [
       { label: "Demo", href: "https://charbileigh.github.io/Bunny-burrow/" },
@@ -231,7 +218,7 @@ export function findProjects(query: string, category: (typeof projectCategories)
   const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   return indexProjects.filter((project) => {
     if (category !== "All" && project.category !== category) return false;
-    const text = `${project.name} ${project.blurb} ${project.careerLink} ${project.category}`.toLowerCase();
+    const text = `${project.name} ${project.blurb} ${project.category}`.toLowerCase();
     return terms.every((term) => text.includes(term));
   });
 }
@@ -350,11 +337,11 @@ export const caseStudies = [
 ];
 
 export const suggestedQuestions = [
-  "Give me a quick career overview",
-  "How are you working toward AI engineering?",
-  "Which project should I explore first?",
-  "How do you solve production issues?",
-  "What qualifications do you hold?",
+  "Can you give me a concise overview of your professional background?",
+  "What AI work do you do in your current role?",
+  "Which project should I review first, and what does it demonstrate?",
+  "Can you walk me through how you investigate a production issue?",
+  "Which qualifications have you completed, and what are you studying now?",
 ];
 
 const fallbackAnswer =

@@ -7,7 +7,7 @@ export function Experience() {
       <div className="wrap grid gap-12 py-20 md:grid-cols-[1fr_1.8fr] md:gap-20 md:py-28">
         <Reveal className="md:sticky md:top-28 md:self-start">
           <p className="folio">
-            <span className="text-primary">04</span> / Career
+            <span className="text-primary">02</span> / Career
           </p>
           <h2 id="experience-title" className="display mt-3 text-[clamp(2.7rem,4.6vw,4rem)]">
             Experience

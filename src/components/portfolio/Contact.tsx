@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { profile } from "@/content/portfolio";
 import { atAGlance } from "@/content/recruiter";
 import { Reveal } from "./Reveal";
+import { BunnyGreeting } from "./BunnyGreeting";
 
 export function AtAGlance() {
   return (
@@ -55,9 +56,12 @@ export function Contact() {
         <div className="pointer-events-none absolute inset-0 paper-glow opacity-70" aria-hidden="true" />
         <div className="wrap relative grid items-end gap-10 py-20 md:grid-cols-[1.2fr_1fr] md:py-28">
           <Reveal>
+            <div className="flex items-center justify-between gap-4">
             <p className="folio">
               <span className="text-primary">05</span> / Contact
             </p>
+              <BunnyGreeting />
+            </div>
             <h2 id="contact-title" className="display mt-3 text-[clamp(3.4rem,7vw,6rem)]">
               Get in touch<span className="text-primary">.</span>
             </h2>

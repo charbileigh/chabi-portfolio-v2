@@ -23,6 +23,28 @@ const horizontalEdges = [
   { path: "M732 190 V250 H162 V190", label: "results / recovery", x: 450, y: 240 },
 ];
 
+/** Implementation-level explanations derived from the repository evidence below. */
+export const projectImplementationDetails: Record<string, { title: string; body: string }[]> = {
+  "Petal Trace": [
+    { title: "Data model & relationship traversal", body: "Requirements store test-ID references rather than copies of test records. Tests can support several requirements, and each defect references one test. Reviewing a requirement therefore follows its linked test IDs to the associated defects; a shared test can expose the same defect risk on several requirements." },
+    { title: "Derived coverage & independent test results", body: "Coverage is derived from whether a requirement has at least one linked test. A test’s passing, failing or not-run status is a separate value. This distinction keeps relationship completeness separate from execution evidence and prevents a fully linked board from being treated as a release approval." },
+    { title: "Edit → save → render flow", body: "Board dialogs update the JavaScript model, which derives coverage and defect risk, attempts to save the model to localStorage and rerenders the board. Search and coverage filters help inspect that state; they do not create new test evidence." },
+    { title: "Persistence failure & export boundary", body: "The petal-trace-v1 browser-storage entry holds the local board. If storage fails, edits are temporary and the app warns the reviewer to export. JSON export produces a portable snapshot, but import, delete, shared storage and central recovery are not implemented." },
+  ],
+  "Pink Loop e2e": [
+    { title: "Configuration & environment boundary", body: "playwright.config.ts uses BASE_URL to select an already-running shop; the suite does not start the storefront. General checks use desktop Chromium, iPhone 13 and iPad Pro 11 browser profiles. These are emulated viewports, not physical-device validation." },
+    { title: "Spec responsibilities & assertion layers", body: "The catalogue, theme/chat, auth/checkout and responsive specs separate the tested journeys. Browser assertions cover visible catalogue, cart, theme and inventory-chat behaviour; direct request assertions inspect /api/chat responses and rejected inputs. This documents the test system’s responsibilities without inferring the shop’s internal architecture." },
+    { title: "Explicit opt-in for write scenarios", body: "EXTERNAL_AUTH=1 enables the PostgreSQL-mode registration, fictional checkout and logout scenario. It creates a unique test account and order, so it must target an authorised test environment. The opt-in separates ordinary browsing checks from environment-dependent writes; it is not an application security boundary." },
+    { title: "Diagnostic artifacts & execution limits", body: "The configured HTML report, failure screenshots/videos and first-retry traces support investigation after assertions fail. CI settings allow two workers and two retries, but configuration alone is not a CI pipeline: no workflow file was found in the inspected repository. A retry or artifact does not establish a current passing baseline." },
+  ],
+  "Bunny Burrow": [
+    { title: "Pure timer model & UI responsibilities", body: "timer.js owns deadline-based recovery, cycles and progress, while app.js and mobile.js connect user controls and browser capabilities. Keeping the timer model separate makes restoration and reward behaviour testable without depending on the rendered interface." },
+    { title: "Deadline recovery & reward accounting", body: "The model saves clock deadlines instead of assuming every timer tick runs. When reopened, it catches up elapsed sessions and credits completed focus sessions without duplicating rewards. This is state recovery—not proof that JavaScript or an alarm continued running while the app was closed." },
+    { title: "State lifetime & backup", body: "localStorage holds timer state, preferences and progress; JSON backup/restore provides a local recovery option. Individual session details and earned bunnies expire after 24 hours while summary progress remains. Cleanup also runs when reopened and before backup export; no server synchronises this state across devices." },
+    { title: "Offline cache & capability boundaries", body: "sw.js manages versioned static-file and audio caches separately from saved user state, including byte-range audio responses. Updates wait for old windows to close before activation. Offline use depends on successful caching first; notifications, Media Session and background audio remain best-effort browser/OS capabilities." },
+  ],
+};
+
 export const projectSystems: Record<string, ProjectSystem> = {
   "Petal Trace": {
     diagrams: [{
@@ -55,34 +77,73 @@ export const projectSystems: Record<string, ProjectSystem> = {
   },
   "Rose Query": {
     diagrams: [{
-      id: "query-runtime", title: "Rose Query · execution boundary",
-      description: "Current implementation: queries cross a Web Worker message boundary, not a network API. SQLite runs locally in WebAssembly.",
-      boundary: "USER'S BROWSER · main thread and worker",
+      id: "query-runtime", title: "Rose Query · editable SQL runtime",
+      description: "Current implementation: SQL uses a Web Worker message boundary, not a network API. The editable SQLite database runs locally in WebAssembly; answer checking uses a separate database.",
+      boundary: "BROWSER · main thread → worker → in-memory database",
       nodes: [
-        { title: "Editor & schema UI", lines: ["SQL input / guided challenges", "Results and execution status"], x: 45, y: 90 },
-        { title: "Worker message handler", lines: ["run / reset → postMessage", "sql.js + WebAssembly"], x: 330, y: 90 },
-        { title: "In-memory SQLite", lines: ["Fictional shop seed", "Edits live only in this tab"], x: 615, y: 90 },
-        { title: "Main-thread safeguard", lines: ["8-second query timeout", "Terminate and reboot worker"], x: 45, y: 295 },
-        { title: "Result payload", lines: ["columns, values, row count", "timing, schema, modified"], x: 330, y: 295 },
-        { title: "Relational model", lines: ["customers → orders → items", "products → order_items"], x: 615, y: 295 },
+        { title: "Editor & schema UI", lines: ["app.js: SQL and result tables", "Run query / reset controls"], x: 45, y: 90 },
+        { title: "SQL worker", lines: ["worker.js: sql.js / WASM", "Execute statements in order"], x: 330, y: 90 },
+        { title: "Editable SQLite", lines: ["seed.js: fictional shop", "Tab-local changes only"], x: 615, y: 90 },
+        { title: "Timeout recovery", lines: ["8s → terminate and reseed", "Keep SQL; do not auto-rerun"], x: 45, y: 295 },
+        { title: "UI result rendering", lines: ["Up to 500 rows per result", "Full row count / timing"], x: 330, y: 295 },
+        { title: "Refreshed schema", lines: ["Returned on success or error", "Earlier writes may remain"], x: 615, y: 295 },
       ],
       edges: [
         { path: "M280 140 H330", label: "SQL", x: 305, y: 123 },
-        { path: "M565 140 H615", label: "exec", x: 590, y: 123 },
-        { path: "M732 190 V250 H162 V190", label: "worker results / schema", x: 450, y: 240 },
-        { path: "M447 190 V295", label: "response", x: 490, y: 280 },
+        { path: "M565 140 H615", label: "execute", x: 590, y: 123 },
+        { path: "M447 190 V295", label: "results", x: 490, y: 270 },
+        { path: "M732 190 V295", label: "schema", x: 780, y: 270 },
+        { path: "M330 345 H300 V225 H162 V190", label: "display", x: 260, y: 215 },
+        { path: "M162 295 V250 H365 V190", label: "reboot on timeout", x: 220, y: 270 },
       ],
-      flows: ["The editor sends SQL to worker.js with postMessage.", "The worker loads sql.js and the bundled WebAssembly engine, then creates a seeded in-memory database.", "SQLite executes statements and returns result sets, row counts, timing and refreshed schema to the UI.", "After eight seconds the main thread terminates the worker and restores the seed. Refresh or reset also loses tab-local changes.", "customers.id links to orders.customer_id; orders.id and products.id link to order_items.order_id and product_id."],
+      flows: ["app.js sends SQL to worker.js with postMessage; sql.js executes against the editable in-memory sample database.", "Statements execute in sequence. A SQL error does not reset the database: earlier writes may remain, and the worker returns refreshed schema.", "The UI renders at most 500 rows per result set with full row counts and execution timing. This limits rendering, not query work.", "An eight-second timeout terminates the worker and reseeds the database. The editor keeps the SQL and does not automatically rerun it. Refresh and manual reset also restore the sample."],
+    }, {
+      id: "query-tutor", title: "Rose Query · checking & optional tutor",
+      description: "Current implementation: a fresh read-only checker determines the result. GitHub Pages uses written clues; an optional local FastAPI service can request an extra AI clue. The model never grades or executes SQL.",
+      boundary: "BROWSER CHECKING · OPTIONAL LOCAL SERVER / MODEL SERVICE",
+      nodes: [
+        { title: "Challenge & attempt", lines: ["app.js: Check answer", "challenges.json: reference"], x: 45, y: 90 },
+        { title: "Read-only checker", lines: ["check.js: separate worker", "Fresh seed / query_only"], x: 330, y: 90 },
+        { title: "Deterministic feedback", lines: ["Match / mismatch / error", "Written hints and clues"], x: 615, y: 90 },
+        { title: "Explicit extra clue", lines: ["Challenge ID + mismatch", "No learner SQL or rows"], x: 45, y: 295 },
+        { title: "Optional FastAPI", lines: ["tutor.py: /api/hint", "Written fallback on failure"], x: 330, y: 295 },
+        { title: "Optional OpenAI", lines: ["hint_model.py: task + schema", "Validated, labelled clue"], x: 615, y: 295 },
+      ],
+      edges: [
+        { path: "M280 140 H330", label: "attempt", x: 305, y: 123 },
+        { path: "M565 140 H615", label: "compare", x: 590, y: 123 },
+        { path: "M732 190 V235 H162 V295", label: "request follow-up only after mismatch", x: 450, y: 225 },
+        { path: "M280 345 H330", label: "HTTP", x: 305, y: 330 },
+        { path: "M565 345 H615", label: "context", x: 590, y: 330 },
+        { path: "M732 395 V415 H162 V395", label: "AI clue or written fallback → UI", x: 450, y: 408 },
+      ],
+      flows: ["Check answer starts a separate worker with a fresh seed and PRAGMA query_only. It accepts one SELECT or WITH query and cannot change the editable playground database.", "The checker compares column count and position, values and duplicate rows. It ignores aliases and requires row order only for ordered challenges. A match applies only to the sample data.", "A mismatch gives written feedback and an optional extra clue. Errors and checker timeouts give retry feedback; they do not reset the editable database.", "GitHub Pages has written hints only. The optional local FastAPI service receives challenge ID and mismatch category; on an explicit extra-clue request it may call OpenAI with task, schema, mismatch and first hint—not learner SQL, result rows or the reference query.", "Validated generated clues are labelled AI clue · OpenAI. Unavailable, timed-out or rejected replies fall back to written clues; grading stays deterministic."],
+    }, {
+      id: "query-data", title: "Rose Query · relational data model",
+      description: "Current fictional seed: customers place orders; order_items joins orders to products and records quantity and unit price. Arrows show one-to-many foreign-key relationships, not process steps.",
+      boundary: "SQLITE SEED · FOREIGN KEYS ENABLED · FICTIONAL DATA",
+      nodes: [
+        { title: "customers", lines: ["PK id", "name, city, joined_on"], x: 45, y: 90 },
+        { title: "orders", lines: ["PK id / FK customer_id", "ordered_on, status"], x: 330, y: 90 },
+        { title: "order_items", lines: ["PK id / FK order_id", "FK product_id / qty / price"], x: 615, y: 90 },
+        { title: "products", lines: ["PK id / name / category", "price, stock"], x: 615, y: 295 },
+      ],
+      edges: [
+        { path: "M280 140 H330", label: "1:N", x: 305, y: 123 },
+        { path: "M565 140 H615", label: "1:N", x: 590, y: 123 },
+        { path: "M732 295 V190", label: "1:N", x: 770, y: 250 },
+      ],
+      flows: ["customers.id → orders.customer_id: one customer can place many orders.", "orders.id → order_items.order_id: one order can contain many line items.", "products.id → order_items.product_id: one product can appear in many line items. quantity and unit_price belong to the line item.", "The sample has twelve orders. Joining orders.id to customers.id incorrectly returns eight rows; joining orders.customer_id to customers.id links all twelve orders to their buyers."],
     }],
-    journey: ["Inspect tables and columns in the schema explorer.", "Write SQL or load a guided challenge example.", "Execute and inspect returned rows, errors and timing.", "Try joins or data changes; reset to restore the fictional shop."],
+    journey: ["Inspect the shop schema and choose one of four challenges.", "Write SQL; Run query explores the editable database, while Check answer uses a separate fresh sample.", "Inspect the deterministic result and written feedback; request an extra clue if needed. AI clues require the optional configured local service.", "Revise and check again. A sample match is learning feedback, not proof of general correctness."],
     decisions: [
-      { title: "Real SQL without a server", body: "SQLite in WebAssembly supports real joins, aggregates and updates without accounts or database setup. It is a learning environment, not a connection to client data." },
-      { title: "Isolate query work", body: "The worker keeps SQL execution off the UI thread. A main-thread deadline can terminate an expensive query, at the cost of resetting all database changes." },
-      { title: "Bound displayed results", body: "Each result displays at most 500 rows, while its row count reflects all rows processed. This bounds the rendered table, not the query's full work." },
+      { title: "Separate exploration from grading", body: "The editable worker permits data changes; the short-lived checker has a fresh read-only seed. Practice edits cannot contaminate challenge grading, but the checker does not evaluate the learner’s modified dataset." },
+      { title: "Compare results, not query text", body: "Alternative SQL can be accepted when columns and values match, including duplicate rows and required ordering. This is stronger than string matching but still depends on one sample dataset." },
+      { title: "AI assists; code decides", body: "Only an explicit follow-up clue can use the optional model. Deterministic checks keep authority over correctness; written clues preserve the static-hosting and no-key experience." },
     ],
-    limitations: ["A multi-statement run is not automatically transactional: earlier changes may remain after a later error.", "Guided challenges provide hints and examples, not automatic grading.", "Worker/WebAssembly assets require HTTP hosting; opening index.html as a file is unsupported."],
-    nextSteps: ["Proposed: add explicit transaction examples and clearer destructive-query guidance.", "Proposed: evaluate query cancellation that preserves data before expanding to larger datasets."],
-    sourceFiles: ["README.md", "app.js", "worker.js", "seed.js"],
+    limitations: ["A matching answer may fail on another dataset; sample equivalence is not universal SQL correctness.", "Editable multi-statement runs are not automatically transactional. SQL errors may preserve earlier writes; runtime timeouts reset the sample and lose edits.", "The 500-row display cap does not bound total database computation; both workers have eight-second deadlines.", "GitHub Pages cannot run the Python tutor. The optional local API has no user authentication or usage quotas and is not presented as a production paid service.", "Generated clues cannot see the learner’s exact SQL mistake. Source tests simulate provider replies; live teaching quality and learning outcomes are not established."],
+    nextSteps: ["Proposed: test answer equivalence across additional seeds, including duplicates, empty tables and null values.", "Proposed: add transaction exercises and clearer warnings before destructive exploration queries.", "Proposed: pilot tutor quality against written hints before considering hosted AI access; keep the no-AI path intact."],
+    sourceFiles: ["README.md", "app.js", "worker.js", "check.js", "seed.js", "challenges.json", "tutor.py", "hint_model.py", "tests/attempts.json", "tests/test_playground.py", "tests/test_tutor.py"],
   },
   "Pink Loop e2e": {
     diagrams: [{

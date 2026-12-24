@@ -37,8 +37,9 @@ use the editor.
 - The CV is an HTML route (`/cv`) printed to PDF by the browser; print-only tweaks use the `no-print` class and `print:` variants.
 - Project search and category matching use the browser-safe helper in the portfolio content module so discovery logic is independently testable.
 - Project previews use CDN asset pointers and a separate presentation mapping; preserve screenshot aspect ratios without cropping and identify live captures, source-rendered artwork and repository previews accurately in alt text.
-- Welcome state starts open during SSR and hydration, with the portfolio hidden and inert until dismissal, so the intro is the first visible screen even on hash URLs.
+- Welcome state lives in a root provider so dismissal survives page navigation; initial homepage visits start open during SSR/hydration with the portfolio hidden and inert, while entry from another route skips automatic welcome.
 - Colour mode is shared through a root provider, stored as a browser preference after hydration, and applied using semantic CSS tokens; printed CVs use a light palette regardless of screen mode.
 - Map the legacy serif token and project label utilities to the shared sans-serif family so existing headings, welcome text, and project descriptions remain typographically consistent.
 - Case-study system diagrams use SVG with react-zoom-pan-pinch and a text equivalent; source-grounded design content lives in src/content/project-systems.ts so diagrams remain readable and reusable.
 - Case-study BPMN views and unimplemented AI proposals live in src/content/project-processes.ts and feed both the pages and guide facts; SVG process views use standard BPMN shapes with zoom and text equivalents to keep notation and evidence distinct.
+- All case studies use the shared CaseStudyDetails expandable layout; project-specific implementation explanations live with system evidence in src/content/project-systems.ts and also feed the guide facts, avoiding duplicated technical claims.

@@ -2,6 +2,8 @@ import { Award, BookOpen, GraduationCap, MapPin } from "lucide-react";
 import { credentials, portfolioNarrative, profile, toolbox } from "@/content/portfolio";
 import { education, publications } from "@/content/recruiter";
 import { Reveal } from "./Reveal";
+import { DancingFlower } from "./DancingFlower";
+import { AtAGlance } from "./Contact";
 
 export function About() {
   return (
@@ -9,7 +11,7 @@ export function About() {
       <div className="wrap grid gap-12 py-20 md:grid-cols-[1fr_1.8fr] md:gap-20 md:py-28">
         <Reveal className="md:sticky md:top-28 md:self-start">
           <p className="folio">
-            <span className="text-primary">02</span> / Background
+            <span className="text-primary">03</span> / Background & research
           </p>
           <h2 id="about-title" className="display mt-3 text-[clamp(2.7rem,4.6vw,4rem)]">
             A bit about me
@@ -36,6 +38,7 @@ export function About() {
               </li>
             ))}
           </ul>
+          <DancingFlower />
         </Reveal>
 
         <div>
@@ -106,6 +109,7 @@ export function About() {
           </Reveal>
         </div>
       </div>
+      <AtAGlance />
     </section>
   );
 }

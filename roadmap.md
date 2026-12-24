@@ -1,4 +1,27 @@
+- [x] Limit welcome to one second and prevent replay on return navigation; verify desktop/mobile and manual replay.
+
+- [x] Apply expandable case-study sections to Petal Trace, Pink Loop e2e and Bunny Burrow, with grounded implementation detail.
+- [x] Shorten the welcome and reorder the homepage, navigation and section numbers.
+- [x] Verify timing, homepage order and all four case studies on desktop/mobile.
+
+- [x] Simplify Rose Query into a short overview and six expandable sections while retaining all technical detail.
+- [x] Verify expansion, diagrams, Python viewer and other case studies on desktop and mobile.
+
+- [x] Expand and refine recruiter questions across career fit, AI delivery, technical evidence, behaviour, education and practical details; verify grounded answers and desktop/mobile use.
+
 # Portfolio v3 roadmap
+
+- [x] Remove repeated career-aspiration copy and refine each section around Chabi’s current Technical Systems Analyst experience.
+- [x] Verify the revised homepage, case studies, guide and one-page CV on desktop and mobile.
+
+- [x] Add two light and two dark themes and distinguish all fourteen palettes using Rose Query inspiration.
+- [x] Verify theme selection, persistence, contrast and desktop/mobile picker layouts.
+
+- [x] Add and check the compact Rose Query low-level design section immediately after BPMN.
+- [x] Create a new Python design exercise, test all twelve documented SQL examples, and add a collapsed highlighted viewer with Copy code.
+
+- [x] Recheck Rose Query against its latest source and revise the story, system/BPMN diagrams and AI improvement plan.
+- [x] Verify Rose Query’s updated case study and guide facts on desktop and mobile.
 
 - [x] Add BPMN workflows and proposed AI extensions to all four case studies.
 - [x] Check process branches, AI grounding and desktop/mobile diagram controls.

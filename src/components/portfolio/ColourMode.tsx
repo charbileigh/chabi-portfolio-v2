@@ -9,11 +9,15 @@ export const colourShades = [
   { id: "lilac", name: "Lilac", dark: false },
   { id: "peach", name: "Peach sorbet", dark: false },
   { id: "buttercream", name: "Buttercream", dark: false },
+  { id: "sky", name: "Sky bloom", dark: false },
+  { id: "cherry", name: "Cherry fizz", dark: false },
   { id: "rose", name: "Dusk rose", dark: true },
   { id: "evening-lilac", name: "Evening lilac", dark: true },
   { id: "mauve", name: "Soft mauve", dark: true },
   { id: "blue-hour", name: "Blue hour", dark: true },
   { id: "cocoa", name: "Cocoa bloom", dark: true },
+  { id: "midnight", name: "Midnight bloom", dark: true },
+  { id: "ocean", name: "Ocean dusk", dark: true },
 ] as const;
 type Shade = (typeof colourShades)[number]["id"];
 export function resolveShade(value: string | null): Shade {
@@ -52,7 +56,7 @@ export function ColourModeSwitch() {
   return (
     <Popover>
       <PopoverTrigger asChild><Button variant="outline" size="icon-lg" className="no-print shrink-0 rounded-full" aria-label="Choose colour shade" title="Choose colour shade"><Palette /></Button></PopoverTrigger>
-      <PopoverContent align="end" className="z-[80] w-72">
+      <PopoverContent align="end" className="z-[80] max-h-[calc(100dvh-6rem)] w-72 overflow-y-auto">
         {[false, true].map((dark) => <div key={String(dark)} className={dark ? "mt-4 border-t pt-4" : ""}>
           <p className="mb-2 flex items-center gap-2 text-xs font-medium text-muted-foreground">{dark ? <Moon className="size-3.5" /> : <Sun className="size-3.5" />}{dark ? "Soft dark" : "Light"}</p>
           <div className="grid grid-cols-3 gap-2">

@@ -3,47 +3,69 @@ export type GuideTopic = { terms: string[]; answer: string };
 /** Recruiter prompts only; answers are grounded in the shared portfolio fact sheet. */
 export const recruiterQuestionGroups = [
   {
-    label: "Career & fit",
+    label: "Career & role fit",
     questions: [
-      "Give me a 30-second overview of your background",
-      "How does your experience prepare you for AI forward deployed engineering?",
-      "What is your current role, and how has your career progressed?",
+      "Can you give me a concise overview of your professional background?",
+      "How has your role progressed at Digitata Networks?",
       "What are your strongest skills for a client-facing technical role?",
-      "What AI work have you done, and what are you still building toward?",
-      "Which industries have you worked in?",
+      "Which industries and platforms have you supported?",
+      "How did your engineering background lead into software and systems analysis?",
+      "What is your long-term career goal, and what experience supports it?",
     ],
   },
   {
-    label: "Projects & evidence",
+    label: "AI delivery & systems design",
     questions: [
-      "Which project should a recruiter look at first, and why?",
-      "What did you build in Petal Trace, and what does coverage mean?",
-      "How does Rose Query demonstrate your SQL and data skills?",
-      "How do all five projects connect to your career goal?",
-      "What do Pink Loop e2e and Petal Cases demonstrate?",
-      "Why keep Bunny Burrow if your goal is AI engineering?",
+      "What AI work do you do in your current role?",
+      "How do you identify and scope an AI proof of concept?",
+      "How do you evaluate AI prompts and outputs?",
+      "How do your case studies demonstrate systems and process design?",
+      "Which AI features are implemented, and which are only proposed?",
+      "How would you safeguard and evaluate an AI feature before rollout?",
+    ],
+  },
+  {
+    label: "Projects & technical evidence",
+    questions: [
+      "Which project should I review first, and what does it demonstrate?",
+      "How does Petal Trace connect requirements, test cases and defects?",
+      "How does Rose Query check SQL answers without matching query text?",
+      "What does Rose Query’s optional AI tutor actually do?",
+      "What do Pink Loop e2e and Petal Cases show about your testing approach?",
+      "How does Bunny Burrow handle offline use and interrupted sessions?",
     ],
   },
   {
     label: "Delivery & problem-solving",
     questions: [
-      "How do you turn a client request into testable requirements?",
-      "Give an example of how you investigate a production issue",
-      "How do you validate integrations and data quality?",
-      "How do you check a change before and after release?",
-      "How do you work with clients, developers, QA and operations?",
-      "How do you evaluate AI prompts and outputs?",
+      "How do you turn a business request into testable requirements?",
+      "Can you walk me through how you investigate a production issue?",
+      "How do you validate API integrations and database behaviour?",
+      "How do you approach regression testing and release verification?",
+      "How have you automated repeatable checks?",
+      "How do you collaborate with clients, developers, QA and operations to resolve defects and verify fixes?",
     ],
   },
   {
-    label: "Education & practical details",
+    label: "Education & research",
     questions: [
-      "What qualifications have you completed, and what are you studying now?",
-      "Tell me about your Postgraduate Diploma in Disability Studies",
+      "Which qualifications have you completed, and what are you studying now?",
+      "Can you tell me about your Postgraduate Diploma in Disability Studies?",
       "What is your MCom research about?",
       "What have you published about generative AI?",
+      "What does your GenAI Goes to Campus publication cover?",
+      "How does your research explore testing and project success in Scrum?",
+    ],
+  },
+  {
+    label: "CV, credentials & contact",
+    questions: [
+      "How much professional experience do you have?",
+      "Where are you based?",
+      "How can I view or print your one-page CV?",
+      "Where can I find your source code, demos and case studies?",
       "Which certifications do you hold?",
-      "Where are you based, and how can I find your CV or contact you?",
+      "How can I contact you?",
     ],
   },
 ];
@@ -198,18 +220,26 @@ export const guideTopics: GuideTopic[] = [
   },
   {
     "terms": [
+      "forward deployed",
+      "career goal",
+      "long-term goal",
+      "future goal",
+      "aspiration"
+    ],
+    "answer": "My long-term goal is to become a Forward Deployed AI Engineer, combining my experience in systems analysis, software engineering and data with applied AI to solve real-world business problems."
+  },
+  {
+    "terms": [
       "project",
       "petal trace",
       "rose query",
       "pink loop",
       "petal cases",
       "bunny burrow",
-      "forward deployed",
-      "career goal",
       "demo",
       "portfolio"
     ],
-    "answer": "My five projects show the foundations I’m building toward AI forward deployed engineering, not finished AI systems. Petal Trace turns requirements into testable checks; Rose Query develops SQL and data understanding; Pink Loop e2e validates a complete user journey; Petal Cases supports repeatable evaluation; and Bunny Burrow keeps delivery focused on an everyday user need."
+    "answer": "Petal Trace links requirements, test cases and defects; Rose Query combines SQL practice, result-based checking and optional AI clues; Pink Loop e2e validates a complete shopping journey; Petal Cases creates reusable test cases; and Bunny Burrow provides an offline focus timer with session recovery."
   },
   {
     "terms": [

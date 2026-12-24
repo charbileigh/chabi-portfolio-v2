@@ -8,9 +8,9 @@ import { ColourModeSwitch } from "./ColourMode";
 
 const links = [
   { id: "work", label: "Work" },
-  { id: "about", label: "About" },
-  { id: "ask", label: "Ask me" },
   { id: "experience", label: "Experience" },
+  { id: "about", label: "About & research" },
+  { id: "ask", label: "Ask me" },
 ];
 
 export function SiteHeader() {
