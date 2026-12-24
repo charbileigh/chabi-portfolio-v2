@@ -61,12 +61,12 @@ export function EnterpriseAiCaseStudy() {
         </header>
         <section aria-labelledby="enterprise-quick-read" className="mt-9 rounded-xl border bg-card p-5 md:p-8">
           <p className="eyebrow text-primary">Recruiter quick read</p>
-          <h2 id="enterprise-quick-read" className="mt-3 text-2xl font-medium">AI integration without giving the model platform authority</h2>
+          <h2 id="enterprise-quick-read" className="mt-3 text-2xl font-medium">Finding the right information, with access rules intact</h2>
           <p className="mt-4 max-w-[80ch] leading-relaxed text-muted-foreground">{study.overview}</p>
           <dl className="mt-6 grid gap-6 sm:grid-cols-3">
-            <div><dt className="font-medium">What this demonstrates</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">Requirements analysis, API integration design, bounded agent behaviour, permission boundaries and evaluation planning.</dd></div>
-            <div><dt className="font-medium">Design contribution</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">An independently authored technical scenario: use cases, component responsibilities, illustrative contracts, security controls and prototype gates.</dd></div>
-            <div><dt className="font-medium">Explore the work</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">Five system views, a BPMN workflow, six requirements and eleven evaluation scenarios, alongside the interactive demo.</dd></div>
+            <div><dt className="font-medium">The problem</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">Complex menus make it hard to find service information. This project explores whether asking a simple question can be a useful alternative.</dd></div>
+            <div><dt className="font-medium">The safety boundary</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">The assistant only shows permitted information. It asks when a service is unclear, cannot change records and does not invent missing details.</dd></div>
+            <div><dt className="font-medium">What my work shows</dt><dd className="mt-2 text-sm leading-relaxed text-muted-foreground">Turning a business problem into a working AI demo: defining what it should do, designing how the parts work together and testing difficult cases.</dd></div>
           </dl>
         </section>
         <aside aria-label="Case-study evidence and confidentiality" className="mt-5 rounded-lg border border-primary/25 bg-secondary/40 p-5">
@@ -74,28 +74,30 @@ export function EnterpriseAiCaseStudy() {
           <p className="mt-2 max-w-[90ch] text-sm leading-relaxed text-muted-foreground">{study.evidence}</p>
         </aside>
         <section aria-labelledby="enterprise-explore" className="mt-10">
-          <h2 id="enterprise-explore" className="text-2xl font-medium">Explore the technical design</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Open any section for detail. Several sections can stay open; diagrams also have a text version.</p>
+          <h2 id="enterprise-explore" className="text-2xl font-medium">Explore how it works</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Start with the problem or try the demo. The sections below explain the approach, with technical detail for readers who want to go deeper. Every diagram also has a text version.</p>
           <Accordion type="multiple" className="mt-5 space-y-3">
-            <CaseStudySection id="overview" title="Project overview and business problem">
+            <CaseStudySection id="overview" title="The problem and who it helps">
               <p className="max-w-[85ch] leading-relaxed text-muted-foreground">{study.overview}</p>
               <Notes items={study.scope} />
-              <h4 className="text-lg font-medium">Why AI is useful here—and where it is not</h4>
-              <p className="leading-relaxed text-muted-foreground">The useful AI task is interpreting varied user phrasing and explaining authorised results. Finding record ownership, enforcing permissions and establishing service state remain deterministic platform responsibilities. A conventional search or shortcut may be enough for simple navigation; the evaluation must compare that baseline rather than assume chat is better.</p>
+              <h4 className="text-lg font-medium">Why use AI?</h4>
+              <p className="leading-relaxed text-muted-foreground">People can ask for the same thing in many different ways. AI helps understand those questions, while ordinary software checks access and supplies the facts. A search box or shortcut may still be better for simple tasks; that needs to be compared in user testing rather than assumed.</p>
             </CaseStudySection>
-            <CaseStudySection id="requirements" title="Requirements and acceptance criteria">
-              <p className="leading-relaxed text-muted-foreground">Requirements for a limited read-only prototype, paired with acceptance criteria.</p>
+            <CaseStudySection id="requirements" title="What the assistant needs to do">
+              <p className="leading-relaxed text-muted-foreground">Six requirements describe the assistant’s job. Each includes a check for deciding whether it behaves correctly. The prototype can look up information, but cannot change it.</p>
               <ol className="space-y-5">{study.requirements.map(item => <li key={item.id} className="rounded-lg border p-5"><p className="folio text-primary">{item.id}</p><h4 className="mt-2 text-lg font-medium">{item.title}</h4><p className="mt-3 leading-relaxed text-muted-foreground">{item.body}</p><p className="mt-4 border-t pt-3 text-sm leading-relaxed"><span className="font-medium">Acceptance criterion: </span>{item.acceptance}</p></li>)}</ol>
               <Notes items={study.quality} />
             </CaseStudySection>
-            <CaseStudySection id="architecture" title="System architecture and API integration">
+            <CaseStudySection id="architecture" title="How the parts work together (system architecture)">
+              <p className="leading-relaxed text-muted-foreground">The question goes through three steps: understand the request, check access, then look up the information. An API is the controlled connection to the business system. The diagrams and connection details below show the proposed design.</p>
               <SystemDiagram diagram={enterpriseAiDiagram} headingLevel={4} />
               <Notes items={study.responsibilities} />
               <h4 className="text-xl font-medium">Illustrative tool contracts</h4>
               <p className="text-sm leading-relaxed text-muted-foreground">Adapter contracts for the intended integration. Identity and tenant context come from the trusted application session.</p>
               <div className="grid gap-4 md:grid-cols-2">{study.tools.map(tool => <div key={tool.name} className="min-w-0 rounded-lg border p-5"><h5 className="break-all font-mono text-base">{tool.name}</h5><dl className="mt-4 space-y-4"><div><dt className="text-sm font-medium">Arguments</dt><dd className="mt-1 break-words font-mono text-xs leading-relaxed text-muted-foreground">{tool.input}</dd></div><div><dt className="text-sm font-medium">Success fields</dt><dd className="mt-1 break-words font-mono text-xs leading-relaxed text-muted-foreground">{tool.output}</dd></div><div><dt className="text-sm font-medium">Validation boundary</dt><dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{tool.rule}</dd></div></dl></div>)}</div>
             </CaseStudySection>
-            <CaseStudySection id="workflow" title="Business process (BPMN) and failure handling">
+            <CaseStudySection id="workflow" title="From question to answer (BPMN workflow)">
+              <p className="leading-relaxed text-muted-foreground">This process diagram shows the path from a question to an answer—and what happens when the assistant needs clarification, access is denied or a lookup fails. BPMN is a standard way to draw business processes.</p>
               <BpmnDiagram name={study.name} process={enterpriseAiProcess} headingLevel={4} note="Simplified BPMN view of the intended request-handling process." />
               <SystemDiagram diagram={enterpriseAiOutcomeDiagram} headingLevel={4} />
               <h4 className="text-xl font-medium">Proposed request sequence</h4>
@@ -103,12 +105,13 @@ export function EnterpriseAiCaseStudy() {
               <Notes items={study.resultStates} />
               <p className="rounded-lg border p-5 text-sm leading-relaxed text-muted-foreground">Authorisation precedes protected retrieval and model-visible data. A request denied at that boundary ends without a second attempt under a different scope. Only a corrected, authorised request can start a new lookup; this is not an agent retry loop.</p>
             </CaseStudySection>
-            <CaseStudySection id="security" title="Security, tenant isolation and guardrails">
-              <p className="leading-relaxed text-muted-foreground">The central design principle: model output cannot grant permission or expand tenant scope.</p>
+            <CaseStudySection id="security" title="How access and privacy are protected">
+              <p className="leading-relaxed text-muted-foreground">AI cannot decide who gets access. The software checks the user’s permissions and organisation before returning a record. In the technical details below, ‘tenant’ means an organisation whose records must stay separate from others.</p>
               <SystemDiagram diagram={enterpriseAiTrustDiagram} headingLevel={4} />
               <Notes items={study.security} />
             </CaseStudySection>
-            <CaseStudySection id="testing" title="Testing and evaluation">
+            <CaseStudySection id="testing" title="What I tested and what I learned">
+              <p className="leading-relaxed text-muted-foreground">Tests cover useful answers as well as tricky situations: unclear questions, restricted records and failed lookups. A review found that a vague follow-up could select the wrong service; the demo now asks the user to choose. Earlier results are kept separate from the newer checks below.</p>
               <p className="eyebrow text-primary">Evaluation plan and first observed results</p>
               <EvaluationResults demoPath={study.demoPath} />
               <p className="leading-relaxed text-muted-foreground">Eleven scenarios cover usefulness, grounding, follow-ups and failure boundaries.</p>
@@ -120,13 +123,14 @@ export function EnterpriseAiCaseStudy() {
               <p className="text-sm leading-relaxed text-muted-foreground">A session in TENANT-DEMO-A with service:read may retrieve SVC-DEMO-104. It must receive no protected details about SVC-DEMO-208 in TENANT-DEMO-B.</p>
               <div className="grid gap-4 sm:grid-cols-2">{study.fixtures.map(fixture => <dl key={fixture.serviceId} className="rounded-lg border bg-secondary/30 p-5">{Object.entries(fixture).map(([key, value]) => <div key={key} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-3 py-1 text-sm"><dt className="capitalize text-muted-foreground">{key}</dt><dd className="break-words font-medium">{value}</dd></div>)}</dl>)}</div>
             </CaseStudySection>
-            <CaseStudySection id="decisions" title="Design decisions and trade-offs">
+            <CaseStudySection id="decisions" title="Why I chose this approach">
+              <p className="leading-relaxed text-muted-foreground">I started with two limited tasks rather than an assistant that can do anything. That makes its behaviour easier to check, but limits the questions it can answer.</p>
               <Notes items={study.decisions} />
               <h4 className="text-lg font-medium">Known limitations</h4>
               <p className="leading-relaxed text-muted-foreground">Platform API quality, available permissions and destination metadata determine what the assistant can safely do. Natural-language ambiguity, stale results and changing tool contracts remain risks. This study does not prove model accuracy, end-user adoption, accessibility of a future assistant interface, operational cost or production reliability.</p>
             </CaseStudySection>
-            <CaseStudySection id="delivery" title="Prototype roadmap and future improvements">
-              <p className="leading-relaxed text-muted-foreground">The design package, the rule-based baseline, model-proposed tool calls and grounded answers are in place; the remaining roadmap is below.</p>
+            <CaseStudySection id="delivery" title="What is built and what comes next">
+              <p className="leading-relaxed text-muted-foreground">The demo can interpret questions, check access, show exact service details and handle follow-ups. Next steps include a shared activity log, independently written tests and testing with users before considering a real business connection.</p>
               <Notes items={study.delivery} />
               <h4 className="text-xl font-medium">First build steps</h4>
               <p className="eyebrow text-primary">In progress · Grounded answers and follow-ups built</p>
