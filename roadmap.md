@@ -14,4 +14,4 @@
 - [x] Navigator pages share one polished frame (case study, demo, monitoring, study, console).
 - [ ] Study findings wait on 3–5 participants using their invitation links; then run scripts/navigator-study-report.ts to publish the snapshot.
 - [ ] AI cost per completed task waits on a cost-per-request figure from billing records.
-- [ ] Standalone Python repository has no manual console or study; neither GitHub repository has this change yet.
+- [x] Portfolio and CV updates, web reliability, console and study tooling are in the portfolio GitHub repository; standalone Python routing fix and portfolio documentation are in the Navigator repository. The Python starter does not implement the web console or study.
