@@ -4,7 +4,7 @@
  * is acceptable and runs it through the same tools, policy and simulated platform API.
  * Pure and browser-safe. The model never sees a session, a tenant or a record.
  */
-import { findDestination, getServiceSummary, handleQuestion, isOutOfScope, routeKeys, type Outcome, type Session } from "./engine";
+import { canonicalReferences, findDestination, hasUnresolvedReference, getServiceSummary, handleQuestion, isOutOfScope, routeKeys, type Outcome, type Session } from "./engine";
 
 export const PROMPT_VERSION = "router-v4";
 
@@ -75,8 +75,9 @@ export function validateProposal(raw: unknown, question: string, context: Router
   if (action === "get_service_summary") {
     const proposed = serviceId.toUpperCase();
     if (!REFERENCE_FORMAT.test(proposed)) return { ok: false, reason: "service reference has the wrong format" };
-    const asked = [...new Set((question.match(REFERENCE) ?? []).map(id => id.toUpperCase()))];
+    const asked = [...new Set((canonicalReferences(question).match(REFERENCE) ?? []).map(id => id.toUpperCase()))];
     if (asked.length > 1) return { ok: false, reason: "the question names more than one service" };
+    if (asked.length === 0 && hasUnresolvedReference(question)) return { ok: false, reason: "the question holds a reference that could not be read" };
     if (asked.length === 0 && proposed === context.previousReference?.toUpperCase()) return { ok: true, proposal: { action, serviceId: proposed } };
     if (asked[0] !== proposed) return { ok: false, reason: "service reference was not typed by the user" };
     return { ok: true, proposal: { action, serviceId: proposed } };

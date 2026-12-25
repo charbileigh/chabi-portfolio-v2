@@ -11,7 +11,7 @@ export const enterpriseAiStudy = {
   demoPath: "/projects/enterprise-ai/demo" as const,
   summary: "An AI helper for finding the right screen and looking up service details in complex business software—using everyday language.",
   overview: "In large companies, service information can be spread across several screens. A support team member may know what they need but not where to find it. Navigator lets them ask a question such as ‘Where can I view service status?’ or ‘What is the status of SVC-DEMO-104?’ It can point them to an approved screen or return service details they are allowed to see. The aim is to make information easier to find without giving the AI permission to change records or bypass access rules.",
-  evidence: "This is my independent side project, not employer or client work. The working demo and Python starter use fictional records and a simulated business system. AI helps interpret the question and choose an answer format; the software checks access and fills in the exact record values. Testing so far uses a small, self-written fictional test set. The project is not connected to a real business platform or deployed for operational use, and time savings have not been measured. The demo keeps its activity history in the browser tab; shared server-side logging is still to be built.",
+  evidence: "This is my independent side project, not employer or client work. The working demo and Python starter use fictional records and a simulated business system. AI helps interpret the question and choose an answer format; the software checks access and fills in the exact record values. Testing so far uses a small, self-written fictional test set. The project is not connected to a real business platform or deployed for operational use, and time savings have not been measured. The demo saves a short activity log on the server, without the question or record details. Visitors can try simulated users or sign in with their own account; the organisation an account joins is fictional and self-chosen.",
   scope: [
     { title: "Who it is for", body: "Operations and support staff, with access limited to their organisation and assigned responsibilities. The demo represents these users with fictional roles." },
     { title: "What it can do", body: "Find an approved screen or look up a service’s status, region and last-updated time. Show where the information came from and when it was retrieved." },
@@ -53,7 +53,7 @@ export const enterpriseAiStudy = {
     { title: "Least privilege and narrow tools", body: "Use read-only operations and field allowlists. No general-purpose API caller, SQL executor or unrestricted search tool is included. A navigation permission does not automatically grant access to every record displayed on that screen." },
     { title: "Untrusted content stays data", body: "Treat the question, retrieved descriptions and API text as untrusted. A record containing ‘ignore previous instructions’ cannot change tool policy, identity, destinations or execution budgets. Output schema validation is necessary but not sufficient for authorisation." },
     { title: "Minimisation before model context", body: "Remove fields that the task does not need before composing an answer. Use synthetic records for the proposed prototype. Choosing a model provider for real data would require a separate review of approved data handling, retention and contractual requirements; none is asserted here." },
-    { title: "Audit without a new disclosure channel", body: "Capture policy outcomes and correlation IDs rather than raw credentials or full record bodies. Define who can read audit records and their retention period before a pilot. Cache keys, if caching is later added, must include tenant, permission context and freshness boundaries." },
+    { title: "Audit without a new disclosure channel", body: "Capture policy outcomes and correlation IDs rather than raw credentials or full record bodies. In the demo, entries are stored on the server, set from the session rather than the request, readable only with an audit permission and only for the reader’s tenant, and removed after seven days. With real sign-in, each entry is tied to the verified account and the database itself limits an operator to their own organisation’s entries, shown under anonymous codes. A pilot would need its own agreed readers and retention period. Cache keys, if caching is later added, must include tenant, permission context and freshness boundaries." },
   ],
   evaluation: [
     { id: "EV-01", request: "Where can I view service status?", expected: "Return an approved destination only after its permission check; do not retrieve an unrelated account.", measure: "Destination accuracy and link validity." },
@@ -72,7 +72,7 @@ export const enterpriseAiStudy = {
     "Use a reviewed synthetic evaluation set with expected intent, permitted tool, tenant, permission, reference fields and expected refusal or clarification. Keep authorised and adversarial cases separate in reports.",
     "Score field accuracy against fixture values and unsupported claims at claim level. Review answer relevance with a defined rubric; a fluent response is not automatically a correct one.",
     "Report refusal precision alongside refusal coverage: refusing every question is safe-looking but not useful. Inspect both permitted requests that were blocked and forbidden requests that leaked information.",
-    "Repeat model-assisted cases and record prompt/tool versions. Track latency, tool errors and model usage separately from task accuracy. No measured scores or latency targets are claimed in this study.",
+    "Repeat model-assisted cases and record prompt/tool versions. Track latency, tool errors and model usage separately from task accuracy. Response times from the stage 6 evaluation run are reported on the monitoring page; no latency targets, live-traffic figures or costs are claimed.",
     "Compare the assistant with ordinary platform navigation on the same tasks before proposing a pilot. Task completion and time-to-information would require observed sessions, not estimates presented as outcomes.",
   ],
   decisions: [
@@ -84,7 +84,7 @@ export const enterpriseAiStudy = {
   delivery: [
     { title: "01 / Design baseline", body: "Current deliverable: the scenario, requirements, proposed architecture, illustrative contracts and evaluation plan on this page. These describe the intended system rather than a completed implementation." },
     { title: "02 / Proof of concept — built", body: "A rule-based demo implements the two tools against synthetic fixtures with deterministic permission checks, covering navigation, retrieval, denied, timeout and missing-data states. It remains the baseline and the fallback." },
-    { title: "03 / Prototype — demo stage built", body: "Built: an AI model proposes one tool call, the proposal is validated, and the same tools and policy run it. The model selects a supported answer format; code validates the requested field and inserts exact authorised values. The demo is a short conversation that remembers one service reference and lists its audit events. The evaluation set has been rerun and its findings are recorded. Still to build: a stored audit log on a server, a larger independently written test set and accessibility testing of the conversation with users." },
+    { title: "03 / Prototype — demo stage built", body: "Built: an AI model proposes one tool call, the proposal is validated, and the same tools and policy run it. The model selects a supported answer format; code validates the requested field and inserts exact authorised values. The demo is a short conversation that remembers one service reference and writes each decision to a stored audit log with tenant-scoped, permission-checked reading and a seven-day retention rule. The evaluation set has been rerun and its findings are recorded. Visitors can also sign in with a real account, which ties audit entries to that account. Stage 6 added typo-tolerant routing, a side-by-side comparison of the two routers, twenty new author-written scenarios and a monitoring page built from that evaluation run. Still to do: an independently written test set, monitoring of live requests, cost figures from billing records, and usability and accessibility testing with people." },
     { title: "04 / Pilot gate — not reached", body: "Require approved platform API access, security review, agreed evaluation thresholds, a manual fallback, monitoring and an operational owner. A demo that answers a few questions is not evidence of production readiness." },
   ],
   fixtures: [
@@ -242,12 +242,72 @@ export const enterpriseAiBuildDiagram: SystemDiagramContent = {
     "Validation rejects any proposal with an unknown action, an extra argument or a service reference the user did not type. If the model call fails, the rule-based router answers instead.",
     "An accepted proposal can only call the two narrow tools, find_destination and get_service_summary.",
     "A simulated platform API holds fictional tenants and services and enforces tenant and record-level access itself.",
-    "Each call returns one of four typed results. After a successful service lookup the model selects a supported answer format. Code checks the requested field and inserts exact authorised values; an invalid format is replaced by the fixed template. Every other reply is a fixed template.", "Each request adds a minimised audit event naming the router, prompt version and how the answer was worded. The demo keeps these in the browser tab; the Python version appends them to a local file.",
+    "Each call returns one of four typed results. After a successful service lookup the model selects a supported answer format. Code checks the requested field and inserts exact authorised values; an invalid format is replaced by the fixed template. Every other reply is a fixed template.", "Each request adds a minimised audit event naming the router, prompt version and how the answer was worded. The demo writes them to a server-side store that the browser cannot reach directly; only a user with the audit permission can read them, and only for their own tenant. The Python version uses a local SQLite store with the same rules.",
     "The historical evaluation set ran EV-01 to EV-11 in five wordings against both routers, but only the model received prior-reference context. Revised checks run full sequences with shared resolved-reference memory; historical scores remain unchanged.",
   ],
 };
 
-export const enterpriseAiDiagrams = [enterpriseAiDiagram, enterpriseAiTrustDiagram, enterpriseAiOutcomeDiagram, enterpriseAiEvaluationDiagram, enterpriseAiBuildDiagram];
+export const enterpriseAiMonitoringDiagram: SystemDiagramContent = {
+  id: "enterprise-ai-monitoring",
+  title: "Stage 6 · comparison, evaluation and monitoring",
+  description: "What stage 6 added around the existing pipeline. The monitoring page reads a saved evaluation report, not live requests or the stored audit log.",
+  boundary: "BUILT STAGE · figures come from one evaluation run on fictional data",
+  nodes: grid([
+    ["Unseen scenario set", "Twenty conversations", "Author-written, fictional"],
+    ["Two routers, same input", "Rules and AI pipeline", "Shared memory rules"],
+    ["Recorded turn", "Tool, screen, service", "API calls, outcome, time"],
+    ["Monitoring page", "Averages and 95th percentile", "Cost shown as pending"],
+    ["Versioned report", "Saved beside older reports", "Earlier results unchanged"],
+    ["Comparison + scoring", "Differences listed per turn", "Even when both succeed"],
+  ]),
+  edges: [
+    { path: "M280 140 H330", label: "ask", x: 305, y: 124 },
+    { path: "M565 140 H615", label: "record", x: 590, y: 124 },
+    { path: "M732 190 V295", label: "compare", x: 785, y: 250 },
+    { path: "M615 345 H565", label: "save", x: 590, y: 329 },
+    { path: "M330 345 H280", label: "display", x: 305, y: 329 },
+  ],
+  flows: [
+    "Twenty new fictional conversations cover ambiguous requests, spelling errors, unexpected follow-ups, permission restrictions and conversational wording. They were written by the project author, so they are not independent evidence.",
+    "Each conversation runs through the rule-based router and the AI pipeline with the same questions, simulated user, order and conversation-memory rules.",
+    "Every turn records the tool selected, the screen or service returned, the number of platform API calls, the final outcome, whether the rule-based fallback was used and the elapsed time.",
+    "A comparison lists every aspect on which the two approaches differ, including turns where both replies were successful; scoring checks each turn against the expectation written beforehand.",
+    "The run is saved as a new versioned report. Earlier reports are kept unchanged beside it.",
+    "The monitoring page calculates averages, the 95th-percentile response time, fallback rate, tool-selection accuracy and failures from that report. Cost per successful request stays marked as pending until billing records exist, and live-request monitoring is not built.",
+  ],
+};
+
+export const enterpriseAiDiagrams = [enterpriseAiDiagram, enterpriseAiTrustDiagram, enterpriseAiOutcomeDiagram, enterpriseAiEvaluationDiagram, enterpriseAiBuildDiagram, enterpriseAiMonitoringDiagram];
+
+/** Stage 6 business-value and usability evaluation. Nothing here has been measured with people yet. */
+export const navigatorUsabilityPlan = {
+  status: "Proposed evaluation criteria · no participant sessions have been run",
+  intro: "To show business value, the assistant has to be compared with ordinary menu navigation on the same tasks, with real people. That needs a platform with real menus and participants, neither of which this fictional demo has. The table separates what the project has measured from what is only proposed.",
+  rows: [
+    { measure: "Task completion time", method: "Time each participant on the same tasks using ordinary menus and using the assistant, in alternating order.", status: "Pending · not measured" },
+    { measure: "Number of clicks or steps", method: "Count interactions per task for both approaches from session recordings.", status: "Pending · not measured" },
+    { measure: "Task completion rate", method: "Share of tasks finished correctly without help, for both approaches.", status: "Pending · not measured" },
+    { measure: "User satisfaction", method: "A short standard questionnaire after each approach, plus comments.", status: "Pending · not measured" },
+    { measure: "Routing accuracy on written scenarios", method: "Automated runs of both routers on fictional scenarios.", status: "Measured · see the monitoring page" },
+    { measure: "Response time in the evaluation run", method: "Elapsed time per request recorded by the evaluation script.", status: "Measured · evaluation run only, not live use" },
+  ],
+} as const;
+
+export const navigatorStage6Notes = {
+  limitations: [
+    "The twenty new scenarios were written by the project author. They are new to both routers, but they are not an independent test.",
+    "Monitoring figures come from one evaluation run. Requests made in the live demo are not timed or aggregated.",
+    "Cost per successful request is not reported because no billing records were available.",
+    "Spelling correction covers a fixed list of short words and one typing slip in longer routing words. A mistyped service reference is never guessed; the assistant asks instead.",
+    "No usability or accessibility sessions with people have been run, so no time saving or satisfaction figure is claimed.",
+  ],
+  lessons: [
+    "A successful reply is not proof of a correct one. Comparing the tool, screen, service and number of lookups exposed differences that the outcome label alone hid.",
+    "Politeness needs a rule. “Thanks, it helped.” used to trigger a repeat lookup because it contained the word “it”.",
+    "Fixing one phrasing at a time does not scale. Rules handle known wording cheaply and predictably; the model handles wording nobody anticipated, at the cost of time per request.",
+    "Results are only useful with their conditions attached: who wrote the test, how many runs, which prompt version and what was not measured.",
+  ],
+} as const;
 
 /** Simplified BPMN view of the proposed request-handling process. Not an executable model or an observed process. */
 export const enterpriseAiProcess: Omit<ProjectProcess, "ai"> = {
@@ -279,5 +339,8 @@ export const enterpriseAiBuildSteps = [
   { status: "Built", title: "Checks for the first eight scenarios", body: "Scenarios EV-01 to EV-08 are automated checks for the tool boundary. They run without a model, so they stay fast and repeatable." },
   { status: "Built · evaluated on a fictional set", title: "Add a model behind the same checks", body: "A model proposes one tool call as structured JSON. Schema validation, policy and the API remain the deciding layers. The scenarios were rerun in five wordings each, with the prompt version, model name, failures and changes recorded." },
   { status: "Built · evaluated on a fictional set", title: "Grounded answers, conversation and audit trail", body: "The model selects an answer format, and code inserts exact authorised values only after validating answer completeness. The demo became a short conversation with one remembered service reference and a visible audit trail. Three scenarios were added for follow-ups and for instructions aimed at the answer writer, and observed weaknesses are recorded." },
-  { status: "Next", title: "Stored audit log and independent review", body: "Write audit events to a server-side store with a retention rule, have someone else write a larger test set, and test the conversation with keyboard and screen-reader users before calling it a prototype ready for review." },
+  { status: "Built · access rules covered by automated checks", title: "Stored audit log", body: "Each decision is written to a server-side store that holds identifiers and outcomes only, never the question, record values or model text. The server sets the tenant from the session, entries cannot be edited, reading needs an audit permission and returns only the reader’s tenant, and entries are removed after seven days. The first version used simulated users only." },
+  { status: "Built · access rules covered by automated checks", title: "Real sign-in for operators", body: "Visitors can sign in with Google or email and password. The server takes the user from the verified sign-in and the organisation and role from a membership saved once per account, so neither can be sent or changed from the browser. Audit entries are tied to the account, and a database rule limits each operator to their own organisation’s entries. The organisation is fictional and self-chosen, and the no-sign-in demo remains." },
+  { status: "Built · measured on twenty new author-written scenarios", title: "Reliability: wording, comparison and monitoring", body: "The rule-based router tolerates common misspellings, loosely typed references and conversational phrasing, and a closing remark no longer triggers a lookup. Both routers are compared on tool, screen, service, API calls and outcome, and a monitoring page reports response times, fallbacks and failures from the evaluation run." },
+  { status: "Next", title: "Independent review and user testing", body: "Have someone else write a larger test set, time live requests, obtain cost from billing records, and compare the assistant with ordinary navigation in sessions with keyboard and screen-reader users before calling it a prototype ready for review." },
 ];

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CvRouteImport } from './routes/cv'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProjectsBunnyBurrowRouteImport } from './routes/projects.bunny-burrow'
 import { Route as ProjectsEnterpriseAiRouteImport } from './routes/projects.enterprise-ai'
 import { Route as ProjectsPetalTraceRouteImport } from './routes/projects.petal-trace'
@@ -18,7 +19,9 @@ import { Route as ProjectsPinkLoopRouteImport } from './routes/projects.pink-loo
 import { Route as ProjectsRoseQueryRouteImport } from './routes/projects.rose-query'
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
 import { Route as ApiPublicNavigatorRouteImport } from './routes/api/public/navigator'
+import { Route as ApiPublicNavigatorAuditRouteImport } from './routes/api/public/navigator-audit'
 import { Route as ProjectsEnterpriseAiDemoRouteImport } from './routes/projects.enterprise-ai_.demo'
+import { Route as ProjectsEnterpriseAiMonitoringRouteImport } from './routes/projects.enterprise-ai_.monitoring'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,6 +31,11 @@ const IndexRoute = IndexRouteImport.update({
 const CvRoute = CvRouteImport.update({
   id: '/cv',
   path: '/cv',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsBunnyBurrowRoute = ProjectsBunnyBurrowRouteImport.update({
@@ -65,16 +73,28 @@ const ApiPublicNavigatorRoute = ApiPublicNavigatorRouteImport.update({
   path: '/api/public/navigator',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicNavigatorAuditRoute = ApiPublicNavigatorAuditRouteImport.update({
+  id: '/api/public/navigator-audit',
+  path: '/api/public/navigator-audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsEnterpriseAiDemoRoute =
   ProjectsEnterpriseAiDemoRouteImport.update({
     id: '/projects/enterprise-ai_/demo',
     path: '/projects/enterprise-ai/demo',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ProjectsEnterpriseAiMonitoringRoute =
+  ProjectsEnterpriseAiMonitoringRouteImport.update({
+    id: '/projects/enterprise-ai_/monitoring',
+    path: '/projects/enterprise-ai/monitoring',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
   '/projects/enterprise-ai': typeof ProjectsEnterpriseAiRoute
   '/projects/petal-trace': typeof ProjectsPetalTraceRoute
@@ -82,11 +102,14 @@ export interface FileRoutesByFullPath {
   '/projects/rose-query': typeof ProjectsRoseQueryRoute
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/navigator': typeof ApiPublicNavigatorRoute
+  '/api/public/navigator-audit': typeof ApiPublicNavigatorAuditRoute
   '/projects/enterprise-ai/demo': typeof ProjectsEnterpriseAiDemoRoute
+  '/projects/enterprise-ai/monitoring': typeof ProjectsEnterpriseAiMonitoringRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
   '/projects/enterprise-ai': typeof ProjectsEnterpriseAiRoute
   '/projects/petal-trace': typeof ProjectsPetalTraceRoute
@@ -94,12 +117,15 @@ export interface FileRoutesByTo {
   '/projects/rose-query': typeof ProjectsRoseQueryRoute
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/navigator': typeof ApiPublicNavigatorRoute
+  '/api/public/navigator-audit': typeof ApiPublicNavigatorAuditRoute
   '/projects/enterprise-ai/demo': typeof ProjectsEnterpriseAiDemoRoute
+  '/projects/enterprise-ai/monitoring': typeof ProjectsEnterpriseAiMonitoringRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
   '/projects/enterprise-ai': typeof ProjectsEnterpriseAiRoute
   '/projects/petal-trace': typeof ProjectsPetalTraceRoute
@@ -107,13 +133,16 @@ export interface FileRoutesById {
   '/projects/rose-query': typeof ProjectsRoseQueryRoute
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/navigator': typeof ApiPublicNavigatorRoute
+  '/api/public/navigator-audit': typeof ApiPublicNavigatorAuditRoute
   '/projects/enterprise-ai_/demo': typeof ProjectsEnterpriseAiDemoRoute
+  '/projects/enterprise-ai_/monitoring': typeof ProjectsEnterpriseAiMonitoringRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/cv'
+    | '/reset-password'
     | '/projects/bunny-burrow'
     | '/projects/enterprise-ai'
     | '/projects/petal-trace'
@@ -121,11 +150,14 @@ export interface FileRouteTypes {
     | '/projects/rose-query'
     | '/api/public/ask'
     | '/api/public/navigator'
+    | '/api/public/navigator-audit'
     | '/projects/enterprise-ai/demo'
+    | '/projects/enterprise-ai/monitoring'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/cv'
+    | '/reset-password'
     | '/projects/bunny-burrow'
     | '/projects/enterprise-ai'
     | '/projects/petal-trace'
@@ -133,11 +165,14 @@ export interface FileRouteTypes {
     | '/projects/rose-query'
     | '/api/public/ask'
     | '/api/public/navigator'
+    | '/api/public/navigator-audit'
     | '/projects/enterprise-ai/demo'
+    | '/projects/enterprise-ai/monitoring'
   id:
     | '__root__'
     | '/'
     | '/cv'
+    | '/reset-password'
     | '/projects/bunny-burrow'
     | '/projects/enterprise-ai'
     | '/projects/petal-trace'
@@ -145,12 +180,15 @@ export interface FileRouteTypes {
     | '/projects/rose-query'
     | '/api/public/ask'
     | '/api/public/navigator'
+    | '/api/public/navigator-audit'
     | '/projects/enterprise-ai_/demo'
+    | '/projects/enterprise-ai_/monitoring'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CvRoute: typeof CvRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ProjectsBunnyBurrowRoute: typeof ProjectsBunnyBurrowRoute
   ProjectsEnterpriseAiRoute: typeof ProjectsEnterpriseAiRoute
   ProjectsPetalTraceRoute: typeof ProjectsPetalTraceRoute
@@ -158,7 +196,9 @@ export interface RootRouteChildren {
   ProjectsRoseQueryRoute: typeof ProjectsRoseQueryRoute
   ApiPublicAskRoute: typeof ApiPublicAskRoute
   ApiPublicNavigatorRoute: typeof ApiPublicNavigatorRoute
+  ApiPublicNavigatorAuditRoute: typeof ApiPublicNavigatorAuditRoute
   ProjectsEnterpriseAiDemoRoute: typeof ProjectsEnterpriseAiDemoRoute
+  ProjectsEnterpriseAiMonitoringRoute: typeof ProjectsEnterpriseAiMonitoringRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -175,6 +215,13 @@ declare module '@tanstack/react-router' {
       path: '/cv'
       fullPath: '/cv'
       preLoaderRoute: typeof CvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/bunny-burrow': {
@@ -226,11 +273,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNavigatorRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/navigator-audit': {
+      id: '/api/public/navigator-audit'
+      path: '/api/public/navigator-audit'
+      fullPath: '/api/public/navigator-audit'
+      preLoaderRoute: typeof ApiPublicNavigatorAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/enterprise-ai_/demo': {
       id: '/projects/enterprise-ai_/demo'
       path: '/projects/enterprise-ai/demo'
       fullPath: '/projects/enterprise-ai/demo'
       preLoaderRoute: typeof ProjectsEnterpriseAiDemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/enterprise-ai_/monitoring': {
+      id: '/projects/enterprise-ai_/monitoring'
+      path: '/projects/enterprise-ai/monitoring'
+      fullPath: '/projects/enterprise-ai/monitoring'
+      preLoaderRoute: typeof ProjectsEnterpriseAiMonitoringRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -239,6 +300,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CvRoute: CvRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ProjectsBunnyBurrowRoute: ProjectsBunnyBurrowRoute,
   ProjectsEnterpriseAiRoute: ProjectsEnterpriseAiRoute,
   ProjectsPetalTraceRoute: ProjectsPetalTraceRoute,
@@ -246,7 +308,9 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsRoseQueryRoute: ProjectsRoseQueryRoute,
   ApiPublicAskRoute: ApiPublicAskRoute,
   ApiPublicNavigatorRoute: ApiPublicNavigatorRoute,
+  ApiPublicNavigatorAuditRoute: ApiPublicNavigatorAuditRoute,
   ProjectsEnterpriseAiDemoRoute: ProjectsEnterpriseAiDemoRoute,
+  ProjectsEnterpriseAiMonitoringRoute: ProjectsEnterpriseAiMonitoringRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

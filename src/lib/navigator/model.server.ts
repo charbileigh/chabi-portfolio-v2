@@ -1,8 +1,10 @@
 import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 
-import { demoSessions, handleQuestion, type Outcome, type Session } from "./engine";
-import { questionWithReference } from "./conversation";
+import { canonicalReferences, demoSessions, handleQuestion, type Outcome, type Session } from "./engine";
+import { buildAuditRecord, recordAudit, type AuditStore, type AuditWrite } from "./audit";
+import { databaseAuditStore } from "./audit.server";
+import { conversationBaseline, questionWithReference } from "./conversation";
 import { ANSWER_INSTRUCTIONS, ANSWER_PROMPT_VERSION, ANSWER_SCHEMA, renderAnswer } from "./grounding";
 import { executeProposal, PROMPT_VERSION, PROPOSAL_SCHEMA, routerInstructions, type RouterContext } from "./proposal";
 
@@ -13,6 +15,12 @@ const requestSchema = z.object({
   sessionId: z.string().max(40),
   apiAvailable: z.boolean(),
   previousReference: z.string().regex(/^SVC-DEMO-\d{1,6}$/i).optional(),
+  /** "rules" asks the server to re-run the rule-based router so the stored event never relies on a result the browser reported. */
+  router: z.enum(["rules", "model"]).optional(),
+  needsChoice: z.boolean().optional(),
+  /** Random handle for one demo run. It only groups stored audit events; it grants no access to data. */
+  runId: z.string().uuid().optional(),
+  requestId: z.string().regex(/^REQ-DEMO-\d{3,6}$/).optional(),
 });
 
 /** How the final reply text was produced. Only successful service lookups can use model text. */
@@ -33,7 +41,10 @@ export type NavigatorReply = {
   validation: { ok: boolean; reason: string | null };
   outcome: Outcome;
   answer: AnswerInfo;
+  /** Whether a minimised event was written to the stored audit log. Absent when the caller sent no demo run. */
+  audit?: AuditWrite;
 };
+export type RulesReply = { router: "rules"; outcome: Outcome; audit?: AuditWrite };
 
 const templateAnswer = (reason: string, draft: string | null = null): AnswerInfo =>
   ({ source: "template", promptVersion: ANSWER_PROMPT_VERSION, draft, check: { ok: false, reason } });
@@ -92,7 +103,8 @@ export async function groundedAnswer(question: string, outcome: Outcome): Promis
 export async function routeWithModel(question: string, session: Session, options: { apiAvailable: boolean; context?: RouterContext }): Promise<NavigatorReply> {
   let proposal: string;
   try {
-    proposal = await proposeToolCall(question, options.context);
+    /** The model sees the reference in its canonical spelling, so validation can confirm the user typed it. */
+    proposal = await proposeToolCall(canonicalReferences(question), options.context);
   } catch (error) {
     console.error("Navigator model router failed", error instanceof GatewayError ? { code: error.code, status: error.httpStatus, remote: error.remote?.code, ids: error.ids } : error);
     const reason = error instanceof GatewayError && error.remote?.code === "content_filter" ? "model declined the question (content filter); rule-based fallback used" : "model unavailable; rule-based fallback used";
@@ -107,15 +119,32 @@ export async function routeWithModel(question: string, session: Session, options
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 
+export type NavigatorInput = { question: string; apiAvailable: boolean; router?: "rules" | "model"; previousReference?: string; needsChoice?: boolean };
+export type AuditRouting = { router: "rules" | "model" | "rules-fallback"; promptVersion?: string; answer?: string };
+
+/** One decision for one session, shared by the no-sign-in endpoint and the signed-in server function. The session is always supplied by server code. */
+export async function runNavigator(input: NavigatorInput, session: Session): Promise<{ reply: NavigatorReply | RulesReply; routing: AuditRouting }> {
+  const reference = input.previousReference?.toUpperCase();
+  if (input.router === "rules") {
+    const outcome = conversationBaseline(input.question, session, { resolved: reference ?? null, needsChoice: input.needsChoice ?? false }, input.apiAvailable);
+    return { reply: { router: "rules", outcome }, routing: { router: "rules" } };
+  }
+  const reply = await routeWithModel(input.question, session, { apiAvailable: input.apiAvailable, ...(reference ? { context: { previousReference: reference } } : {}) });
+  const routing: AuditRouting = reply.router === "model" ? { router: "model", promptVersion: reply.promptVersion, answer: reply.answer.source === "model" ? `model:${reply.answer.promptVersion}` : "template" } : { router: "rules-fallback", answer: "template" };
+  return { reply, routing };
+}
+
 /** Public demo endpoint: validates input, lets the model propose, then validation, policy and the simulated API decide. */
-export async function handleNavigatorRequest(request: Request): Promise<Response> {
+export async function handleNavigatorRequest(request: Request, store: AuditStore = databaseAuditStore): Promise<Response> {
   let body: unknown;
   try { body = await request.json(); } catch { return json(400, { error: "Invalid request." }); }
   const parsed = requestSchema.safeParse(body);
   if (!parsed.success) return json(400, { error: "Ask a question of up to 300 characters." });
-  const { question, sessionId, apiAvailable, previousReference } = parsed.data;
+  const { question, sessionId, apiAvailable, previousReference, router, needsChoice, runId, requestId } = parsed.data;
   const session = demoSessions.find(item => item.id === sessionId);
   if (!session) return json(400, { error: "Unknown demo session." });
 
-  return json(200, await routeWithModel(question, session, { apiAvailable, ...(previousReference ? { context: { previousReference: previousReference.toUpperCase() } } : {}) }));
+  const { reply, routing } = await runNavigator({ question, apiAvailable, ...(router ? { router } : {}), ...(previousReference ? { previousReference } : {}), ...(needsChoice ? { needsChoice } : {}) }, session);
+  if (runId && requestId) reply.audit = await recordAudit(store, buildAuditRecord(runId, requestId, session, reply.outcome, routing));
+  return json(200, reply);
 }

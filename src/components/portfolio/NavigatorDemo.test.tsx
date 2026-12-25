@@ -6,6 +6,8 @@ import { NavigatorDemo } from "./NavigatorDemo";
 
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: ReactNode }) => <span>{children}</span> }));
 vi.mock("./ColourMode", () => ({ ColourModeSwitch: () => null }));
+const account = vi.hoisted(() => ({ current: { status: "signedOut", email: null, membership: null, ask: async () => null, readLog: async () => ({ ok: true, events: [] }), join: async () => {}, signOut: async () => {} } as Record<string, unknown> }));
+vi.mock("./NavigatorAccount", () => ({ useNavigatorAccount: () => account.current, NavigatorAccountPanel: () => <p>account panel</p> }));
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -54,7 +56,7 @@ describe("Navigator demo model router", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent("Success"));
     const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(JSON.parse(String(init.body))).toEqual({ question: "Is SVC-DEMO-104 up?", sessionId: "a-operator", apiAvailable: true });
+    expect(JSON.parse(String(init.body))).toEqual({ question: "Is SVC-DEMO-104 up?", sessionId: "a-operator", apiAvailable: true, runId: expect.stringMatching(/^[0-9a-f-]{36}$/), requestId: "REQ-DEMO-001" });
     fireEvent.click(screen.getByText("Behind the answer"));
     expect(screen.getByTestId("demo-proposal")).toHaveTextContent("get_service_summary");
     expect(screen.getByTestId("demo-validation")).toHaveTextContent("Accepted");
@@ -77,20 +79,20 @@ describe("Navigator demo model router", () => {
     fireEvent.change(question, { target: { value: "And which region is it in?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     await waitFor(() => expect(screen.getByText("REQ-DEMO-002 · the latest reply")).toBeVisible());
-    const [, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
-    expect(JSON.parse(String(init.body))).toEqual({ question: "And which region is it in?", sessionId: "a-operator", apiAvailable: true, previousReference: "SVC-DEMO-104" });
+    const asks = (fetchMock.mock.calls as unknown as [string, RequestInit][]).filter(([url]) => url === "/api/public/navigator");
+    expect(JSON.parse(String(asks[1]?.[1].body))).toEqual({ question: "And which region is it in?", sessionId: "a-operator", apiAvailable: true, previousReference: "SVC-DEMO-104", runId: expect.any(String), requestId: "REQ-DEMO-002" });
     expect(screen.getByText("Is SVC-DEMO-104 up?")).toBeVisible();
-    expect(screen.getByText(/2 events, kept in this tab only/)).toBeVisible();
 
     fireEvent.click(screen.getByRole("button", { name: "New conversation" }));
     expect(screen.queryByText("Is SVC-DEMO-104 up?")).not.toBeInTheDocument();
-    expect(screen.queryByText("Audit trail for this conversation")).not.toBeInTheDocument();
+    expect(screen.queryByText("Minimised audit event")).not.toBeInTheDocument();
   });
 
   it("requires a choice after two references, makes no lookup on a vague follow-up, and accepts an explicit selection", async () => {
     const clarify = { ...reply, outcome: { ...reply.outcome, state: "clarify", message: "Which service?", tool: null, apiCalls: 0, fields: null } };
     const fetchMock = vi.fn(async (_url: unknown, init: RequestInit) => {
       const body = JSON.parse(String(init.body));
+      if (!body.question) return new Response(JSON.stringify({ events: [] }));
       return new Response(JSON.stringify(body.question.includes("Compare") ? clarify : reply));
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -105,11 +107,12 @@ describe("Navigator demo model router", () => {
     await ask("Compare SVC-DEMO-104 and SVC-DEMO-131 for me.", "REQ-DEMO-001");
     await ask("And which region is it in?", "REQ-DEMO-002");
     expect(screen.getByTestId("demo-state")).toHaveTextContent("Clarification required");
-    expect(fetchMock.mock.calls.length).toBeLessThanOrEqual(1);
+    const modelCalls = () => fetchMock.mock.calls.filter(([url, init]) => url === "/api/public/navigator" && JSON.parse(String(init.body)).router !== "rules");
+    expect(modelCalls()).toHaveLength(0);
     await ask("I mean SVC-DEMO-104", "REQ-DEMO-003");
     expect(screen.getByTestId("demo-state")).toHaveTextContent("Success");
     await ask("And which region is it in?", "REQ-DEMO-004");
-    const call = fetchMock.mock.calls[fetchMock.mock.calls.length - 1];
+    const call = modelCalls().at(-1);
     expect(JSON.parse(String(call?.[1].body)).previousReference).toBe("SVC-DEMO-104");
     fireEvent.click(screen.getByRole("button", { name: "New conversation" }));
     expect(input).toHaveValue("");
@@ -155,5 +158,73 @@ describe("Navigator demo model router", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent("Success"));
     expect(screen.getByTestId("demo-router")).toHaveTextContent("Rule-based fallback");
+  });
+});
+
+describe("Navigator demo stored audit log", () => {
+  const event = { createdAt: "2026-12-24T10:00:00.000Z", demoRunId: "x", requestId: "REQ-DEMO-001", tenantId: "TENANT-DEMO-A", sessionId: "a-operator", router: "rules", tool: "get_service_summary", outcome: "success", policy: "allowed", apiCalls: 1, promptVersion: null, answer: null };
+  it("records a rule-based request on the server without sending a browser-computed result, then reads the log as the chosen user", async () => {
+    const fetchMock = vi.fn(async (url: unknown, init: RequestInit) => {
+      const body = JSON.parse(String(init.body));
+      if (url === "/api/public/navigator-audit") return body.sessionId === "a-helpdesk" ? new Response(JSON.stringify({ error: "This account cannot read the audit log." }), { status: 403 }) : new Response(JSON.stringify({ events: body.sessionId === "a-operator" ? [event] : [] }));
+      return new Response(JSON.stringify({ router: "rules", outcome: {}, audit: { stored: true, reason: null } }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<NavigatorDemo />);
+    fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "What is the status of SVC-DEMO-104?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    await waitFor(() => expect(screen.getByTestId("audit-status")).toHaveTextContent("REQ-DEMO-001 was written to the stored audit log."));
+    const record = JSON.parse(String(fetchMock.mock.calls.find(([url]) => url === "/api/public/navigator")?.[1].body));
+    expect(record).toMatchObject({ router: "rules", sessionId: "a-operator", requestId: "REQ-DEMO-001" });
+    expect(Object.keys(record).sort()).toEqual(["apiAvailable", "needsChoice", "question", "requestId", "router", "runId", "sessionId"]);
+    await waitFor(() => expect(screen.getByRole("table")).toHaveTextContent("get_service_summary"));
+
+    fireEvent.click(screen.getByRole("radio", { name: "Help-desk viewer · TENANT-DEMO-A (no service access)" }));
+    await waitFor(() => expect(screen.getByTestId("audit-status")).toHaveTextContent("Access denied."));
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("radio", { name: "Operator · TENANT-DEMO-B" }));
+    await waitFor(() => expect(screen.getByTestId("audit-status")).toHaveTextContent("No stored entries for this tenant"));
+    const reads = fetchMock.mock.calls.filter(([url]) => url === "/api/public/navigator-audit").map(([, init]) => JSON.parse(String(init.body)));
+    expect(new Set(reads.map(read => read.runId)).size).toBe(1);
+    expect(reads.at(-1)).toEqual({ runId: record.runId, sessionId: "b-operator" });
+  });
+});
+
+describe("Navigator demo with a real account", () => {
+  const outcome = { state: "denied", message: "Server says no.", tool: "get_service_summary", policy: "platform API returned no record within the session tenant", apiCalls: 1, fields: null, destination: null };
+  afterEach(() => { account.current = { ...account.current, status: "signedOut", membership: null }; });
+
+  it("cannot ask before signing in and choosing an organisation", () => {
+    render(<NavigatorDemo />);
+    fireEvent.click(screen.getByRole("radio", { name: "My own account (real sign-in)" }));
+    expect(screen.getByTestId("demo-needs-account")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Ask" })).toBeDisabled();
+    expect(screen.queryByRole("radio", { name: "Operator · TENANT-DEMO-B" })).not.toBeInTheDocument();
+  });
+
+  it("shows the server's answer, never a browser-computed one, and sends no tenant, role or user", async () => {
+    const ask = vi.fn(async () => ({ router: "rules", outcome, audit: { stored: true, reason: null } }));
+    const fetchMock = vi.fn(async () => new Response("{}"));
+    vi.stubGlobal("fetch", fetchMock);
+    account.current = { ...account.current, status: "member", email: "a@example.com", membership: { tenant: "TENANT-DEMO-B", role: "operator", code: "U-ABC123" }, ask, readLog: async () => ({ ok: true, events: [] }) };
+    render(<NavigatorDemo />);
+    fireEvent.click(screen.getByRole("radio", { name: "My own account (real sign-in)" }));
+    fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "What is the status of SVC-DEMO-208?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    await waitFor(() => expect(screen.getByTestId("demo-message")).toHaveTextContent("Server says no."));
+    expect(screen.getByTestId("demo-message")).not.toHaveTextContent("Pending review");
+    expect(ask).toHaveBeenCalledWith({ question: "What is the status of SVC-DEMO-208?", apiAvailable: true, router: "rules", needsChoice: false, requestId: "REQ-DEMO-001" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("answers nothing from the browser when the server does not reply", async () => {
+    account.current = { ...account.current, status: "member", email: "a@example.com", membership: { tenant: "TENANT-DEMO-A", role: "operator", code: "U-ABC123" }, ask: async () => null };
+    render(<NavigatorDemo />);
+    fireEvent.click(screen.getByRole("radio", { name: "My own account (real sign-in)" }));
+    fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "What is the status of SVC-DEMO-104?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent("Temporary failure"));
+    expect(screen.getByTestId("demo-message")).not.toHaveTextContent("Active");
   });
 });

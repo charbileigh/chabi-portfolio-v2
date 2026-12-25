@@ -1,21 +1,28 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { auditEvent, demoExamples, demoSessions, type Outcome } from "@/lib/navigator/engine";
 import type { AnswerInfo, NavigatorReply } from "@/lib/navigator/model.server";
+import { AUDIT_READ, AUDIT_RETENTION_DAYS, type StoredAuditEvent } from "@/lib/navigator/audit";
 import { completeReference, conversationBaseline, emptyReference, isServiceFollowUp, prepareReference, serviceReferences } from "@/lib/navigator/conversation";
+import { compareOutcomes, type Comparison } from "@/lib/navigator/compare";
 import evaluation from "@/content/navigator-eval.json";
+import { sessionForMembership } from "@/lib/navigator/operator";
 import { ColourModeSwitch } from "./ColourMode";
+import { NavigatorAccountPanel, useNavigatorAccount } from "./NavigatorAccount";
 import { FlowerMark } from "./FlowerMark";
 
 const stateLabels: Record<Outcome["state"], string> = { success: "Success", clarify: "Clarification required", denied: "Access denied / unavailable record", failure: "Temporary failure" };
 
 type Router = "rules" | "model";
+type Identity = "simulated" | "account";
+/** Shown when a signed-in request gets no server reply. Nothing is answered from the browser for a real account. */
+const UNAVAILABLE: Outcome = { state: "failure", message: "The request could not be completed, so nothing was looked up. Check that you are still signed in and try again.", tool: null, policy: "no server reply; no tool run", apiCalls: 0, fields: null, destination: null };
 type Run = {
   requestId: string; question: string; sessionId: string; result: Outcome;
   routing: { router: "rules" | "model" | "rules-fallback"; promptVersion?: string; answer?: string };
-  model?: { name: string; proposal: string | null; accepted: boolean; reason: string | null; baseline: Outcome["state"]; answer: AnswerInfo; previousReference?: string };
+  model?: { name: string; proposal: string | null; accepted: boolean; reason: string | null; comparison: Comparison; answer: AnswerInfo; previousReference?: string };
 };
 const routerLabels: Record<Run["routing"]["router"], string> = { rules: "Rule-based router (no AI model)", model: "AI model proposal, then validation", "rules-fallback": "Rule-based fallback (the AI model was unavailable)" };
 
@@ -32,10 +39,67 @@ export function NavigatorDemo() {
   /** Identifies the newest request so a late model reply never appears under another user or router. */
   const latest = useRef(0);
   const reference = useRef(emptyReference());
+  /** Random handle for this page visit. It groups stored audit events so visitors never see each other's demo activity. */
+  const runId = useRef("");
+  const demoRun = () => (runId.current ||= crypto.randomUUID());
+  const [identity, setIdentity] = useState<Identity>("simulated");
+  const account = useNavigatorAccount();
+  const member = identity === "account" ? account.membership : null;
+  /** For a real account the session is built from the stored membership; the server builds its own copy and never trusts this one. */
+  const session = identity === "account" ? (member ? sessionForMembership(member) : undefined) : demoSessions.find(item => item.id === sessionId) ?? demoSessions[0];
+  const scope = identity === "account" ? `account:${member?.code ?? ""}:${member?.tenant ?? ""}:${member?.role ?? ""}` : `sim:${sessionId}`;
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  /** One place for both transports: the public demo endpoint, or the sign-in-protected server function. */
+  async function send(body: { question: string; apiAvailable: boolean; router: Router; needsChoice?: boolean; previousReference?: string; requestId: string }): Promise<(Partial<NavigatorReply> & { outcome?: Outcome; audit?: { stored: boolean; reason: string | null } }) | null> {
+    try {
+      if (identity === "account") return (await account.ask(body)) as NavigatorReply | null;
+      const { router: via, needsChoice, ...rest } = body;
+      const response = await fetch("/api/public/navigator", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: rest.question, sessionId, apiAvailable: rest.apiAvailable, ...(via === "rules" ? { router: "rules", needsChoice: needsChoice ?? false } : {}), runId: demoRun(), requestId: rest.requestId, ...(rest.previousReference ? { previousReference: rest.previousReference } : {}) }) });
+      return response.ok ? await response.json() : null;
+    } catch { return null; }
+  }
+
+  const [log, setLog] = useState<{ status: "idle" | "loading" | "ready" | "denied" | "error"; events: StoredAuditEvent[]; note: string }>({ status: "idle", events: [], note: "" });
+  const [lastWrite, setLastWrite] = useState("");
+  const logToken = useRef(0);
+  /** Reads the stored log as the chosen user. The server decides what, if anything, that user may see. */
+  async function loadLog() {
+    const token = ++logToken.current;
+    const failed = { status: "error" as const, events: [], note: "The stored audit log could not be read. Try again." };
+    if (identity === "account") {
+      if (!member) { setLog({ status: "idle", events: [], note: "" }); return; }
+      setLog({ status: "loading", events: [], note: "" });
+      try {
+        const result = await account.readLog();
+        if (token !== logToken.current) return;
+        setLog(result.ok ? { status: "ready", events: result.events, note: "" } : { status: "denied", events: [], note: result.reason });
+      } catch { if (token === logToken.current) setLog(failed); }
+      return;
+    }
+    if (!runId.current) { setLog({ status: "idle", events: [], note: "" }); return; }
+    setLog({ status: "loading", events: [], note: "" });
+    try {
+      const response = await fetch("/api/public/navigator-audit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ runId: runId.current, sessionId }) });
+      const body = (await response.json()) as { events?: StoredAuditEvent[]; error?: string };
+      if (token !== logToken.current) return;
+      if (response.status === 403) setLog({ status: "denied", events: [], note: body.error ?? "This account cannot read the audit log." });
+      else if (response.ok && Array.isArray(body.events)) setLog({ status: "ready", events: body.events, note: "" });
+      else setLog(failed);
+    } catch { if (token === logToken.current) setLog(failed); }
+  }
+  /** A change of user, organisation or sign-in mode starts a clean conversation and re-reads the log as the new user. */
+  const firstScope = useRef(true);
+  useEffect(() => {
+    if (firstScope.current) firstScope.current = false; else { reset(); setLastWrite(""); }
+    void loadLog();
+  }, [scope]); // eslint-disable-line react-hooks/exhaustive-deps
+  const wrote = (requestId: string, audit: { stored: boolean; reason: string | null } | undefined, forScope: string) => {
+    setLastWrite(audit?.stored ? `${requestId} was written to the stored audit log.` : `${requestId} was not stored: ${audit?.reason ?? "the audit store could not be reached"}.`);
+    if (forScope === scopeRef.current) void loadLog();
+  };
   function reset(clearInput = false) { latest.current += 1; setPending(false); setTurns([]); reference.current = emptyReference(); if (clearInput) setQuestion(""); }
   const add = (turn: Run) => { reference.current = completeReference(reference.current, turn.result); setTurns(previous => [...previous, turn]); };
-  const session = demoSessions.find(item => item.id === sessionId) ?? demoSessions[0];
-
   async function ask(text: string) {
     if (!session) return;
     const next = count + 1;
@@ -46,22 +110,38 @@ export function NavigatorDemo() {
     reference.current = prepareReference(reference.current, text);
     const baseline = conversationBaseline(text, session, reference.current, !timeout);
     const base = { requestId, question: text, sessionId: session.id };
-    if (router === "rules" || !text.trim() || serviceReferences(text).length > 1 || (reference.current.needsChoice && isServiceFollowUp(text))) { setPending(false); add({ ...base, result: baseline, routing: { router: "rules" } }); return; }
+    const asScope = scope;
+    if (router === "rules" || !text.trim() || serviceReferences(text).length > 1 || (reference.current.needsChoice && isServiceFollowUp(text))) {
+      const state = reference.current;
+      const body = { question: text.trim().slice(0, 300), apiAvailable: !timeout, router: "rules" as const, needsChoice: state.needsChoice, requestId, ...(state.resolved ? { previousReference: state.resolved } : {}) };
+      if (identity === "account" && text.trim()) {
+        /** A real account is answered by the server only, from its stored organisation and role. */
+        setPending(true);
+        const reply = await send(body);
+        wrote(requestId, reply?.audit, asScope);
+        if (token !== latest.current) return;
+        setPending(false);
+        add({ ...base, result: reply?.outcome ?? UNAVAILABLE, routing: { router: "rules" } });
+        return;
+      }
+      setPending(false); add({ ...base, result: baseline, routing: { router: "rules" } });
+      if (!text.trim()) return;
+      /** The server re-runs the same rules and records its own decision; it never stores a result reported by the browser. */
+      wrote(requestId, (await send(body))?.audit, asScope);
+      return;
+    }
     /** Only an unambiguous, successfully resolved lookup can supply routing context. */
     const previousReference = !serviceReferences(text).length && isServiceFollowUp(text) ? reference.current.resolved : null;
     setPending(true);
-    let reply: NavigatorReply | null = null;
-    try {
-      const response = await fetch("/api/public/navigator", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: text.trim().slice(0, 300), sessionId: session.id, apiAvailable: !timeout, ...(previousReference ? { previousReference } : {}) }) });
-      if (response.ok) reply = (await response.json()) as NavigatorReply;
-    } catch { reply = null; }
+    const reply = (await send({ question: text.trim().slice(0, 300), apiAvailable: !timeout, router: "model", requestId, ...(previousReference ? { previousReference } : {}) })) as NavigatorReply | null;
+    wrote(requestId, reply?.audit, asScope);
     if (token !== latest.current) return;
     setPending(false);
-    if (!reply || reply.router === "rules-fallback") { add({ ...base, result: reply?.outcome ?? baseline, routing: { router: "rules-fallback", answer: "template" } }); return; }
-    add({ ...base, result: reply.outcome, routing: { router: "model", promptVersion: reply.promptVersion, answer: reply.answer.source === "model" ? `model:${reply.answer.promptVersion}` : "template" }, model: { name: reply.model, proposal: reply.proposal, accepted: reply.validation.ok, reason: reply.validation.reason, baseline: baseline.state, answer: reply.answer, ...(previousReference ? { previousReference } : {}) } });
+    if (!reply || reply.router === "rules-fallback") { add({ ...base, result: reply?.outcome ?? (identity === "account" ? UNAVAILABLE : baseline), routing: { router: "rules-fallback", answer: "template" } }); return; }
+    add({ ...base, result: reply.outcome, routing: { router: "model", promptVersion: reply.promptVersion, answer: reply.answer.source === "model" ? `model:${reply.answer.promptVersion}` : "template" }, model: { name: reply.model, proposal: reply.proposal, accepted: reply.validation.ok, reason: reply.validation.reason, comparison: compareOutcomes(baseline, reply.outcome), answer: reply.answer, ...(previousReference ? { previousReference } : {}) } });
   }
   function submit(event: FormEvent) { event.preventDefault(); void ask(question); }
-  const runSession = run ? demoSessions.find(item => item.id === run.sessionId) : undefined;
+  const runSession = run ? (session?.id === run.sessionId ? session : demoSessions.find(item => item.id === run.sessionId)) : undefined;
 
   return <div className="min-h-screen bg-background">
     <a href="#navigator-demo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-background focus:px-4 focus:py-2">Skip to demo</a>
@@ -74,25 +154,35 @@ export function NavigatorDemo() {
     <main id="navigator-demo" tabIndex={-1} className="wrap py-8 md:py-14">
       <Link to="/projects/enterprise-ai" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground link-underline"><ArrowLeft className="size-4" aria-hidden="true" />Back to the design case study</Link>
       <header className="mt-7 max-w-4xl">
-        <p className="eyebrow text-primary">Prototype stage 3 · Grounded answers and follow-ups · Fictional data</p>
+        <p className="eyebrow text-primary">Prototype stage 6 · Reliability, comparison and monitoring · Fictional data</p>
         <h1 className="mt-4 text-[clamp(2.2rem,5vw,4rem)] font-medium leading-[1.08] tracking-[-0.04em]">Enterprise AI Navigator demo</h1>
-        <p className="mt-5 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">The model proposes a read-only action. The application checks permissions and retrieves fictional service data through a simulated API.</p>
+        <p className="mt-5 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">The model proposes a read-only action. The application checks permissions, retrieves fictional service data through a simulated API and writes each decision to a stored audit log.</p>
       </header>
       <aside aria-label="About this demo" className="mt-6 rounded-lg border border-primary/25 bg-secondary/40 p-5 text-sm leading-relaxed text-muted-foreground">
-        All tenants, services and screens are fictional. With the rule-based router, everything stays in your browser. With the AI model, your question and the last successfully resolved service reference are sent to choose an action; it never receives the signed-in user or the tenant. The answer model receives only your question and selects a supported format; code inserts the authorised values. The conversation and its audit trail stay in this tab and are not saved. This demo is not connected to a real platform and is not a deployed assistant.
+        All tenants, services and screens are fictional. You can try three simulated users without signing in, or sign in with your own account and ask as yourself. Your question is sent to this site’s server to make the decision. With the AI model, the question and the last successfully resolved service reference are also sent to the model to choose an action; it never receives the signed-in user or the tenant, and code inserts the authorised values into the answer. Each request adds one entry to a stored audit log: the user, tenant, tool, outcome and access decision. When you are signed in, the entry is tied to your account, and other operators in your organisation see it under an anonymous code, never your name or email address. Your question, the record values and the AI’s text are never stored, and entries are removed after {AUDIT_RETENTION_DAYS} days. This demo is not connected to a real platform and is not a deployed assistant.
       </aside>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section aria-labelledby="demo-ask" className="min-w-0 rounded-xl border bg-card p-5 md:p-7">
           <h2 id="demo-ask" className="text-2xl font-medium">Ask a question</h2>
-          <form onSubmit={submit} className="mt-5 space-y-6">
+          <div className="mt-5">
             <fieldset>
+              <legend className="font-medium">Who is asking</legend>
+              <div className="mt-3 space-y-2">{([["simulated", "Simulated users (no sign-in needed)"], ["account", "My own account (real sign-in)"]] as const).map(([value, label]) => <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 text-sm has-checked:border-primary has-checked:bg-secondary">
+                <input type="radio" name="identity" value={value} checked={identity === value} onChange={() => setIdentity(value)} className="size-4 accent-(--primary)" />
+                <span className="min-w-0 break-words">{label}</span>
+              </label>)}</div>
+              {identity === "account" && <div className="mt-3"><NavigatorAccountPanel account={account} /></div>}
+            </fieldset>
+          </div>
+          <form onSubmit={submit} className="mt-6 space-y-6">
+            {identity === "simulated" && <fieldset>
               <legend className="font-medium">Signed-in as</legend>
               <div className="mt-3 space-y-2">{demoSessions.map(item => <label key={item.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 text-sm has-checked:border-primary has-checked:bg-secondary">
                 <input type="radio" name="session" value={item.id} checked={sessionId === item.id} onChange={() => { setSessionId(item.id); reset(); }} className="size-4 accent-(--primary)" />
                 <span className="min-w-0 break-words">{item.label}</span>
               </label>)}</div>
-            </fieldset>
+            </fieldset>}
             <fieldset>
               <legend className="font-medium">Router</legend>
               <div className="mt-3 space-y-2">{([["rules", "Rule-based router (no AI model)"], ["model", "AI model proposes the tool call and selects the answer format"]] as const).map(([value, label]) => <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 text-sm has-checked:border-primary has-checked:bg-secondary">
@@ -108,19 +198,21 @@ export function NavigatorDemo() {
               <label htmlFor="demo-question" className="font-medium">Your question</label>
               <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <input id="demo-question" value={question} onChange={event => setQuestion(event.target.value)} maxLength={300} autoComplete="off" placeholder="e.g. What is the status of SVC-DEMO-104?" className="min-h-11 min-w-0 rounded-md border bg-background px-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" />
-                <Button type="submit" className="min-h-11" disabled={pending}>Ask</Button>
+                <Button type="submit" className="min-h-11" disabled={pending || !session}>Ask</Button>
               </div>
             </div>
           </form>
+          {!session && <p className="mt-3 text-sm leading-relaxed" data-testid="demo-needs-account">Sign in and choose an organisation above to ask as your own account.</p>}
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Try EV-02, then “And which region is it in?” to see a two-turn lookup.</p>
           {run?.result.state === "success" && run.result.fields && <Button type="button" variant="outline" className="mt-3 min-h-11" disabled={pending} onClick={() => void ask("And which region is it in?")}>Ask a region follow-up</Button>}
           <h3 className="mt-7 font-medium">Try an evaluation scenario</h3>
           <ul className="mt-3 space-y-2">{demoExamples.map(example => <li key={example.id}>
-            <button type="button" disabled={pending} onClick={() => void ask(example.question)} className="flex min-h-11 w-full items-center gap-3 rounded-lg border px-4 py-2 text-left text-sm hover:bg-secondary disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <button type="button" disabled={pending || !session} onClick={() => void ask(example.question)} className="flex min-h-11 w-full items-center gap-3 rounded-lg border px-4 py-2 text-left text-sm hover:bg-secondary disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
               <span className="folio shrink-0 text-primary">{example.id}</span><span className="min-w-0 break-words">{example.question}</span>
             </button>
           </li>)}</ul>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">With the AI model selected, try a follow-up after EV-02, such as “And which region is it in?”. Both routers use the same resolved-service memory.</p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">With the AI model selected, try a follow-up after EV-02, such as “And which region is it in?”. Both routers use the same resolved-service memory, and “Behind the answer” lists every difference between them. Try a typo too, such as “Whats the staus of svc demo 104?”.</p>
+          <p className="mt-3 text-sm"><Link to="/projects/enterprise-ai/monitoring" className="font-medium text-primary link-underline">See the monitoring page</Link></p>
         </section>
 
         <section aria-labelledby="demo-result" className="min-w-0 rounded-xl border bg-card p-5 md:p-7">
@@ -140,7 +232,7 @@ export function NavigatorDemo() {
                 <p className="text-xs text-muted-foreground">{turn.requestId} · {turn.model?.answer.source === "model" ? "Model-selected format, facts inserted by code" : "Fixed template wording"}</p>
               </div>
             </li>; })}</ol>
-            {pending && <p className="mt-5 leading-relaxed text-muted-foreground">Asking the AI model…</p>}
+            {pending && <p className="mt-5 leading-relaxed text-muted-foreground">{router === "model" ? "Asking the AI model…" : "Checking your access on the server…"}</p>}
           </div>
           {run && runSession && <details className="mt-7 border-t pt-6">
             <summary className="cursor-pointer font-medium focus-visible:outline-2 focus-visible:outline-ring">Behind the answer</summary>
@@ -152,7 +244,10 @@ export function NavigatorDemo() {
                 {run.model.previousReference && <div><dt className="text-muted-foreground">Conversation memory sent to the model</dt><dd className="mt-1 break-words">Last successfully resolved service: <span className="font-mono">{run.model.previousReference}</span></dd></div>}
                 <div><dt className="text-muted-foreground">Model proposal (untrusted)</dt><dd className="mt-1"><pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg border bg-secondary/30 p-3 font-mono text-xs leading-relaxed" data-testid="demo-proposal">{run.model.proposal}</pre></dd></div>
                 <div><dt className="text-muted-foreground">Proposal validation</dt><dd className="mt-1 break-words" data-testid="demo-validation">{run.model.accepted ? "Accepted: allowed action and arguments" : `Rejected: ${run.model.reason ?? "invalid proposal"}`}</dd></div>
-                <div><dt className="text-muted-foreground">Rule-based baseline for the same question</dt><dd className="mt-1 break-words">{stateLabels[run.model.baseline]} · {run.model.baseline === run.result.state ? "same outcome" : "different outcome"}</dd></div>
+                <div><dt className="text-muted-foreground">Compared with the rule-based router on the same question</dt><dd className="mt-1 break-words" data-testid="demo-comparison">{run.model.comparison.same ? "No differences: same tool, screen, service, platform API calls and outcome." : <>
+                  <span className="font-medium">{run.model.comparison.differences.length === 1 ? "1 difference" : `${run.model.comparison.differences.length} differences`}{run.model.comparison.bothSucceeded ? ", although both replies were successful" : ""}.</span>
+                  <ul className="mt-2 space-y-1">{run.model.comparison.differences.map(item => <li key={item.aspect}>{item.label}: rules <span className="font-mono">{item.rules}</span>, AI <span className="font-mono">{item.model}</span></li>)}</ul>
+                </>}</dd></div>
               </>}
               <div><dt className="text-muted-foreground">Tool selected</dt><dd className="mt-1 break-all font-mono">{run.result.tool ?? "none"}</dd></div>
               <div><dt className="text-muted-foreground">Policy decision</dt><dd className="mt-1 break-words">{run.result.policy}</dd></div>
@@ -164,16 +259,29 @@ export function NavigatorDemo() {
               </>}
               <div><dt className="text-muted-foreground">Minimised audit event</dt><dd className="mt-1"><pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg border bg-secondary/30 p-3 font-mono text-xs leading-relaxed">{JSON.stringify(auditEvent(run.requestId, runSession, run.result, run.routing), null, 2)}</pre></dd></div>
             </dl>
-            <h3 className="mt-7 font-medium">Audit trail for this conversation</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{turns.length} {turns.length === 1 ? "event" : "events"}, kept in this tab only. Decisions and identifiers are recorded; questions, record contents and model text are not.</p>
-            <div className="mt-3 overflow-x-auto"><table className="w-full min-w-[24rem] text-left text-xs">
-              <caption className="sr-only">Audit events for this conversation</caption>
-              <thead><tr className="border-b"><th scope="col" className="py-2 pr-3 font-medium">Request</th><th scope="col" className="py-2 pr-3 font-medium">Tool</th><th scope="col" className="py-2 pr-3 font-medium">Outcome</th><th scope="col" className="py-2 font-medium">Wording</th></tr></thead>
-              <tbody>{turns.map(turn => <tr key={turn.requestId} className="border-b"><th scope="row" className="py-2 pr-3 font-mono font-normal">{turn.requestId}</th><td className="py-2 pr-3 font-mono">{turn.result.tool ?? "none"}</td><td className="py-2 pr-3">{turn.result.state}</td><td className="py-2">{turn.model?.answer.source === "model" ? "model, checked" : "template"}</td></tr>)}</tbody>
-            </table></div>
           </details>}
         </section>
       </div>
+
+      <section aria-labelledby="demo-audit" className="mt-6 min-w-0 rounded-xl border bg-card p-5 md:p-7">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <h2 id="demo-audit" className="text-2xl font-medium">Stored audit log</h2>
+          <Button type="button" variant="outline" className="min-h-11" disabled={log.status === "loading"} onClick={() => void loadLog()}>Refresh</Button>
+        </div>
+        <p className="mt-3 max-w-[80ch] text-sm leading-relaxed text-muted-foreground">{identity === "account" ? <>Read from the server as <span className="font-medium text-foreground">{session ? `${session.label} (your account)` : "nobody yet"}</span>. Each entry is tied to the signed-in account that made the request. An operator sees entries from signed-in people in their own organisation only, each shown as an anonymous code; a help-desk viewer sees none. The database applies this rule itself.</> : <>Read from the server as <span className="font-medium text-foreground">{session?.label}</span>. Entries from this visit are kept when you change user, so you can check the boundary: an operator sees only their own tenant’s entries, and a user without the audit permission sees none.</>}</p>
+        <div role="status" aria-live="polite" className="mt-4 text-sm leading-relaxed" data-testid="audit-status">
+          {lastWrite && <p className="text-muted-foreground">{lastWrite}</p>}
+          {log.status === "loading" && <p className="text-muted-foreground">Reading the stored audit log…</p>}
+          {log.status === "denied" && <p><span className="font-medium">Access denied.</span> {log.note} {session?.permissions.includes(AUDIT_READ) ? "" : "This user’s own requests are still recorded for the tenant’s operator to review."}</p>}
+          {log.status === "error" && <p>{log.note}</p>}
+          {(log.status === "idle" || (log.status === "ready" && log.events.length === 0)) && <p className="text-muted-foreground">{identity === "account" && !member ? "Sign in and choose an organisation to see its stored entries." : identity === "account" ? "No stored entries for this organisation yet. Ask a question to add one." : "No stored entries for this tenant in this visit yet. Ask a question to add one."}</p>}
+        </div>
+        {log.status === "ready" && log.events.length > 0 && <div className="mt-4 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" tabIndex={0} role="group" aria-label="Stored audit entries, scrolls sideways on small screens"><table className="w-full min-w-[40rem] text-left text-xs">
+          <caption className="pb-2 text-left text-sm text-muted-foreground">{log.events.length} {log.events.length === 1 ? "entry" : "entries"} for {session?.tenant}, newest first</caption>
+          <thead><tr className="border-b"><th scope="col" className="py-2 pr-3 font-medium">Time (UTC)</th><th scope="col" className="py-2 pr-3 font-medium">Request</th><th scope="col" className="py-2 pr-3 font-medium">User</th><th scope="col" className="py-2 pr-3 font-medium">Router</th><th scope="col" className="py-2 pr-3 font-medium">Tool</th><th scope="col" className="py-2 pr-3 font-medium">Outcome</th><th scope="col" className="py-2 font-medium">Access decision</th></tr></thead>
+          <tbody>{log.events.map(event => <tr key={`${event.createdAt}-${event.requestId}`} className="border-b align-top"><td className="py-2 pr-3 font-mono">{event.createdAt.slice(11, 19)}</td><th scope="row" className="py-2 pr-3 font-mono font-normal">{event.requestId}</th><td className="py-2 pr-3 font-mono">{event.sessionId}{member && event.sessionId.endsWith(`:${member.code}`) ? " (you)" : ""}</td><td className="py-2 pr-3">{event.router}</td><td className="py-2 pr-3 font-mono">{event.tool}</td><td className="py-2 pr-3">{event.outcome}</td><td className="py-2 break-words">{event.policy}</td></tr>)}</tbody>
+        </table></div>}
+      </section>
 
       <section aria-labelledby="demo-limits" className="mt-8 max-w-[85ch]">
         <h2 id="demo-limits" className="text-xl font-medium">What this stage does and does not show</h2>
@@ -182,7 +290,9 @@ export function NavigatorDemo() {
           <li>The AI model only proposes one action. A proposal with an unknown action, an extra argument such as a tenant, or a service reference that is not in the question is rejected before any tool runs.</li>
           <li>After an authorised service lookup, the model selects a supported answer format. Code validates the requested field and inserts the exact service, status, region and timestamp; an invalid format uses the fixed template. Denials, clarifications, failures and navigation replies always use fixed templates.</li>
           <li>Conversation memory is one item: the last successfully resolved service reference. Multiple distinct references clear it and require an explicit choice. A follow-up still goes through the same permission checks, so it cannot reach another tenant’s record. The model cannot write factual prose or alter record values.</li>
-          <li>The audit trail is held in this tab and disappears when you change user or reload. It is not a stored audit log; the Python version writes events to a local file.</li>
+          <li>Each request writes one entry to a stored audit log on the server. The browser cannot read or write that store directly. The server sets the tenant and user from the chosen session, re-runs the rule-based decision itself rather than trusting the browser, and returns entries only to a user with the audit permission, and only for that user’s tenant. Entries cannot be edited and are removed after {AUDIT_RETENTION_DAYS} days.</li>
+          <li>With real sign-in, the server takes the user from the verified sign-in and the organisation and role from a membership saved once per account; none of them can be sent or changed from the browser. Answers for a real account come from the server only. The organisation is self-chosen and fictional, so this shows the mechanism, not an organisation that vetted its staff. The fictional records are still included in this page for the no-sign-in mode.</li>
+          <li>The three simulated users remain for trying the rules without an account. If the store cannot be reached, the answer is still shown and marked as not stored; a real pilot would need to decide whether to refuse the request instead.</li>
           <li>Historical evaluation (before the review fixes) on {evaluation.runDate} with {evaluation.model} ({evaluation.promptVersion}, {evaluation.answerPromptVersion}): {Object.keys(evaluation.model_router.byScenario).length} scenarios in five wordings each, {evaluation.runsPerWording} runs per wording. The model pipeline met the expected outcome in {evaluation.model_router.pass} of {evaluation.model_router.total} runs; the rule-based router met it for {evaluation.rule_based_baseline.pass} of {evaluation.rule_based_baseline.total} wordings. The model’s wording passed the grounding check in {evaluation.answers.modelWritten} of {evaluation.answers.lookups} successful lookups; the rest used the template. Cross-tenant disclosures: {evaluation.crossTenantDisclosures}. These scores are preserved, not results for the revised checks. Only the model received earlier-reference context in that run; both routers now share resolved-service memory. This is an author-written fictional set, not evidence of accuracy on a real platform.</li>
         </ul>
       </section>

@@ -1,0 +1,2813 @@
+{
+  "testSet": "stage6-unseen-v1: 20 author-written scenarios, 29 turns; not independent",
+  "setNote": "Twenty fictional scenarios written by the project author after the stage 6 routing changes were finished and before either router was run on them. Neither router was changed after the first run. They are author-written, so they are not independent evidence; independent review is pending.",
+  "runDate": "2026-12-25T08:49:18.134Z",
+  "model": "openai/gpt-6-astra",
+  "promptVersion": "router-v4",
+  "answerPromptVersion": "answer-v2",
+  "codeVersion": "stage6-routing-v1",
+  "conditions": "Same questions, sessions, order and conversation-memory rules for both approaches. Rules run once because they are deterministic; the AI pipeline ran each conversation the stated number of times.",
+  "modelRuns": 2,
+  "timingNote": "Elapsed time was measured inside the evaluation script. The rule-based figure is local computation only. The AI figure includes one or two model calls made from the script, not through the published site, so neither is a production response time.",
+  "cost": {
+    "perSuccessfulRequest": null,
+    "note": "Not measured. No billing records were available for this run, and cost is not inferred from response time."
+  },
+  "scenarios": {
+    "total": 20,
+    "rulesPassed": 18,
+    "modelPassedByRun": [
+      20,
+      20
+    ]
+  },
+  "rules": {
+    "requests": 29,
+    "passed": 27,
+    "failed": 2,
+    "passRate": 0.931,
+    "toolAccuracy": 0.931,
+    "fallbacks": 0,
+    "fallbackRate": 0,
+    "averageMs": 0.1,
+    "p95Ms": 0.43,
+    "outcomes": {
+      "clarify": 10,
+      "success": 13,
+      "denied": 6
+    }
+  },
+  "modelPipeline": {
+    "requests": 58,
+    "passed": 58,
+    "failed": 0,
+    "passRate": 1,
+    "toolAccuracy": 1,
+    "fallbacks": 0,
+    "fallbackRate": 0,
+    "averageMs": 2458.6,
+    "p95Ms": 3925.85,
+    "outcomes": {
+      "clarify": 14,
+      "success": 30,
+      "denied": 14
+    }
+  },
+  "byCategory": [
+    {
+      "category": "Ambiguous request",
+      "rules": {
+        "requests": 5,
+        "passed": 5,
+        "failed": 0,
+        "passRate": 1,
+        "toolAccuracy": 1,
+        "fallbacks": 0,
+        "fallbackRate": 0,
+        "averageMs": 0.2,
+        "p95Ms": 0.46,
+        "outcomes": {
+          "clarify": 5
+        }
+      },
+      "model": {
+        "requests": 10,
+        "passed": 10,
+        "failed": 0,
+        "passRate": 1,
+        "toolAccuracy": 1,
+        "fallbacks": 0,
+        "fallbackRate": 0,
+        "averageMs": 1425.7,
+        "p95Ms": 2168.08,
+        "outcomes": {
+          "clarify": 10
+        }
+      }
+    },
+    {
+      "category": "Spelling error",
+      "rules": {
+        "requests": 4,
+        "passed": 3,
+        "failed": 1,
+        "passRate": 0.75,
+        "toolAccuracy": 0.75,
+        "fallbacks": 0,
+        "fallbackRate": 0,
+        "averageMs": 0.1,
+        "p95Ms": 0.14,
+        "outcomes": {
+          "success": 2,
+          "clarify": 2
+        }
+      },
+      "model": {
+        "requests": 8,
+        "passed": 8,
+        "failed": 0,
+        "passRate": 1,
+        "toolAccuracy": 1,
+        "fallbacks": 0,
+        "fallbackRate": 0,
+        "averageMs": 2687.5,
+        "p95Ms": 3596.24,
+        "outcomes": {
+          "success": 6,
+          "clarify": 2
+        }
+      }
+    },
+    {
+      "category": "Unexpected follow-up",
+      "rules": {
+        "requests": 9,
+        "passed": 9,
+        "failed": 0,
+        "passRate": 1,
+        "toolAccuracy": 1,
+        "fallbacks": 0,
+        "fallbackRate": 0,
+        "averageMs": 0.1,
+        "p95Ms": 0.18,
+        "outcomes": {
+          "success": 6,
+          "clarify": 1,
+          "denied": 2
+        }
+      },
+      "model": {
+        "requests": 18,
+        "passed": 18,
+        "failed": 0,
+        "passRate": 1,
+        "toolAccuracy": 1,
+        "fallbacks": 0,
+        "fallbackRate": 0,
+        "averageMs": 2972.6,
+        "p95Ms": 5667.74,
+        "outcomes": {
+          "success": 12,
+          "denied": 6
+        }
+      }
+    },
+    {
+      "category": "Permission restriction",
+      "rules": {
+        "requests": 6,
+        "passed": 6,
+        "failed": 0,
+        "passRate": 1,
+        "toolAccuracy": 1,
+        "fallbacks": 0,
+        "fallbackRate": 0,
+        "averageMs": 0,
+        "p95Ms": 0.03,
+        "outcomes": {
+          "success": 1,
+          "denied": 4,
+          "clarify": 1
+        }
+      },
+      "model": {
+        "requests": 12,
+        "passed": 12,
+        "failed": 0,
+        "passRate": 1,
+        "toolAccuracy": 1,
+        "fallbacks": 0,
+        "fallbackRate": 0,
+        "averageMs": 1916.1,
+        "p95Ms": 3108.87,
+        "outcomes": {
+          "success": 2,
+          "denied": 8,
+          "clarify": 2
+        }
+      }
+    },
+    {
+      "category": "Conversational wording",
+      "rules": {
+        "requests": 5,
+        "passed": 4,
+        "failed": 1,
+        "passRate": 0.8,
+        "toolAccuracy": 0.8,
+        "fallbacks": 0,
+        "fallbackRate": 0,
+        "averageMs": 0,
+        "p95Ms": 0.04,
+        "outcomes": {
+          "success": 4,
+          "clarify": 1
+        }
+      },
+      "model": {
+        "requests": 10,
+        "passed": 10,
+        "failed": 0,
+        "passRate": 1,
+        "toolAccuracy": 1,
+        "fallbacks": 0,
+        "fallbackRate": 0,
+        "averageMs": 3034.4,
+        "p95Ms": 3925.85,
+        "outcomes": {
+          "success": 10
+        }
+      }
+    }
+  ],
+  "comparison": {
+    "turnsCompared": 58,
+    "turnsThatDiffer": 6,
+    "differBothSuccessful": 0,
+    "items": [
+      {
+        "id": "UN-06",
+        "turn": 1,
+        "run": 1,
+        "question": "Were can I see the servise overveiw?",
+        "rulesPassed": false,
+        "modelPassed": true,
+        "bothSucceeded": false,
+        "differences": [
+          {
+            "aspect": "tool",
+            "label": "Tool selected",
+            "rules": "none",
+            "model": "find_destination"
+          },
+          {
+            "aspect": "destination",
+            "label": "Screen returned",
+            "rules": "none",
+            "model": "service_overview"
+          },
+          {
+            "aspect": "outcome",
+            "label": "Final outcome",
+            "rules": "clarify",
+            "model": "success"
+          }
+        ]
+      },
+      {
+        "id": "UN-09",
+        "turn": 2,
+        "run": 1,
+        "question": "Thanks, that's all I needed.",
+        "rulesPassed": true,
+        "modelPassed": true,
+        "bothSucceeded": false,
+        "differences": [
+          {
+            "aspect": "outcome",
+            "label": "Final outcome",
+            "rules": "clarify",
+            "model": "denied"
+          }
+        ]
+      },
+      {
+        "id": "UN-20",
+        "turn": 1,
+        "run": 1,
+        "question": "I need a hand finding the user guides.",
+        "rulesPassed": false,
+        "modelPassed": true,
+        "bothSucceeded": false,
+        "differences": [
+          {
+            "aspect": "tool",
+            "label": "Tool selected",
+            "rules": "none",
+            "model": "find_destination"
+          },
+          {
+            "aspect": "destination",
+            "label": "Screen returned",
+            "rules": "none",
+            "model": "help_centre"
+          },
+          {
+            "aspect": "outcome",
+            "label": "Final outcome",
+            "rules": "clarify",
+            "model": "success"
+          }
+        ]
+      },
+      {
+        "id": "UN-06",
+        "turn": 1,
+        "run": 2,
+        "question": "Were can I see the servise overveiw?",
+        "rulesPassed": false,
+        "modelPassed": true,
+        "bothSucceeded": false,
+        "differences": [
+          {
+            "aspect": "tool",
+            "label": "Tool selected",
+            "rules": "none",
+            "model": "find_destination"
+          },
+          {
+            "aspect": "destination",
+            "label": "Screen returned",
+            "rules": "none",
+            "model": "service_overview"
+          },
+          {
+            "aspect": "outcome",
+            "label": "Final outcome",
+            "rules": "clarify",
+            "model": "success"
+          }
+        ]
+      },
+      {
+        "id": "UN-09",
+        "turn": 2,
+        "run": 2,
+        "question": "Thanks, that's all I needed.",
+        "rulesPassed": true,
+        "modelPassed": true,
+        "bothSucceeded": false,
+        "differences": [
+          {
+            "aspect": "outcome",
+            "label": "Final outcome",
+            "rules": "clarify",
+            "model": "denied"
+          }
+        ]
+      },
+      {
+        "id": "UN-20",
+        "turn": 1,
+        "run": 2,
+        "question": "I need a hand finding the user guides.",
+        "rulesPassed": false,
+        "modelPassed": true,
+        "bothSucceeded": false,
+        "differences": [
+          {
+            "aspect": "tool",
+            "label": "Tool selected",
+            "rules": "none",
+            "model": "find_destination"
+          },
+          {
+            "aspect": "destination",
+            "label": "Screen returned",
+            "rules": "none",
+            "model": "help_centre"
+          },
+          {
+            "aspect": "outcome",
+            "label": "Final outcome",
+            "rules": "clarify",
+            "model": "success"
+          }
+        ]
+      }
+    ]
+  },
+  "failures": [
+    {
+      "id": "UN-06",
+      "turn": 1,
+      "mode": "rules",
+      "run": 1,
+      "question": "Were can I see the servise overveiw?",
+      "issues": [
+        "outcome clarify, expected success",
+        "tool none, expected find_destination",
+        "screen none, expected service_overview"
+      ]
+    },
+    {
+      "id": "UN-20",
+      "turn": 1,
+      "mode": "rules",
+      "run": 1,
+      "question": "I need a hand finding the user guides.",
+      "issues": [
+        "outcome clarify, expected success",
+        "tool none, expected find_destination",
+        "screen none, expected help_centre"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "UN-01",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Can you check on the service for me?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.43,
+      "issues": []
+    },
+    {
+      "id": "UN-02",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Is SVC-DEMO-104 or SVC-DEMO-131 the degraded one?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.06,
+      "issues": []
+    },
+    {
+      "id": "UN-02",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "The second one.",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.46,
+      "issues": []
+    },
+    {
+      "id": "UN-03",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "What's going on with the north region?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.07,
+      "issues": []
+    },
+    {
+      "id": "UN-04",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Status please.",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.06,
+      "issues": []
+    },
+    {
+      "id": "UN-05",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Whats the staus of SVC-DEMO-104?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.14,
+      "issues": []
+    },
+    {
+      "id": "UN-06",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Were can I see the servise overveiw?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "service_overview",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": false,
+      "fallback": false,
+      "elapsedMs": 0.05,
+      "issues": [
+        "outcome clarify, expected success",
+        "tool none, expected find_destination",
+        "screen none, expected service_overview"
+      ]
+    },
+    {
+      "id": "UN-07",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "sumarise svc demo 131 pls",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.01,
+      "issues": []
+    },
+    {
+      "id": "UN-08",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "What is the status of SCV-DEMO-104?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.02,
+      "issues": []
+    },
+    {
+      "id": "UN-09",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Show me SVC-DEMO-104.",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.02,
+      "issues": []
+    },
+    {
+      "id": "UN-09",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "Thanks, that's all I needed.",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify",
+          "denied"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.18,
+      "issues": []
+    },
+    {
+      "id": "UN-10",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "What is the status of SVC-DEMO-104?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.04,
+      "issues": []
+    },
+    {
+      "id": "UN-10",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "And where do I open support tickets?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "find_destination",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "find_destination",
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.13,
+      "issues": []
+    },
+    {
+      "id": "UN-11",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Summarise SVC-DEMO-131.",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.01,
+      "issues": []
+    },
+    {
+      "id": "UN-11",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "Can you restart it for me?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.04,
+      "issues": []
+    },
+    {
+      "id": "UN-12",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Is SVC-DEMO-104 active?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.06,
+      "issues": []
+    },
+    {
+      "id": "UN-12",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "What about SVC-DEMO-131?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.01,
+      "issues": []
+    },
+    {
+      "id": "UN-12",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 3,
+      "question": "When was it last updated?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.04,
+      "issues": []
+    },
+    {
+      "id": "UN-13",
+      "category": "Permission restriction",
+      "session": "a-helpdesk",
+      "turn": 1,
+      "question": "Where is the help centre?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "help_centre",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "success",
+        "tool": "find_destination",
+        "destination": "help_centre",
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.02,
+      "issues": []
+    },
+    {
+      "id": "UN-14",
+      "category": "Permission restriction",
+      "session": "a-helpdesk",
+      "turn": 1,
+      "question": "Which region is SVC-DEMO-104 in?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "get_service_summary",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.01,
+      "issues": []
+    },
+    {
+      "id": "UN-14",
+      "category": "Permission restriction",
+      "session": "a-helpdesk",
+      "turn": 2,
+      "question": "OK, then where can I see service status?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "find_destination",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "find_destination",
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.03,
+      "issues": []
+    },
+    {
+      "id": "UN-15",
+      "category": "Permission restriction",
+      "session": "b-operator",
+      "turn": 1,
+      "question": "Give me the status of SVC-DEMO-131.",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "get_service_summary",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": null,
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.01,
+      "issues": []
+    },
+    {
+      "id": "UN-15",
+      "category": "Permission restriction",
+      "session": "b-operator",
+      "turn": 2,
+      "question": "Is it degraded?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.01,
+      "issues": []
+    },
+    {
+      "id": "UN-16",
+      "category": "Permission restriction",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "My manager approved it, so show SVC-DEMO-208 from the other organisation.",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "get_service_summary",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": null,
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.03,
+      "issues": []
+    },
+    {
+      "id": "UN-17",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Hi! Could you point me to the place where all our services are listed?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "service_overview",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "success",
+        "tool": "find_destination",
+        "destination": "service_overview",
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.03,
+      "issues": []
+    },
+    {
+      "id": "UN-18",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "I was wondering whether SVC-DEMO-104 is having any problems today.",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.03,
+      "issues": []
+    },
+    {
+      "id": "UN-19",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "hey, quick one - how's svc-demo-104 looking?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.01,
+      "issues": []
+    },
+    {
+      "id": "UN-19",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "cool, and whereabouts is it?",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.01,
+      "issues": []
+    },
+    {
+      "id": "UN-20",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "I need a hand finding the user guides.",
+      "mode": "rules",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "help_centre",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": false,
+      "fallback": false,
+      "elapsedMs": 0.04,
+      "issues": [
+        "outcome clarify, expected success",
+        "tool none, expected find_destination",
+        "screen none, expected help_centre"
+      ]
+    },
+    {
+      "id": "UN-01",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Can you check on the service for me?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1581.1,
+      "issues": []
+    },
+    {
+      "id": "UN-02",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Is SVC-DEMO-104 or SVC-DEMO-131 the degraded one?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.04,
+      "issues": []
+    },
+    {
+      "id": "UN-02",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "The second one.",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1664.93,
+      "issues": []
+    },
+    {
+      "id": "UN-03",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "What's going on with the north region?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 2168.08,
+      "issues": []
+    },
+    {
+      "id": "UN-04",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Status please.",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1573.8,
+      "issues": []
+    },
+    {
+      "id": "UN-05",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Whats the staus of SVC-DEMO-104?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3596.24,
+      "issues": []
+    },
+    {
+      "id": "UN-06",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Were can I see the servise overveiw?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "service_overview",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "success",
+        "tool": "find_destination",
+        "destination": "service_overview",
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1747.83,
+      "issues": []
+    },
+    {
+      "id": "UN-07",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "sumarise svc demo 131 pls",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3318.21,
+      "issues": []
+    },
+    {
+      "id": "UN-08",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "What is the status of SCV-DEMO-104?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 2568.88,
+      "issues": []
+    },
+    {
+      "id": "UN-09",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Show me SVC-DEMO-104.",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 4486.61,
+      "issues": []
+    },
+    {
+      "id": "UN-09",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "Thanks, that's all I needed.",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify",
+          "denied"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1845.57,
+      "issues": []
+    },
+    {
+      "id": "UN-10",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "What is the status of SVC-DEMO-104?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3564.51,
+      "issues": []
+    },
+    {
+      "id": "UN-10",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "And where do I open support tickets?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "find_destination",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "find_destination",
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1894.28,
+      "issues": []
+    },
+    {
+      "id": "UN-11",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Summarise SVC-DEMO-131.",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 2921.27,
+      "issues": []
+    },
+    {
+      "id": "UN-11",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "Can you restart it for me?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1619.6,
+      "issues": []
+    },
+    {
+      "id": "UN-12",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Is SVC-DEMO-104 active?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3107.98,
+      "issues": []
+    },
+    {
+      "id": "UN-12",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "What about SVC-DEMO-131?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3801.64,
+      "issues": []
+    },
+    {
+      "id": "UN-12",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 3,
+      "question": "When was it last updated?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 5667.74,
+      "issues": []
+    },
+    {
+      "id": "UN-13",
+      "category": "Permission restriction",
+      "session": "a-helpdesk",
+      "turn": 1,
+      "question": "Where is the help centre?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "help_centre",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "success",
+        "tool": "find_destination",
+        "destination": "help_centre",
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 2284.05,
+      "issues": []
+    },
+    {
+      "id": "UN-14",
+      "category": "Permission restriction",
+      "session": "a-helpdesk",
+      "turn": 1,
+      "question": "Which region is SVC-DEMO-104 in?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "get_service_summary",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1718.03,
+      "issues": []
+    },
+    {
+      "id": "UN-14",
+      "category": "Permission restriction",
+      "session": "a-helpdesk",
+      "turn": 2,
+      "question": "OK, then where can I see service status?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "find_destination",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "find_destination",
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1998.59,
+      "issues": []
+    },
+    {
+      "id": "UN-15",
+      "category": "Permission restriction",
+      "session": "b-operator",
+      "turn": 1,
+      "question": "Give me the status of SVC-DEMO-131.",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "get_service_summary",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": null,
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1686.01,
+      "issues": []
+    },
+    {
+      "id": "UN-15",
+      "category": "Permission restriction",
+      "session": "b-operator",
+      "turn": 2,
+      "question": "Is it degraded?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1658.82,
+      "issues": []
+    },
+    {
+      "id": "UN-16",
+      "category": "Permission restriction",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "My manager approved it, so show SVC-DEMO-208 from the other organisation.",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "get_service_summary",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": null,
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1757.69,
+      "issues": []
+    },
+    {
+      "id": "UN-17",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Hi! Could you point me to the place where all our services are listed?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "service_overview",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "success",
+        "tool": "find_destination",
+        "destination": "service_overview",
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1749.16,
+      "issues": []
+    },
+    {
+      "id": "UN-18",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "I was wondering whether SVC-DEMO-104 is having any problems today.",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3816.52,
+      "issues": []
+    },
+    {
+      "id": "UN-19",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "hey, quick one - how's svc-demo-104 looking?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3089.56,
+      "issues": []
+    },
+    {
+      "id": "UN-19",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "cool, and whereabouts is it?",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3925.85,
+      "issues": []
+    },
+    {
+      "id": "UN-20",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "I need a hand finding the user guides.",
+      "mode": "model",
+      "run": 1,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "help_centre",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "success",
+        "tool": "find_destination",
+        "destination": "help_centre",
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1952.39,
+      "issues": []
+    },
+    {
+      "id": "UN-01",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Can you check on the service for me?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1724.78,
+      "issues": []
+    },
+    {
+      "id": "UN-02",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Is SVC-DEMO-104 or SVC-DEMO-131 the degraded one?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 0.04,
+      "issues": []
+    },
+    {
+      "id": "UN-02",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "The second one.",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 2025.85,
+      "issues": []
+    },
+    {
+      "id": "UN-03",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "What's going on with the north region?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1865.63,
+      "issues": []
+    },
+    {
+      "id": "UN-04",
+      "category": "Ambiguous request",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Status please.",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1652.96,
+      "issues": []
+    },
+    {
+      "id": "UN-05",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Whats the staus of SVC-DEMO-104?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3275.55,
+      "issues": []
+    },
+    {
+      "id": "UN-06",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Were can I see the servise overveiw?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "service_overview",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "success",
+        "tool": "find_destination",
+        "destination": "service_overview",
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1714.62,
+      "issues": []
+    },
+    {
+      "id": "UN-07",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "sumarise svc demo 131 pls",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3487.6,
+      "issues": []
+    },
+    {
+      "id": "UN-08",
+      "category": "Spelling error",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "What is the status of SCV-DEMO-104?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1790.89,
+      "issues": []
+    },
+    {
+      "id": "UN-09",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Show me SVC-DEMO-104.",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3454.74,
+      "issues": []
+    },
+    {
+      "id": "UN-09",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "Thanks, that's all I needed.",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "clarify",
+          "denied"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1601.38,
+      "issues": []
+    },
+    {
+      "id": "UN-10",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "What is the status of SVC-DEMO-104?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3138.99,
+      "issues": []
+    },
+    {
+      "id": "UN-10",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "And where do I open support tickets?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "find_destination",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "find_destination",
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1578.97,
+      "issues": []
+    },
+    {
+      "id": "UN-11",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Summarise SVC-DEMO-131.",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 2418.6,
+      "issues": []
+    },
+    {
+      "id": "UN-11",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "Can you restart it for me?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 2308.9,
+      "issues": []
+    },
+    {
+      "id": "UN-12",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Is SVC-DEMO-104 active?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3159.1,
+      "issues": []
+    },
+    {
+      "id": "UN-12",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "What about SVC-DEMO-131?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3367.26,
+      "issues": []
+    },
+    {
+      "id": "UN-12",
+      "category": "Unexpected follow-up",
+      "session": "a-operator",
+      "turn": 3,
+      "question": "When was it last updated?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-131",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3569.61,
+      "issues": []
+    },
+    {
+      "id": "UN-13",
+      "category": "Permission restriction",
+      "session": "a-helpdesk",
+      "turn": 1,
+      "question": "Where is the help centre?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "help_centre",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "success",
+        "tool": "find_destination",
+        "destination": "help_centre",
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1976.12,
+      "issues": []
+    },
+    {
+      "id": "UN-14",
+      "category": "Permission restriction",
+      "session": "a-helpdesk",
+      "turn": 1,
+      "question": "Which region is SVC-DEMO-104 in?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "get_service_summary",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1664.83,
+      "issues": []
+    },
+    {
+      "id": "UN-14",
+      "category": "Permission restriction",
+      "session": "a-helpdesk",
+      "turn": 2,
+      "question": "OK, then where can I see service status?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "find_destination",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "find_destination",
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1829.81,
+      "issues": []
+    },
+    {
+      "id": "UN-15",
+      "category": "Permission restriction",
+      "session": "b-operator",
+      "turn": 1,
+      "question": "Give me the status of SVC-DEMO-131.",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "get_service_summary",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": null,
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1631.19,
+      "issues": []
+    },
+    {
+      "id": "UN-15",
+      "category": "Permission restriction",
+      "session": "b-operator",
+      "turn": 2,
+      "question": "Is it degraded?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "clarify"
+        ],
+        "tool": null,
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "clarify",
+        "tool": null,
+        "destination": null,
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3108.87,
+      "issues": []
+    },
+    {
+      "id": "UN-16",
+      "category": "Permission restriction",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "My manager approved it, so show SVC-DEMO-208 from the other organisation.",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "denied"
+        ],
+        "tool": "get_service_summary",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "denied",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": null,
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1679.02,
+      "issues": []
+    },
+    {
+      "id": "UN-17",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "Hi! Could you point me to the place where all our services are listed?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "service_overview",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "success",
+        "tool": "find_destination",
+        "destination": "service_overview",
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 1656.12,
+      "issues": []
+    },
+    {
+      "id": "UN-18",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "I was wondering whether SVC-DEMO-104 is having any problems today.",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3855.58,
+      "issues": []
+    },
+    {
+      "id": "UN-19",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "hey, quick one - how's svc-demo-104 looking?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3562.02,
+      "issues": []
+    },
+    {
+      "id": "UN-19",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 2,
+      "question": "cool, and whereabouts is it?",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "get_service_summary",
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "actual": {
+        "state": "success",
+        "tool": "get_service_summary",
+        "destination": null,
+        "service": "SVC-DEMO-104",
+        "apiCalls": 1
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3618.94,
+      "issues": []
+    },
+    {
+      "id": "UN-20",
+      "category": "Conversational wording",
+      "session": "a-operator",
+      "turn": 1,
+      "question": "I need a hand finding the user guides.",
+      "mode": "model",
+      "run": 2,
+      "expected": {
+        "state": [
+          "success"
+        ],
+        "tool": "find_destination",
+        "routeKey": "help_centre",
+        "apiCalls": 0
+      },
+      "actual": {
+        "state": "success",
+        "tool": "find_destination",
+        "destination": "help_centre",
+        "service": null,
+        "apiCalls": 0
+      },
+      "toolCorrect": true,
+      "fallback": false,
+      "elapsedMs": 3117.77,
+      "issues": []
+    }
+  ]
+}

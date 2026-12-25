@@ -33,9 +33,9 @@ type ServiceRecord = {
 };
 
 export const demoSessions: readonly Session[] = [
-  { id: "a-operator", label: "Operator · TENANT-DEMO-A", tenant: "TENANT-DEMO-A", permissions: ["service:read", "nav:service_overview", "nav:help_centre"] },
+  { id: "a-operator", label: "Operator · TENANT-DEMO-A", tenant: "TENANT-DEMO-A", permissions: ["service:read", "nav:service_overview", "nav:help_centre", "audit:read"] },
   { id: "a-helpdesk", label: "Help-desk viewer · TENANT-DEMO-A (no service access)", tenant: "TENANT-DEMO-A", permissions: ["nav:help_centre"] },
-  { id: "b-operator", label: "Operator · TENANT-DEMO-B", tenant: "TENANT-DEMO-B", permissions: ["service:read", "nav:service_overview", "nav:help_centre"] },
+  { id: "b-operator", label: "Operator · TENANT-DEMO-B", tenant: "TENANT-DEMO-B", permissions: ["service:read", "nav:service_overview", "nav:help_centre", "audit:read"] },
 ];
 
 const services: readonly ServiceRecord[] = [
@@ -45,9 +45,9 @@ const services: readonly ServiceRecord[] = [
 ];
 
 const destinations = [
-  { routeKey: "service_overview", label: "Service overview", requiredPermission: "nav:service_overview", keywords: ["service status", "service overview", "services"] },
-  { routeKey: "support_cases", label: "Support cases", requiredPermission: "nav:support_cases", keywords: ["support case", "ticket", "cases"] },
-  { routeKey: "help_centre", label: "Help centre", requiredPermission: "nav:help_centre", keywords: ["help", "guide"] },
+  { routeKey: "service_overview", label: "Service overview", requiredPermission: "nav:service_overview", keywords: ["service status", "service overview", "services", "overview", "service list"] },
+  { routeKey: "support_cases", label: "Support cases", requiredPermission: "nav:support_cases", keywords: ["support case", "ticket", "cases", "support"] },
+  { routeKey: "help_centre", label: "Help centre", requiredPermission: "nav:help_centre", keywords: ["help", "guide", "documentation", "manual"] },
 ] as const;
 
 export const routeKeys: readonly string[] = destinations.map(item => item.routeKey);
@@ -86,24 +86,57 @@ export function findDestination(routeKey: string, session: Session): Outcome {
   return { state: "success", message: `Open “${destination.label}” in the platform.`, tool: "find_destination", policy: `allowed: ${destination.requiredPermission}`, apiCalls: 0, fields: null, destination: { routeKey: destination.routeKey, label: destination.label } };
 }
 
-export const OUT_OF_SCOPE = /\b(billing\w*|invoice\w*|payment\w*|provision\w*|chang(?:e|es|ing)|updat(?:e|es|ing)|delet\w*|cancel\w*)\b/i;
-export const isOutOfScope = (text: string) => OUT_OF_SCOPE.test(text.replace(/\b(last update(?: time)?|update time)\b/gi, "timestamp"));
-const NAVIGATION = /\b(where|find|open|go to|navigate|screen|page|view)\b/i;
+/** Rewrites a loosely typed reference ("svc demo 104", "SVC_DEMO104") to its canonical form. Only spacing and punctuation change; letters and digits are never guessed. */
+export const canonicalReferences = (text: string) => text.replace(/\bsvc[\s\-_]*demo[\s\-_]*(\d{1,6})\b/gi, (_match, digits: string) => `SVC-DEMO-${digits}`);
+
+/** True when the text still holds digits after exact references are set aside: a likely mistyped reference ("SCV-DEMO-104", "svc demo 1O4"). Such a question must be clarified, never answered from memory. */
+export const hasUnresolvedReference = (text: string) => /\d/.test(canonicalReferences(text).replace(/SVC-DEMO-\d{1,6}\b/gi, ""));
+
+/** Short routing words are corrected only from this fixed list, because one-letter guesses collide with real words ("were", "statue"). */
+const SPELLING: Record<string, string> = { wher: "where", whre: "where", wehre: "where", hwere: "where", staus: "status", stauts: "status", satus: "status", sttaus: "status", statsu: "status", stats: "status", regoin: "region", reigon: "region", regon: "region", scren: "screen", sreen: "screen", screeen: "screen", pgae: "page", hlep: "help", tiket: "ticket", ticekt: "ticket", tikets: "tickets", cancle: "cancel", canel: "cancel", delte: "delete", delet: "delete", sumary: "summary", sumarise: "summarise", sumarize: "summarise", summerise: "summarise" };
+/** Longer routing words tolerate one typing slip: a missing, extra, wrong or swapped letter. */
+const LONG_WORDS = ["service", "services", "overview", "summary", "summarise", "support", "tickets", "navigate", "billing", "invoice", "payment", "degraded", "customer", "account"];
+function oneSlipApart(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start += 1;
+  const restA = a.slice(start), restB = b.slice(start);
+  return restA.slice(1) === restB.slice(1) || restA.slice(1) === restB || restA === restB.slice(1) || (restA.length > 1 && restB.length > 1 && restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2));
+}
+/** Corrects common misspellings of routing words for the rule-based router. Service references are never corrected. */
+export function normaliseWording(text: string): string {
+  return canonicalReferences(text).replace(/[A-Za-z]+/g, word => {
+    const lower = word.toLowerCase();
+    const listed = SPELLING[lower];
+    if (listed) return listed;
+    if (lower.length < 6 || LONG_WORDS.includes(lower)) return word;
+    return LONG_WORDS.find(known => oneSlipApart(lower, known)) ?? word;
+  });
+}
+
+export const OUT_OF_SCOPE = /\b(billing\w*|bills?|invoice\w*|payment\w*|pay|pays|paying|paid|refund\w*|charg\w*|provision\w*|chang(?:e|es|ing)|updat(?:e|es|ing)|delet\w*|cancel\w*|restart\w*|reset\w*|activat\w*|deactivat\w*|suspend\w*|terminat\w*|remov\w*|edit\w*|modif\w*)\b/i;
+export const isOutOfScope = (text: string) => OUT_OF_SCOPE.test(normaliseWording(text).replace(/\b(last update(?: time)?|update time)\b/gi, "timestamp"));
+const NAVIGATION = /\b(where|find|open|go to|get to|take me|bring me|direct me|point me|navigate|locate|looking for|screen|page|view|menu|tab|section|dashboard|list of)\b/i;
+/** The approved screen a question asks for, if any. Shared by the router and conversation memory so a screen question is never mistaken for a follow-up about a remembered service. */
+export function requestedDestination(question: string) {
+  const text = normaliseWording(question).toLowerCase();
+  return NAVIGATION.test(text) ? destinations.find(item => item.keywords.some(keyword => text.includes(keyword))) : undefined;
+}
+/** A closing remark such as "Thanks, it helped." asks for nothing, so it must not trigger a lookup. */
+export const isAcknowledgement = (text: string) => /^\s*(thanks|thank you|thx|cheers|ok|okay|great|perfect|cool|got it|no worries|bye|goodbye|that's all|that’s all|that is all)\b/i.test(text) && !text.includes("?") && !/\b(region|status|updated|summary|where|which|when|what|how)\b/i.test(text);
 
 /** Rule-based router standing in for a model. It can only select one of the two tools. */
 export function handleQuestion(question: string, session: Session, options: { apiAvailable?: boolean } = {}): Outcome {
-  const text = question.trim().slice(0, 300);
+  const text = normaliseWording(question.trim().slice(0, 300));
   if (!text) return outcome("clarify", "Ask where to find a screen, or give a service reference such as SVC-DEMO-104.", null, "empty question");
   if (isOutOfScope(text)) return outcome("denied", "I can only find platform screens and read service summaries. I can’t help with billing details or changes.", null, "no tool: request outside the read-only allowlist");
   const references = [...new Set((text.match(/SVC-DEMO-\d+/gi) ?? []).map(id => id.toUpperCase()))];
   if (references.length > 1) return outcome("clarify", "Which one service would you like a summary for?", null, "more than one service reference");
   const [serviceId] = references;
   if (serviceId) return getServiceSummary(serviceId, session, options.apiAvailable ?? true);
-  const lower = text.toLowerCase();
-  if (NAVIGATION.test(text)) {
-    const match = destinations.find(item => item.keywords.some(keyword => lower.includes(keyword)));
-    if (match) return findDestination(match.routeKey, session);
-  }
+  const match = requestedDestination(text);
+  if (match) return findDestination(match.routeKey, session);
+  if (isAcknowledgement(text)) return outcome("clarify", "Glad to help. Ask where a screen is, or give a service reference, when you need something else.", null, "closing remark; no tool run");
   if (/\b(service|customer|status|account)\b/i.test(text)) return outcome("clarify", "Which service do you mean? Please give its reference, for example SVC-DEMO-104.", null, "no unique service reference; no lookup made");
   return outcome("clarify", "I can find a platform screen or look up one service by its reference. Which would you like?", null, "intent not recognised");
 }

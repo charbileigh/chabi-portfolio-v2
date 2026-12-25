@@ -13,3 +13,4 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run test --maxWorkers=2
       - run: bun scripts/navigator-review-eval.ts
+      - run: bun scripts/navigator-stage6-eval.ts 0

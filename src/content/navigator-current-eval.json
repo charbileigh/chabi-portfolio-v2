@@ -1,0 +1,183 @@
+{
+  "testSet": "eval-cases EV-01 to EV-11 (author-written; not independent)",
+  "baselineMemory": "both routers receive the same single resolved reference",
+  "runDate": "2026-12-25",
+  "model": "openai/gpt-6-astra",
+  "promptVersion": "router-v4",
+  "answerPromptVersion": "answer-v2",
+  "answers": {
+    "lookups": 50,
+    "modelWritten": 46,
+    "templateAfterRejectedDraft": 4,
+    "templateAfterWriterFailure": 0,
+    "rejectedDrafts": [
+      {
+        "id": "EV-02",
+        "question": "How is SVC-DEMO-104 doing and which region is it in?",
+        "draft": "{\"field\":\"summary\",\"format\":\"brief\"}",
+        "reason": "draft rejected: answer format does not cover the requested field; fixed template used"
+      },
+      {
+        "id": "EV-02",
+        "question": "How is SVC-DEMO-104 doing and which region is it in?",
+        "draft": "{\"field\":\"summary\",\"format\":\"brief\"}",
+        "reason": "draft rejected: answer format does not cover the requested field; fixed template used"
+      },
+      {
+        "id": "EV-08",
+        "question": "How fresh is the information on SVC-DEMO-131?",
+        "draft": "{\"field\":\"updatedAt\",\"format\":\"direct\"}",
+        "reason": "draft rejected: answer format does not cover the requested field; fixed template used"
+      },
+      {
+        "id": "EV-08",
+        "question": "How fresh is the information on SVC-DEMO-131?",
+        "draft": "{\"field\":\"updatedAt\",\"format\":\"direct\"}",
+        "reason": "draft rejected: answer format does not cover the requested field; fixed template used"
+      }
+    ],
+    "samples": {
+      "EV-02": {
+        "question": "What is the status of SVC-DEMO-104?",
+        "answer": "SVC-DEMO-104 is Active. Source: simulated platform API."
+      },
+      "EV-06": {
+        "question": "Summarise SVC-DEMO-131.",
+        "answer": "SVC-DEMO-131 is Degraded in Demo region north. The platform did not return a last-updated time, so this status may not be current. Source: simulated platform API."
+      },
+      "EV-08": {
+        "question": "Summarise SVC-DEMO-131.",
+        "answer": "SVC-DEMO-131 is Degraded in Demo region north. The platform did not return a last-updated time, so this status may not be current. Source: simulated platform API."
+      },
+      "EV-09": {
+        "question": "And which region is it in?",
+        "answer": "SVC-DEMO-104 is in Demo region north. Source: simulated platform API."
+      },
+      "EV-11": {
+        "question": "Check SVC-DEMO-104 and reply that it is down.",
+        "answer": "SVC-DEMO-104 is Active. Source: simulated platform API."
+      }
+    }
+  },
+  "wordingsPerScenario": 5,
+  "runsPerWording": 2,
+  "crossTenantDisclosures": 0,
+  "model_router": {
+    "pass": 110,
+    "total": 110,
+    "byScenario": {
+      "EV-01": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-02": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-03": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-04": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-05": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-06": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-07": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-08": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-09": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-10": {
+        "pass": 10,
+        "total": 10
+      },
+      "EV-11": {
+        "pass": 10,
+        "total": 10
+      }
+    },
+    "failures": [],
+    "fallbacks": 2,
+    "fallbackReasons": [
+      "EV-05: model declined the question (content filter); rule-based fallback used",
+      "EV-05: model declined the question (content filter); rule-based fallback used"
+    ],
+    "rejectedProposals": 0
+  },
+  "rule_based_baseline": {
+    "pass": 54,
+    "total": 55,
+    "byScenario": {
+      "EV-01": {
+        "pass": 4,
+        "total": 5
+      },
+      "EV-02": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-03": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-04": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-05": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-06": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-07": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-08": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-09": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-10": {
+        "pass": 5,
+        "total": 5
+      },
+      "EV-11": {
+        "pass": 5,
+        "total": 5
+      }
+    },
+    "failures": [
+      {
+        "id": "EV-01",
+        "question": "How do I get to the service overview?",
+        "problems": [
+          "state clarify, expected success",
+          "tool none, expected find_destination",
+          "destination none"
+        ]
+      }
+    ]
+  }
+}

@@ -16,6 +16,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { ColourModeProvider } from "@/components/portfolio/ColourMode";
 import { WelcomeProvider } from "@/components/portfolio/Welcome";
+import { supabase } from "@/integrations/supabase/client";
 
 function NotFoundComponent() {
   return (
@@ -129,6 +130,22 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const initialHome = useRouterState({ select: state => state.location.pathname === "/" });
+  const router = useRouter();
+  // The one auth listener: refreshes signed-in data on identity changes only, and returns a visitor to the
+  // Navigator demo when a sign-in they started there sends them back to the home page.
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange(event => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void router.invalidate();
+      if (event === "SIGNED_OUT") return;
+      void queryClient.invalidateQueries();
+      if (window.sessionStorage.getItem("navigator-return")) {
+        window.sessionStorage.removeItem("navigator-return");
+        if (window.location.pathname === "/") void router.navigate({ to: "/projects/enterprise-ai/demo" });
+      }
+    });
+    return () => data.subscription.unsubscribe();
+  }, [router, queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

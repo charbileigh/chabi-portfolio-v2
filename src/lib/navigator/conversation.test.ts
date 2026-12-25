@@ -54,3 +54,30 @@ describe("Review: full question sequences with shared routing memory", () => {
 });
 
 it.each(["What is the last update of SVC-DEMO-104?", "Show the update time for SVC-DEMO-104"])("allows timestamp noun phrases: %s", text => { const reply = conversationBaseline(text, operator, emptyReference(), true); expect(reply.state).toBe("success"); expect(reply.message).toContain("2026-01-15T09:30:00Z"); });
+
+describe("Review: a screen question after a service lookup", () => {
+  const run = (questions: string[]) => {
+    let memory = emptyReference();
+    return questions.map(text => { memory = prepareReference(memory, text); const result = conversationBaseline(text, operator, memory, true); memory = completeReference(memory, result); return { result, memory }; });
+  };
+  it("EV-02 then EV-01 returns the screen, not the earlier service record", () => {
+    const [lookup, screen] = run(["What is the status of SVC-DEMO-104?", "Where can I view service status?"]);
+    expect(lookup?.result.fields?.["serviceId"]).toBe("SVC-DEMO-104");
+    expect(screen?.result.tool).toBe("find_destination");
+    expect(screen?.result.destination?.routeKey).toBe("service_overview");
+    expect(screen?.result.fields).toBeNull();
+    expect(screen?.result.apiCalls).toBe(0);
+  });
+  it("keeps the remembered service for a real follow-up after the screen question", () => {
+    const turns = run(["What is the status of SVC-DEMO-104?", "Where can I view service status?", "Which region is it in?"]);
+    expect(turns[2]?.result.fields?.["serviceId"]).toBe("SVC-DEMO-104");
+  });
+  it("still treats a question about the remembered service as a follow-up when no approved screen matches", () => {
+    const turns = run(["Show SVC-DEMO-104", "Where can I view its status?"]);
+    expect(turns[1]?.result.fields?.["serviceId"]).toBe("SVC-DEMO-104");
+  });
+  it("answers a screen question while a service choice is pending, without a lookup", () => {
+    const turns = run(["Compare SVC-DEMO-104 and SVC-DEMO-131", "Where can I view service status?"]);
+    expect(turns[1]?.result.tool).toBe("find_destination"); expect(turns[1]?.result.apiCalls).toBe(0); expect(turns[1]?.memory.resolved).toBeNull();
+  });
+});
