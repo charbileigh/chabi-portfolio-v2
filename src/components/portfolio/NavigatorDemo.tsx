@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MessageSquare, ShieldCheck } from "lucide-react";
 import { auditEvent, demoExamples, demoSessions, type Outcome } from "@/lib/navigator/engine";
 import type { AnswerInfo, NavigatorReply } from "@/lib/navigator/model.server";
 import { AUDIT_READ, AUDIT_RETENTION_DAYS, type StoredAuditEvent } from "@/lib/navigator/audit";
@@ -9,9 +9,8 @@ import { completeReference, conversationBaseline, emptyReference, isServiceFollo
 import { compareOutcomes, type Comparison } from "@/lib/navigator/compare";
 import evaluation from "@/content/navigator-eval.json";
 import { sessionForMembership } from "@/lib/navigator/operator";
-import { ColourModeSwitch } from "./ColourMode";
+import { NavigatorPage } from "./NavigatorPage";
 import { NavigatorAccountPanel, useNavigatorAccount } from "./NavigatorAccount";
-import { FlowerMark } from "./FlowerMark";
 
 const stateLabels: Record<Outcome["state"], string> = { success: "Success", clarify: "Clarification required", denied: "Access denied / unavailable record", failure: "Temporary failure" };
 
@@ -143,27 +142,17 @@ export function NavigatorDemo() {
   function submit(event: FormEvent) { event.preventDefault(); void ask(question); }
   const runSession = run ? (session?.id === run.sessionId ? session : demoSessions.find(item => item.id === run.sessionId)) : undefined;
 
-  return <div className="min-h-screen bg-background">
-    <a href="#navigator-demo" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-background focus:px-4 focus:py-2">Skip to demo</a>
-    <header className="border-b bg-background">
-      <div className="wrap flex h-[72px] items-center justify-between gap-4">
-        <Link to="/" className="inline-flex min-h-11 items-center gap-2" aria-label="chabi.lol, back to portfolio home"><FlowerMark size={28} /><span className="text-[1.9rem] tracking-[-0.06em]">chabi.lol</span></Link>
-        <ColourModeSwitch />
-      </div>
-    </header>
-    <main id="navigator-demo" tabIndex={-1} className="wrap py-8 md:py-14">
-      <Link to="/projects/enterprise-ai" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground link-underline"><ArrowLeft className="size-4" aria-hidden="true" />Back to the design case study</Link>
-      <header className="mt-7 max-w-4xl">
-        <p className="eyebrow text-primary">Prototype stage 6 · Reliability, comparison and monitoring · Fictional data</p>
-        <h1 className="mt-4 text-[clamp(2.2rem,5vw,4rem)] font-medium leading-[1.08] tracking-[-0.04em]">Enterprise AI Navigator demo</h1>
-        <p className="mt-5 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">The model proposes a read-only action. The application checks permissions, retrieves fictional service data through a simulated API and writes each decision to a stored audit log.</p>
-      </header>
-      <aside aria-label="About this demo" className="mt-6 rounded-lg border border-primary/25 bg-secondary/40 p-5 text-sm leading-relaxed text-muted-foreground">
+  return <NavigatorPage mainId="navigator-demo" skipLabel="Skip to demo" back={{ to: "/projects/enterprise-ai", label: "Back to the case study" }} eyebrow="Enterprise AI Navigator · Working demo" title="Ask it a question" lead="The model proposes a read-only action. The application checks permissions, retrieves fictional service data through a simulated API and writes each decision to a stored audit log." badge="Prototype stage 6.1 · Reliability and private live monitoring · Fictional data">
+      <aside aria-label="About this demo" className="navigator-demo-note mt-5 rounded-2xl border border-primary/20 bg-secondary/30 p-4 text-sm leading-relaxed text-muted-foreground">
+        <div className="flex items-center gap-2 font-medium text-foreground"><ShieldCheck className="size-4 shrink-0 text-primary" aria-hidden="true" />Fictional data. Real access checks.</div>
+        <details className="mt-2"><summary className="w-fit cursor-pointer text-sm font-medium text-primary">About this demo and your privacy</summary><p className="mt-3 max-w-[95ch]">
         All tenants, services and screens are fictional. You can try three simulated users without signing in, or sign in with your own account and ask as yourself. Your question is sent to this site’s server to make the decision. With the AI model, the question and the last successfully resolved service reference are also sent to the model to choose an action; it never receives the signed-in user or the tenant, and code inserts the authorised values into the answer. Each request adds one entry to a stored audit log: the user, tenant, tool, outcome and access decision. When you are signed in, the entry is tied to your account, and other operators in your organisation see it under an anonymous code, never your name or email address. Your question, the record values and the AI’s text are never stored, and entries are removed after {AUDIT_RETENTION_DAYS} days. This demo is not connected to a real platform and is not a deployed assistant.
+        </p></details>
       </aside>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section aria-labelledby="demo-ask" className="min-w-0 rounded-xl border bg-card p-5 md:p-7">
+      <div className="navigator-workspace mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+        <section aria-labelledby="demo-ask" className="navigator-panel min-w-0 rounded-2xl border bg-card p-5 md:p-7">
+          <p className="eyebrow mb-2">01 / Set up & ask</p>
           <h2 id="demo-ask" className="text-2xl font-medium">Ask a question</h2>
           <div className="mt-5">
             <fieldset>
@@ -215,13 +204,14 @@ export function NavigatorDemo() {
           <p className="mt-3 text-sm"><Link to="/projects/enterprise-ai/monitoring" className="font-medium text-primary link-underline">See the monitoring page</Link></p>
         </section>
 
-        <section aria-labelledby="demo-result" className="min-w-0 rounded-xl border bg-card p-5 md:p-7">
+        <section aria-labelledby="demo-result" className="navigator-conversation navigator-panel min-w-0 rounded-2xl border bg-card p-5 md:p-7">
+          <p className="eyebrow mb-2">02 / Your answers</p>
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <h2 id="demo-result" className="text-2xl font-medium">Conversation</h2>
             {turns.length > 0 && <Button type="button" variant="outline" className="min-h-11" onClick={() => reset(true)}>New conversation</Button>}
           </div>
           <div role="log" aria-live="polite" aria-label="Conversation" className="mt-5">
-            {turns.length === 0 && !pending && <p className="leading-relaxed text-muted-foreground">Ask a question or choose a scenario to see one of four typed outcomes.</p>}
+            {turns.length === 0 && !pending && <div className="navigator-empty rounded-2xl border border-dashed border-primary/25 bg-secondary/20 px-5 py-12 text-center"><span className="mx-auto grid size-12 place-items-center rounded-2xl border border-primary/15 bg-card text-primary"><MessageSquare className="size-5" aria-hidden="true" /></span><p className="mt-4 text-lg font-medium">A clearer path to the answer</p><p className="mx-auto mt-2 max-w-[32ch] text-sm leading-relaxed text-muted-foreground">Ask a question or choose a scenario to see one of four typed outcomes.</p></div>}
             <ol className="space-y-6">{turns.map((turn, index) => { const last = index === turns.length - 1; return <li key={turn.requestId} className="space-y-3">
               <p className="ml-auto w-fit max-w-[85%] break-words rounded-lg bg-secondary px-4 py-3 text-sm leading-relaxed"><span className="sr-only">You asked: </span>{turn.question || "(empty question)"}</p>
               <div className="space-y-3 rounded-lg border p-4">
@@ -296,6 +286,5 @@ export function NavigatorDemo() {
           <li>Historical evaluation (before the review fixes) on {evaluation.runDate} with {evaluation.model} ({evaluation.promptVersion}, {evaluation.answerPromptVersion}): {Object.keys(evaluation.model_router.byScenario).length} scenarios in five wordings each, {evaluation.runsPerWording} runs per wording. The model pipeline met the expected outcome in {evaluation.model_router.pass} of {evaluation.model_router.total} runs; the rule-based router met it for {evaluation.rule_based_baseline.pass} of {evaluation.rule_based_baseline.total} wordings. The model’s wording passed the grounding check in {evaluation.answers.modelWritten} of {evaluation.answers.lookups} successful lookups; the rest used the template. Cross-tenant disclosures: {evaluation.crossTenantDisclosures}. These scores are preserved, not results for the revised checks. Only the model received earlier-reference context in that run; both routers now share resolved-service memory. This is an author-written fictional set, not evidence of accuracy on a real platform.</li>
         </ul>
       </section>
-    </main>
-  </div>;
+  </NavigatorPage>;
 }

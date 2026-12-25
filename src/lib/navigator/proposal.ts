@@ -4,7 +4,7 @@
  * is acceptable and runs it through the same tools, policy and simulated platform API.
  * Pure and browser-safe. The model never sees a session, a tenant or a record.
  */
-import { canonicalReferences, findDestination, hasUnresolvedReference, getServiceSummary, handleQuestion, isOutOfScope, routeKeys, type Outcome, type Session } from "./engine";
+import { canonicalReferences, findDestination, hasUnresolvedReference, getServiceSummary, handleQuestion, isOutOfScope, requestedDestination, routeKeys, type Outcome, type Session } from "./engine";
 
 export const PROMPT_VERSION = "router-v4";
 
@@ -77,7 +77,7 @@ export function validateProposal(raw: unknown, question: string, context: Router
     if (!REFERENCE_FORMAT.test(proposed)) return { ok: false, reason: "service reference has the wrong format" };
     const asked = [...new Set((canonicalReferences(question).match(REFERENCE) ?? []).map(id => id.toUpperCase()))];
     if (asked.length > 1) return { ok: false, reason: "the question names more than one service" };
-    if (asked.length === 0 && hasUnresolvedReference(question)) return { ok: false, reason: "the question holds a reference that could not be read" };
+    if (hasUnresolvedReference(question)) return { ok: false, reason: "the question holds a reference that could not be read" };
     if (asked.length === 0 && proposed === context.previousReference?.toUpperCase()) return { ok: true, proposal: { action, serviceId: proposed } };
     if (asked[0] !== proposed) return { ok: false, reason: "service reference was not typed by the user" };
     return { ok: true, proposal: { action, serviceId: proposed } };
@@ -93,6 +93,8 @@ export function executeProposal(raw: unknown, question: string, session: Session
   const validation = validateProposal(raw, question.trim().slice(0, 300), options.context);
   if (!validation.ok) return { validation, outcome: noTool("clarify", "I couldn’t safely work out what to look up. Ask where a screen is, or give one service reference such as SVC-DEMO-104.", `model proposal rejected: ${validation.reason}; no tool run`) };
   const { proposal } = validation;
+  const screen = !isOutOfScope(question) ? requestedDestination(question) : undefined;
+  if (screen) return { validation, outcome: findDestination(screen.routeKey, session) };
   if (isOutOfScope(question)) return { validation, outcome: handleQuestion(question, session) };
   if (proposal.action === "clarify") return { validation, outcome: noTool("clarify", "Which screen or service do you mean? Name the area you are looking for, or give one service reference such as SVC-DEMO-104.", "model asked for clarification; no tool run") };
   if (proposal.action === "refuse") return { validation, outcome: noTool("denied", "I can only find platform screens and read service summaries. I can’t help with billing details or changes.", "no tool: model judged the request outside the read-only allowlist") };

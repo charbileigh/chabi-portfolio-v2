@@ -72,7 +72,7 @@ export const enterpriseAiStudy = {
     "Use a reviewed synthetic evaluation set with expected intent, permitted tool, tenant, permission, reference fields and expected refusal or clarification. Keep authorised and adversarial cases separate in reports.",
     "Score field accuracy against fixture values and unsupported claims at claim level. Review answer relevance with a defined rubric; a fluent response is not automatically a correct one.",
     "Report refusal precision alongside refusal coverage: refusing every question is safe-looking but not useful. Inspect both permitted requests that were blocked and forbidden requests that leaked information.",
-    "Repeat model-assisted cases and record prompt/tool versions. Track latency, tool errors and model usage separately from task accuracy. Response times from the stage 6 evaluation run are reported on the monitoring page; no latency targets, live-traffic figures or costs are claimed.",
+    "Repeat model-assisted cases and record prompt/tool versions. Track latency, tool errors and model usage separately from task accuracy. Response times from the stage 6 evaluation run are reported on the monitoring page; no latency targets or costs are claimed; Stage 6.1 separately records server decision times for recent signed-in requests.",
     "Compare the assistant with ordinary platform navigation on the same tasks before proposing a pilot. Task completion and time-to-information would require observed sessions, not estimates presented as outcomes.",
   ],
   decisions: [
@@ -84,7 +84,7 @@ export const enterpriseAiStudy = {
   delivery: [
     { title: "01 / Design baseline", body: "Current deliverable: the scenario, requirements, proposed architecture, illustrative contracts and evaluation plan on this page. These describe the intended system rather than a completed implementation." },
     { title: "02 / Proof of concept — built", body: "A rule-based demo implements the two tools against synthetic fixtures with deterministic permission checks, covering navigation, retrieval, denied, timeout and missing-data states. It remains the baseline and the fallback." },
-    { title: "03 / Prototype — demo stage built", body: "Built: an AI model proposes one tool call, the proposal is validated, and the same tools and policy run it. The model selects a supported answer format; code validates the requested field and inserts exact authorised values. The demo is a short conversation that remembers one service reference and writes each decision to a stored audit log with tenant-scoped, permission-checked reading and a seven-day retention rule. The evaluation set has been rerun and its findings are recorded. Visitors can also sign in with a real account, which ties audit entries to that account. Stage 6 added typo-tolerant routing, a side-by-side comparison of the two routers, twenty new author-written scenarios and a monitoring page built from that evaluation run. Still to do: an independently written test set, monitoring of live requests, cost figures from billing records, and usability and accessibility testing with people." },
+    { title: "03 / Prototype — demo stage built", body: "Built: an AI model proposes one tool call, the proposal is validated, and the same tools and policy run it. The model selects a supported answer format; code validates the requested field and inserts exact authorised values. The demo is a short conversation that remembers one service reference and writes each decision to a stored audit log with tenant-scoped, permission-checked reading and a seven-day retention rule. The evaluation set has been rerun and its findings are recorded. Visitors can also sign in with a real account, which ties audit entries to that account. Stage 6 added typo-tolerant routing, a side-by-side comparison of the two routers, twenty new author-written scenarios and a monitoring page built from that evaluation run. Stage 6.1 adds screen-priority corrections, unresolved-reference suspension and private live monitoring of the latest signed-in requests per organisation. Still to do: an independently written test set, cost figures from billing records, and usability and accessibility testing with people." },
     { title: "04 / Pilot gate — not reached", body: "Require approved platform API access, security review, agreed evaluation thresholds, a manual fallback, monitoring and an operational owner. A demo that answers a few questions is not evidence of production readiness." },
   ],
   fixtures: [
@@ -273,21 +273,21 @@ export const enterpriseAiMonitoringDiagram: SystemDiagramContent = {
     "Every turn records the tool selected, the screen or service returned, the number of platform API calls, the final outcome, whether the rule-based fallback was used and the elapsed time.",
     "A comparison lists every aspect on which the two approaches differ, including turns where both replies were successful; scoring checks each turn against the expectation written beforehand.",
     "The run is saved as a new versioned report. Earlier reports are kept unchanged beside it.",
-    "The monitoring page calculates averages, the 95th-percentile response time, fallback rate, tool-selection accuracy and failures from that report. Cost per successful request stays marked as pending until billing records exist, and live-request monitoring is not built.",
+    "The monitoring page calculates averages, the 95th-percentile response time, fallback rate, tool-selection accuracy and failures from that report. Cost per successful request stays marked as pending until billing records exist. Stage 6.1 adds a separate private live panel, using signed-in operator access to at most 50 recent tenant-scoped activity entries; these are never included in public evaluation figures.",
   ],
 };
 
 export const enterpriseAiDiagrams = [enterpriseAiDiagram, enterpriseAiTrustDiagram, enterpriseAiOutcomeDiagram, enterpriseAiEvaluationDiagram, enterpriseAiBuildDiagram, enterpriseAiMonitoringDiagram];
 
-/** Stage 6 business-value and usability evaluation. Nothing here has been measured with people yet. */
+/** Business-value and usability evaluation. The study tooling is built; nothing has been measured with people until a study snapshot says so. */
 export const navigatorUsabilityPlan = {
-  status: "Proposed evaluation criteria · no participant sessions have been run",
-  intro: "To show business value, the assistant has to be compared with ordinary menu navigation on the same tasks, with real people. That needs a platform with real menus and participants, neither of which this fictional demo has. The table separates what the project has measured from what is only proposed.",
+  status: "Study built · figures appear only after participant sessions",
+  intro: "To show business value, the assistant has to be compared with ordinary menu navigation on the same tasks, with real people. A manual console over the same fictional records and a guided study that times each task are now built. The table separates what the project has measured from what waits for participants; the case study’s business impact section shows the study results once sessions have been recorded.",
   rows: [
-    { measure: "Task completion time", method: "Time each participant on the same tasks using ordinary menus and using the assistant, in alternating order.", status: "Pending · not measured" },
-    { measure: "Number of clicks or steps", method: "Count interactions per task for both approaches from session recordings.", status: "Pending · not measured" },
-    { measure: "Task completion rate", method: "Share of tasks finished correctly without help, for both approaches.", status: "Pending · not measured" },
-    { measure: "User satisfaction", method: "A short standard questionnaire after each approach, plus comments.", status: "Pending · not measured" },
+    { measure: "Task completion time", method: "Seconds per correctly completed task in the study, for the manual console, the rules and the AI, in rotating order.", status: "Study built · waiting for participants" },
+    { measure: "Number of clicks or steps", method: "Clicks, searches or questions and corrections per task, counted by the study page.", status: "Study built · waiting for participants" },
+    { measure: "Task completion rate", method: "Share of tasks answered correctly, for all three approaches.", status: "Study built · waiting for participants" },
+    { measure: "User satisfaction", method: "A rating out of 5 and an optional comment after each approach.", status: "Study built · waiting for participants" },
     { measure: "Routing accuracy on written scenarios", method: "Automated runs of both routers on fictional scenarios.", status: "Measured · see the monitoring page" },
     { measure: "Response time in the evaluation run", method: "Elapsed time per request recorded by the evaluation script.", status: "Measured · evaluation run only, not live use" },
   ],
@@ -296,10 +296,10 @@ export const navigatorUsabilityPlan = {
 export const navigatorStage6Notes = {
   limitations: [
     "The twenty new scenarios were written by the project author. They are new to both routers, but they are not an independent test.",
-    "Monitoring figures come from one evaluation run. Requests made in the live demo are not timed or aggregated.",
+    "Public figures come from versioned evaluation runs. Private live monitoring separately shows server decision times and tool/fallback/failure counts for the latest 50 stored signed-in requests in the reader’s fictional organisation, not all traffic or live accuracy.",
     "Cost per successful request is not reported because no billing records were available.",
     "Spelling correction covers a fixed list of short words and one typing slip in longer routing words. A mistyped service reference is never guessed; the assistant asks instead.",
-    "No usability or accessibility sessions with people have been run, so no time saving or satisfaction figure is claimed.",
+    "A manual baseline and a usability study are built, but figures are shown only from recorded participant sessions. No accessibility sessions with keyboard or screen-reader users have been run.",
   ],
   lessons: [
     "A successful reply is not proof of a correct one. Comparing the tool, screen, service and number of lookups exposed differences that the outcome label alone hid.",
@@ -342,5 +342,7 @@ export const enterpriseAiBuildSteps = [
   { status: "Built · access rules covered by automated checks", title: "Stored audit log", body: "Each decision is written to a server-side store that holds identifiers and outcomes only, never the question, record values or model text. The server sets the tenant from the session, entries cannot be edited, reading needs an audit permission and returns only the reader’s tenant, and entries are removed after seven days. The first version used simulated users only." },
   { status: "Built · access rules covered by automated checks", title: "Real sign-in for operators", body: "Visitors can sign in with Google or email and password. The server takes the user from the verified sign-in and the organisation and role from a membership saved once per account, so neither can be sent or changed from the browser. Audit entries are tied to the account, and a database rule limits each operator to their own organisation’s entries. The organisation is fictional and self-chosen, and the no-sign-in demo remains." },
   { status: "Built · measured on twenty new author-written scenarios", title: "Reliability: wording, comparison and monitoring", body: "The rule-based router tolerates common misspellings, loosely typed references and conversational phrasing, and a closing remark no longer triggers a lookup. Both routers are compared on tool, screen, service, API calls and outcome, and a monitoring page reports response times, fallbacks and failures from the evaluation run." },
-  { status: "Next", title: "Independent review and user testing", body: "Have someone else write a larger test set, time live requests, obtain cost from billing records, and compare the assistant with ordinary navigation in sessions with keyboard and screen-reader users before calling it a prototype ready for review." },
+  { status: "Built · verified on 28 author-written conversations", title: "Stage 6.1: reliability and private live visibility", body: "Approved screen requests take priority over remembered service details. Mistyped, incomplete and ambiguous new references suspend old memory until an explicit choice. A separate regression run covers 65 questions in both approaches; earlier reports remain unchanged. Signed-in operators can refresh decision times, router fallbacks, lookup failures and tool counts from their own organisation’s latest 50 stored requests. No sensitive question or service content is saved for monitoring." },
+  { status: "Built · waiting for participants", title: "Business value study", body: "A manual menu-and-search console over the same fictional records, a guided study with equivalent tasks in rotating order, and recording of time, success, effort, errors, ratings and AI requests per task. Results are saved only for invited participants and published as a dated snapshot; projected savings are kept apart from measured results." },
+  { status: "Next", title: "Independent review and user testing", body: "Have someone else supply their own test questions and expected answers, obtain cost from billing records, and compare the assistant with ordinary navigation in sessions with keyboard and screen-reader users before calling it a prototype ready for review." },
 ];

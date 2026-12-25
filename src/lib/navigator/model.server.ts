@@ -4,7 +4,7 @@ import { z } from "zod";
 import { canonicalReferences, demoSessions, handleQuestion, type Outcome, type Session } from "./engine";
 import { buildAuditRecord, recordAudit, type AuditStore, type AuditWrite } from "./audit";
 import { databaseAuditStore } from "./audit.server";
-import { conversationBaseline, questionWithReference } from "./conversation";
+import { conversationBaseline, isServiceFollowUp, prepareReference, questionWithReference, serviceReferences } from "./conversation";
 import { ANSWER_INSTRUCTIONS, ANSWER_PROMPT_VERSION, ANSWER_SCHEMA, renderAnswer } from "./grounding";
 import { executeProposal, PROMPT_VERSION, PROPOSAL_SCHEMA, routerInstructions, type RouterContext } from "./proposal";
 
@@ -101,6 +101,12 @@ export async function groundedAnswer(question: string, outcome: Outcome): Promis
 
 /** Full model-stage pipeline. If the model call fails or is filtered, the rule-based router answers instead. */
 export async function routeWithModel(question: string, session: Session, options: { apiAvailable: boolean; context?: RouterContext }): Promise<NavigatorReply> {
+  const memory = prepareReference({ resolved: options.context?.previousReference ?? null, needsChoice: false }, question);
+  if (memory.needsChoice) {
+    const outcome = conversationBaseline(question, session, memory, options.apiAvailable);
+    return { router: "model", model: ROUTER_MODEL, promptVersion: PROMPT_VERSION, proposal: null, validation: { ok: true, reason: null }, outcome, answer: templateAnswer("reference choice settled by code; no model call") };
+  }
+  options = { apiAvailable: options.apiAvailable, ...(memory.resolved && isServiceFollowUp(question) ? { context: { previousReference: memory.resolved } } : {}) };
   let proposal: string;
   try {
     /** The model sees the reference in its canonical spelling, so validation can confirm the user typed it. */
@@ -124,9 +130,10 @@ export type AuditRouting = { router: "rules" | "model" | "rules-fallback"; promp
 
 /** One decision for one session, shared by the no-sign-in endpoint and the signed-in server function. The session is always supplied by server code. */
 export async function runNavigator(input: NavigatorInput, session: Session): Promise<{ reply: NavigatorReply | RulesReply; routing: AuditRouting }> {
-  const reference = input.previousReference?.toUpperCase();
-  if (input.router === "rules") {
-    const outcome = conversationBaseline(input.question, session, { resolved: reference ?? null, needsChoice: input.needsChoice ?? false }, input.apiAvailable);
+  const memory = prepareReference({ resolved: input.previousReference?.toUpperCase() ?? null, needsChoice: input.needsChoice ?? false }, input.question);
+  const reference = memory.resolved;
+  if (input.router === "rules" || (memory.needsChoice && (!serviceReferences(input.question).length && isServiceFollowUp(input.question)))) {
+    const outcome = conversationBaseline(input.question, session, memory, input.apiAvailable);
     return { reply: { router: "rules", outcome }, routing: { router: "rules" } };
   }
   const reply = await routeWithModel(input.question, session, { apiAvailable: input.apiAvailable, ...(reference ? { context: { previousReference: reference } } : {}) });
@@ -144,7 +151,8 @@ export async function handleNavigatorRequest(request: Request, store: AuditStore
   const session = demoSessions.find(item => item.id === sessionId);
   if (!session) return json(400, { error: "Unknown demo session." });
 
+  const started = performance.now();
   const { reply, routing } = await runNavigator({ question, apiAvailable, ...(router ? { router } : {}), ...(previousReference ? { previousReference } : {}), ...(needsChoice ? { needsChoice } : {}) }, session);
-  if (runId && requestId) reply.audit = await recordAudit(store, buildAuditRecord(runId, requestId, session, reply.outcome, routing));
+  if (runId && requestId) reply.audit = await recordAudit(store, { ...buildAuditRecord(runId, requestId, session, reply.outcome, routing), elapsedMs: Math.max(0, performance.now() - started) });
   return json(200, reply);
 }

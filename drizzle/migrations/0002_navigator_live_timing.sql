@@ -1,0 +1,3 @@
+ALTER TABLE public.navigator_audit_events ADD COLUMN elapsed_ms double precision CHECK (elapsed_ms IS NULL OR (elapsed_ms >= 0 AND elapsed_ms < 3600000));
+COMMENT ON COLUMN public.navigator_audit_events.elapsed_ms IS 'Server-measured decision latency; excludes transport and audit persistence. Older events are unmeasured.';
+GRANT SELECT (elapsed_ms) ON public.navigator_audit_events TO authenticated;

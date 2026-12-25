@@ -20,8 +20,11 @@ import { Route as ProjectsRoseQueryRouteImport } from './routes/projects.rose-qu
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
 import { Route as ApiPublicNavigatorRouteImport } from './routes/api/public/navigator'
 import { Route as ApiPublicNavigatorAuditRouteImport } from './routes/api/public/navigator-audit'
+import { Route as ApiPublicNavigatorStudyRouteImport } from './routes/api/public/navigator-study'
+import { Route as ProjectsEnterpriseAiConsoleRouteImport } from './routes/projects.enterprise-ai_.console'
 import { Route as ProjectsEnterpriseAiDemoRouteImport } from './routes/projects.enterprise-ai_.demo'
 import { Route as ProjectsEnterpriseAiMonitoringRouteImport } from './routes/projects.enterprise-ai_.monitoring'
+import { Route as ProjectsEnterpriseAiStudyRouteImport } from './routes/projects.enterprise-ai_.study'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -78,6 +81,17 @@ const ApiPublicNavigatorAuditRoute = ApiPublicNavigatorAuditRouteImport.update({
   path: '/api/public/navigator-audit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicNavigatorStudyRoute = ApiPublicNavigatorStudyRouteImport.update({
+  id: '/api/public/navigator-study',
+  path: '/api/public/navigator-study',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsEnterpriseAiConsoleRoute =
+  ProjectsEnterpriseAiConsoleRouteImport.update({
+    id: '/projects/enterprise-ai_/console',
+    path: '/projects/enterprise-ai/console',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProjectsEnterpriseAiDemoRoute =
   ProjectsEnterpriseAiDemoRouteImport.update({
     id: '/projects/enterprise-ai_/demo',
@@ -88,6 +102,12 @@ const ProjectsEnterpriseAiMonitoringRoute =
   ProjectsEnterpriseAiMonitoringRouteImport.update({
     id: '/projects/enterprise-ai_/monitoring',
     path: '/projects/enterprise-ai/monitoring',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ProjectsEnterpriseAiStudyRoute =
+  ProjectsEnterpriseAiStudyRouteImport.update({
+    id: '/projects/enterprise-ai_/study',
+    path: '/projects/enterprise-ai/study',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -103,8 +123,11 @@ export interface FileRoutesByFullPath {
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/navigator': typeof ApiPublicNavigatorRoute
   '/api/public/navigator-audit': typeof ApiPublicNavigatorAuditRoute
+  '/api/public/navigator-study': typeof ApiPublicNavigatorStudyRoute
+  '/projects/enterprise-ai/console': typeof ProjectsEnterpriseAiConsoleRoute
   '/projects/enterprise-ai/demo': typeof ProjectsEnterpriseAiDemoRoute
   '/projects/enterprise-ai/monitoring': typeof ProjectsEnterpriseAiMonitoringRoute
+  '/projects/enterprise-ai/study': typeof ProjectsEnterpriseAiStudyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,8 +141,11 @@ export interface FileRoutesByTo {
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/navigator': typeof ApiPublicNavigatorRoute
   '/api/public/navigator-audit': typeof ApiPublicNavigatorAuditRoute
+  '/api/public/navigator-study': typeof ApiPublicNavigatorStudyRoute
+  '/projects/enterprise-ai/console': typeof ProjectsEnterpriseAiConsoleRoute
   '/projects/enterprise-ai/demo': typeof ProjectsEnterpriseAiDemoRoute
   '/projects/enterprise-ai/monitoring': typeof ProjectsEnterpriseAiMonitoringRoute
+  '/projects/enterprise-ai/study': typeof ProjectsEnterpriseAiStudyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,8 +160,11 @@ export interface FileRoutesById {
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/navigator': typeof ApiPublicNavigatorRoute
   '/api/public/navigator-audit': typeof ApiPublicNavigatorAuditRoute
+  '/api/public/navigator-study': typeof ApiPublicNavigatorStudyRoute
+  '/projects/enterprise-ai_/console': typeof ProjectsEnterpriseAiConsoleRoute
   '/projects/enterprise-ai_/demo': typeof ProjectsEnterpriseAiDemoRoute
   '/projects/enterprise-ai_/monitoring': typeof ProjectsEnterpriseAiMonitoringRoute
+  '/projects/enterprise-ai_/study': typeof ProjectsEnterpriseAiStudyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,8 +180,11 @@ export interface FileRouteTypes {
     | '/api/public/ask'
     | '/api/public/navigator'
     | '/api/public/navigator-audit'
+    | '/api/public/navigator-study'
+    | '/projects/enterprise-ai/console'
     | '/projects/enterprise-ai/demo'
     | '/projects/enterprise-ai/monitoring'
+    | '/projects/enterprise-ai/study'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -166,8 +198,11 @@ export interface FileRouteTypes {
     | '/api/public/ask'
     | '/api/public/navigator'
     | '/api/public/navigator-audit'
+    | '/api/public/navigator-study'
+    | '/projects/enterprise-ai/console'
     | '/projects/enterprise-ai/demo'
     | '/projects/enterprise-ai/monitoring'
+    | '/projects/enterprise-ai/study'
   id:
     | '__root__'
     | '/'
@@ -181,8 +216,11 @@ export interface FileRouteTypes {
     | '/api/public/ask'
     | '/api/public/navigator'
     | '/api/public/navigator-audit'
+    | '/api/public/navigator-study'
+    | '/projects/enterprise-ai_/console'
     | '/projects/enterprise-ai_/demo'
     | '/projects/enterprise-ai_/monitoring'
+    | '/projects/enterprise-ai_/study'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -197,8 +235,11 @@ export interface RootRouteChildren {
   ApiPublicAskRoute: typeof ApiPublicAskRoute
   ApiPublicNavigatorRoute: typeof ApiPublicNavigatorRoute
   ApiPublicNavigatorAuditRoute: typeof ApiPublicNavigatorAuditRoute
+  ApiPublicNavigatorStudyRoute: typeof ApiPublicNavigatorStudyRoute
+  ProjectsEnterpriseAiConsoleRoute: typeof ProjectsEnterpriseAiConsoleRoute
   ProjectsEnterpriseAiDemoRoute: typeof ProjectsEnterpriseAiDemoRoute
   ProjectsEnterpriseAiMonitoringRoute: typeof ProjectsEnterpriseAiMonitoringRoute
+  ProjectsEnterpriseAiStudyRoute: typeof ProjectsEnterpriseAiStudyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -280,6 +321,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicNavigatorAuditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/navigator-study': {
+      id: '/api/public/navigator-study'
+      path: '/api/public/navigator-study'
+      fullPath: '/api/public/navigator-study'
+      preLoaderRoute: typeof ApiPublicNavigatorStudyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/enterprise-ai_/console': {
+      id: '/projects/enterprise-ai_/console'
+      path: '/projects/enterprise-ai/console'
+      fullPath: '/projects/enterprise-ai/console'
+      preLoaderRoute: typeof ProjectsEnterpriseAiConsoleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/enterprise-ai_/demo': {
       id: '/projects/enterprise-ai_/demo'
       path: '/projects/enterprise-ai/demo'
@@ -292,6 +347,13 @@ declare module '@tanstack/react-router' {
       path: '/projects/enterprise-ai/monitoring'
       fullPath: '/projects/enterprise-ai/monitoring'
       preLoaderRoute: typeof ProjectsEnterpriseAiMonitoringRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/enterprise-ai_/study': {
+      id: '/projects/enterprise-ai_/study'
+      path: '/projects/enterprise-ai/study'
+      fullPath: '/projects/enterprise-ai/study'
+      preLoaderRoute: typeof ProjectsEnterpriseAiStudyRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -309,8 +371,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAskRoute: ApiPublicAskRoute,
   ApiPublicNavigatorRoute: ApiPublicNavigatorRoute,
   ApiPublicNavigatorAuditRoute: ApiPublicNavigatorAuditRoute,
+  ApiPublicNavigatorStudyRoute: ApiPublicNavigatorStudyRoute,
+  ProjectsEnterpriseAiConsoleRoute: ProjectsEnterpriseAiConsoleRoute,
   ProjectsEnterpriseAiDemoRoute: ProjectsEnterpriseAiDemoRoute,
   ProjectsEnterpriseAiMonitoringRoute: ProjectsEnterpriseAiMonitoringRoute,
+  ProjectsEnterpriseAiStudyRoute: ProjectsEnterpriseAiStudyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

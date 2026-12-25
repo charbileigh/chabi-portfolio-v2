@@ -6,6 +6,7 @@ export const profile = {
   rest: "Justicia Francesca Seopa",
   nickname: "Chabi",
   role: "Technical Systems Analyst",
+  summary: "Technical Systems Analyst with over four years of experience across software development, systems analysis, quality assurance and enterprise platform support within telecommunications and IoT. I translate client requirements into technical solutions, design workflows, validate integrations and contribute to the configuration, implementation and evaluation of AI-enabled solutions.",
   careerGoal: "Forward Deployed AI Engineer",
   location: "Johannesburg, South Africa",
   email: "chabi.seopa@gmail.com",
@@ -239,7 +240,7 @@ export const expertise: { area: string; items: string[] }[] = [
   },
   {
     area: "Data & integration",
-    items: ["SQL and databases", "REST API integration", "Systems integration", "Data-quality checks", "Migration validation", "High-volume platform data"],
+    items: ["SQL and databases", "REST API validation", "Integration analysis and testing", "Data-quality checks", "Migration validation", "High-volume platform data"],
   },
   {
     area: "Quality & delivery",

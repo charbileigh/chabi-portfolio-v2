@@ -14,3 +14,4 @@ jobs:
       - run: bun run test --maxWorkers=2
       - run: bun scripts/navigator-review-eval.ts
       - run: bun scripts/navigator-stage6-eval.ts 0
+      - run: bun scripts/navigator-stage61-eval.ts 0 /tmp/navigator-stage61-ci.json

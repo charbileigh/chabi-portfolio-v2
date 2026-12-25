@@ -1,18 +1,17 @@
 # Current tasks
-- [x] Navigator stage 6: typo-tolerant routing, rules-versus-AI comparison, 20 author-written unseen scenarios (rules 27/29 questions, AI 58/58), monitoring page, usability plan, case study and walkthrough updates.
-- [x] Add and verify an interactive EV-02 → EV-01 before-and-after walkthrough on the Navigator case study (desktop and phone; next, previous, restart and genuine follow-up checked).
-- [x] Save the completed fresh AI and sequence evaluations beside historical evidence: model pipeline 110/110 including two fallbacks, rules 54/55, conversation turns 40/40; disclose the remaining rules-only wording miss.
-- [x] Remove the Lovable sign-in option; keep Google and email only.
-- [x] Navigator real sign-in: Google and email/password; one fixed fictional organisation and role per account; audit entries tied to accounts; no-sign-in demo kept; no profile details stored.
-- [x] Navigator stage 4: stored audit log with permission-checked, tenant-scoped reads and seven-day retention (web demo and Python starter; not yet pushed to GitHub or published).
-- [x] Update both repositories with recruiter-friendly Navigator wording and verify GitHub checks (portfolio 75d41f0; Navigator bebf7d4; web/Python tests and conversation checks passed).
-- [x] Push the Navigator review to both GitHub repositories and verify their automatic checks (portfolio e94d322; Navigator 0e82778, both GitHub Actions jobs passed).
-- [x] Fix ambiguous Navigator conversations and clear routing state on session, mode and conversation changes.
-- [x] Replace free-text AI answers with validated formats and exact authorised record values; correct read-only last-update questions.
-- [x] Apply equivalent fixes to the Python side project and verify both implementations.
-- [x] Update case-study evidence and demo usability without changing historical results; verify desktop and phone.
-
-- [ ] Live Python model verification waits on a configured model endpoint and private key.
-- [ ] Independent wordings and measured cost comparisons wait on an independent reviewer and billing records.
-- [ ] Usability comparison (task time, clicks, completion, satisfaction) waits on participants and a platform with real menus.
-- [x] Python starter stage 6: matching routing, comparison, monitoring and 20-scenario report; 68 tests and 20 review-sequence turns pass.
+- [x] Amend expertise wording, restore Python, Bash and Robot Framework in CV technical skills, and link projects with Navigator, Petal Trace, Rose Query and Pink Loop first; browser checks and one-page A4 print with clickable links pass.
+- [x] Status questions that name a service ("Check the service status for SVC-DEMO-104") now return the record in both assistants; study reports "right first time" beside completion; only participants who finished all 12 tasks count towards figures and the recommendation; 210 web and 68 Python tests pass.
+- [x] Improve manual-console navigation and search directly: flexible reference/status/region search, clear filters, dashboard shortcuts and visible phone menus; 198 tests pass and browser checks cover standalone and practice consoles. No study findings claimed.
+- [x] Refine Navigator’s shared visual system, typography, spacing, controls and mobile layouts; all five pages checked at desktop, tablet and phone sizes; 191 tests pass.
+- [x] Stage 6.1 screen priority and unresolved-reference suspension; legitimate follow-ups preserved.
+- [x] Stage 6.1 matched regression evaluation: 65/65 in each approach, 28 conversations, one AI run; historical reports unchanged.
+- [x] Private live monitoring: server decision timing, fallback/failure/tool counts from the latest 50 recent tenant-scoped signed-in activity entries; older timings unknown.
+- [x] Updated case study, eight-step walkthrough, shared guide facts and development roadmap; 181 tests pass; desktop/phone signed-in and public checks pass; independent code review clean.
+- [ ] Independent evaluation waits on the available reviewer’s own questions and expected answers, which the user does not yet have.
+- [ ] Verified cost per successful request waits on billing records.
+- [ ] Live standalone Python model verification waits on a configured model endpoint and private key.
+- [x] Business value study tooling: manual console baseline, guided three-approach study, saved results for invited participants, impact calculations and a Business impact section (shows no figures until sessions exist).
+- [x] Navigator pages share one polished frame (case study, demo, monitoring, study, console).
+- [ ] Study findings wait on 3–5 participants using their invitation links; then run scripts/navigator-study-report.ts to publish the snapshot.
+- [ ] AI cost per completed task waits on a cost-per-request figure from billing records.
+- [ ] Standalone Python repository has no manual console or study; neither GitHub repository has this change yet.

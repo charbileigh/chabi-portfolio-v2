@@ -1,0 +1,10 @@
+/** Offline report conversion only: never calls the app or a model. */
+import { readFileSync, writeFileSync } from "node:fs";
+const input = process.argv[2]; const output = process.argv[3];
+if (!input || !output) throw new Error("Usage: bun scripts/navigator-stage61-report.ts saved.json report.json");
+const report = JSON.parse(readFileSync(input, "utf8"));
+const runs = ["rules", "model"].map(mode => {
+  const rows = report.rows.filter((row: { mode: string }) => row.mode === mode);
+  return { id: mode, label: mode === "rules" ? "Rule-based regression" : "AI pipeline regression", command: "bun scripts/navigator-stage61-eval.ts 1 /tmp/new-stage61-run.json", evidence: "Shared live server decision helper; real Gateway model in AI mode, fictional platform fixtures; deterministic safety gates; not a browser or independent evaluation.", expectedCaseIds: rows.map((row: { id: string; turn: number }) => `${row.id}/turn-${row.turn}`), results: rows.map((row: { id: string; turn: number; issues: string[]; question: string; actual: unknown; elapsedMs: number }) => ({ caseId: `${row.id}/turn-${row.turn}`, status: row.issues.length ? "failed" : "passed", reason: row.issues.join("; ") || "Matched tool, destination/service, calls, outcome and supported response checks", input: row.question, output: row.actual, durationMs: row.elapsedMs })) };
+});
+writeFileSync(output, JSON.stringify({ title: "Navigator Stage 6.1 reliability checks", summary: "28 author-written conversations, 65 questions per approach; 65/65 rules and 65/65 AI pipeline. One AI run, no router fallbacks. The original Stage 6 question subset is matched; historical evidence stays unchanged.", limitations: ["Author-written regressions, not independent or unseen scenarios.", "Fictional data and simulated platform API, not production accuracy.", "Timing excludes browser transport and audit persistence; AI pipeline includes code-only safety gates.", "Verified billing costs, independent reviewer questions and usability sessions are not available."], runs }, null, 2) + "\n", { flag: "wx" });

@@ -34,7 +34,7 @@ describe("stored audit log", () => {
     const response = await ask(store, "a-operator", "What is the status of SVC-DEMO-104?");
     expect((await response.json()).audit).toEqual({ stored: true, reason: null });
     expect(rows).toHaveLength(1);
-    expect(Object.keys(rows[0]!).sort()).toEqual(["answer", "apiCalls", "createdAt", "demoRunId", "outcome", "policy", "promptVersion", "requestId", "router", "sessionId", "tenantId", "tool", "userId"]);
+    expect(Object.keys(rows[0]!).sort()).toEqual(["answer", "apiCalls", "createdAt", "demoRunId", "elapsedMs", "outcome", "policy", "promptVersion", "requestId", "router", "sessionId", "tenantId", "tool", "userId"]);
     expect(rows[0]).toMatchObject({ userId: null });
     expect(JSON.stringify(rows[0])).not.toMatch(/SVC-DEMO|Active|Demo region|status of/);
     expect(rows[0]).toMatchObject({ tenantId: "TENANT-DEMO-A", sessionId: "a-operator", tool: "get_service_summary", outcome: "success", router: "rules" });

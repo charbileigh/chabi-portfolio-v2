@@ -20,6 +20,7 @@ export type Database = {
           api_calls: number
           created_at: string
           demo_run_id: string
+          elapsed_ms: number | null
           id: string
           outcome: string
           policy: string
@@ -37,6 +38,7 @@ export type Database = {
           api_calls?: number
           created_at?: string
           demo_run_id: string
+          elapsed_ms?: number | null
           id?: string
           outcome: string
           policy: string
@@ -53,6 +55,7 @@ export type Database = {
           api_calls?: number
           created_at?: string
           demo_run_id?: string
+          elapsed_ms?: number | null
           id?: string
           outcome?: string
           policy?: string
@@ -87,6 +90,127 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      navigator_study_feedback: {
+        Row: {
+          approach: string
+          comment: string | null
+          created_at: string
+          id: string
+          participant: string
+          rating: number
+        }
+        ComputedFields: never
+        Insert: {
+          approach: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          participant: string
+          rating: number
+        }
+        Update: {
+          approach?: string
+          comment?: string | null
+          created_at?: string
+          id?: string
+          participant?: string
+          rating?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "navigator_study_feedback_participant_fkey"
+            columns: ["participant"]
+            isOneToOne: false
+            referencedRelation: "navigator_study_invites"
+            referencedColumns: ["participant"]
+          },
+        ]
+      }
+      navigator_study_invites: {
+        Row: {
+          code: string
+          created_at: string
+          familiar: boolean | null
+          participant: string
+          plan_index: number
+          started_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          familiar?: boolean | null
+          participant: string
+          plan_index: number
+          started_at?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          familiar?: boolean | null
+          participant?: string
+          plan_index?: number
+          started_at?: string | null
+        }
+        Relationships: []
+      }
+      navigator_study_tasks: {
+        Row: {
+          approach: string
+          clicks: number
+          corrections: number
+          created_at: string
+          elapsed_ms: number
+          gave_up: boolean
+          id: string
+          model_calls: number
+          participant: string
+          position: number
+          queries: number
+          success: boolean
+          task_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          approach: string
+          clicks: number
+          corrections: number
+          created_at?: string
+          elapsed_ms: number
+          gave_up?: boolean
+          id?: string
+          model_calls?: number
+          participant: string
+          position: number
+          queries: number
+          success: boolean
+          task_id: string
+        }
+        Update: {
+          approach?: string
+          clicks?: number
+          corrections?: number
+          created_at?: string
+          elapsed_ms?: number
+          gave_up?: boolean
+          id?: string
+          model_calls?: number
+          participant?: string
+          position?: number
+          queries?: number
+          success?: boolean
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "navigator_study_tasks_participant_fkey"
+            columns: ["participant"]
+            isOneToOne: false
+            referencedRelation: "navigator_study_invites"
+            referencedColumns: ["participant"]
+          },
+        ]
       }
     }
     Views: {

@@ -16,6 +16,8 @@ export type AuditRecord = {
   tool: string; outcome: Outcome["state"]; policy: string; apiCalls: number; promptVersion: string | null; answer: string | null;
   /** The signed-in account behind the request, or null for the no-sign-in demo. Written, never returned to a reader. */
   userId: string | null;
+  /** Server decision time only; older events have no measurement. */
+  elapsedMs?: number | null;
 };
 export type StoredAuditEvent = Omit<AuditRecord, "userId"> & { createdAt: string };
 export type AuditWrite = { stored: boolean; reason: string | null };

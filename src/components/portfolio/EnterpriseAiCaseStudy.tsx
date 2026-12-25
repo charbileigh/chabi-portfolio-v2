@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { enterpriseAiBuildDiagram, enterpriseAiBuildSteps, enterpriseAiDiagram, enterpriseAiEvaluationDiagram, enterpriseAiMonitoringDiagram, enterpriseAiOutcomeDiagram, enterpriseAiProcess, enterpriseAiTrustDiagram, navigatorStage6Notes, navigatorUsabilityPlan, enterpriseAiStudy as study } from "@/content/enterprise-ai";
+import { ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { enterpriseAiBuildDiagram, enterpriseAiBuildSteps, enterpriseAiDiagram, enterpriseAiEvaluationDiagram, enterpriseAiMonitoringDiagram, enterpriseAiOutcomeDiagram, enterpriseAiProcess, enterpriseAiTrustDiagram, navigatorStage6Notes, enterpriseAiStudy as study } from "@/content/enterprise-ai";
 import stage6 from "@/content/navigator-stage6.json";
 import evaluation from "@/content/navigator-eval.json";
 import review from "@/content/navigator-review.json";
@@ -9,15 +10,17 @@ import currentSequences from "@/content/navigator-current-sequences.json";
 import { Accordion } from "@/components/ui/accordion";
 import { BpmnDiagram } from "./BpmnDiagram";
 import { CaseStudySection } from "./CaseStudyDetails";
-import { ColourModeSwitch } from "./ColourMode";
-import { FlowerMark } from "./FlowerMark";
 import { SystemDiagram } from "./SystemDiagram";
+import { NavigatorBusinessImpact } from "./NavigatorBusinessImpact";
+import { NavigatorPage } from "./NavigatorPage";
+import { NavigatorReliabilityResults } from "./NavigatorReliabilityResults";
 import { NavigatorRoutingWalkthrough } from "./NavigatorRoutingWalkthrough";
 
 function Notes({ items }: { items: readonly { title: string; body: string }[] }) {
   return <div className="grid gap-5 md:grid-cols-2">{items.map(item => <div key={item.title} className="rounded-lg border p-5"><h4 className="text-lg font-medium">{item.title}</h4><p className="mt-3 leading-relaxed text-muted-foreground">{item.body}</p></div>)}</div>;
 }
 
+const AT_A_GLANCE = [["My role", "Analysis, design, build and testing"], ["Built with", "TypeScript, Python, an AI model behind validated tool calls"], ["Data", "Fictional records and a simulated business system"], ["Evidence", "Automated evaluations and live monitoring; usability study awaiting participants"]] as const;
 const MONITORING = "/projects/enterprise-ai/monitoring" as const;
 
 function Stage6Results() {
@@ -26,7 +29,7 @@ function Stage6Results() {
     <h4 className="text-lg font-medium">Stage 6 · twenty new conversations · {stage6.runDate.slice(0, 10)}</h4>
     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Twenty new fictional conversations ({stage6.rules.requests} questions) covering unclear requests, spelling mistakes, unexpected follow-ups, restricted users and chatty wording. Both approaches got the same questions, users and memory rules. The rule-based router met the expected result for {stage6.rules.passed} of {stage6.rules.requests} questions; the AI pipeline for {model.passed} of {model.requests} across {stage6.modelRuns} runs, with {model.fallbacks} fallbacks.</p>
     <p className="mt-3 text-sm leading-relaxed">The AI pipeline took {(model.averageMs / 1000).toFixed(1)} seconds on average ({(model.p95Ms / 1000).toFixed(1)} seconds at the 95th percentile); the rules answer almost instantly. {stage6.comparison.turnsThatDiffer} of {stage6.comparison.turnsCompared} compared answers differed between the two.</p>
-    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">The two rule-based misses were left unfixed so the result stays honest. I wrote these scenarios myself, so this is not an independent test, and cost was not measured. <Link to={MONITORING} className="font-medium text-primary link-underline">Open the monitoring page</Link> for the full breakdown.</p>
+    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">The two rule-based misses were left unfixed at Stage 6; Stage 6.1 addresses them in a separate regression run, preserving this original result. I wrote these scenarios myself, so this is not an independent test, and cost was not measured. <Link to={MONITORING} className="font-medium text-primary link-underline">Open the monitoring page</Link> for the full breakdown.</p>
   </div>;
 }
 
@@ -69,25 +72,13 @@ function EvaluationResults({ demoPath }: { demoPath: "/projects/enterprise-ai/de
 }
 
 export function EnterpriseAiCaseStudy() {
-  return <div className="min-h-screen bg-background">
-    <a href="#enterprise-study" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-background focus:px-4 focus:py-2">Skip to case study</a>
-    <header className="border-b bg-background">
-      <div className="wrap flex h-[72px] items-center justify-between gap-4">
-        <Link to="/" className="inline-flex min-h-11 items-center gap-2" aria-label="chabi.lol, back to portfolio home"><FlowerMark size={28} /><span className="text-[1.9rem] tracking-[-0.06em]">chabi.lol</span></Link>
-        <ColourModeSwitch />
-      </div>
-    </header>
-    <main id="enterprise-study" tabIndex={-1} className="wrap py-8 md:py-14">
-      <Link to="/" hash="work" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground link-underline"><ArrowLeft className="size-4" aria-hidden="true" />Back to selected projects</Link>
-      <article className="mt-7">
-        <header className="max-w-4xl">
-          <p className="eyebrow text-primary">{study.classification}</p>
-          <h1 className="mt-4 text-[clamp(2.6rem,6vw,5.2rem)] font-medium leading-[1.05] tracking-[-0.05em]">{study.name}</h1>
-          <p className="mt-5 max-w-[50ch] text-xl leading-relaxed md:text-2xl">{study.summary}</p>
-          <p className="mt-5 inline-block rounded-full border bg-secondary px-4 py-2 text-sm font-medium">{study.stage}</p>
-          <p className="mt-5"><Link to={study.demoPath} className="inline-flex min-h-11 items-center gap-2 font-medium text-primary link-underline">Try the demo <ArrowRight className="size-4" aria-hidden="true" /></Link></p>
-        </header>
-        <section aria-labelledby="enterprise-quick-read" className="mt-9 rounded-xl border bg-card p-5 md:p-8">
+  return <NavigatorPage mainId="enterprise-study" skipLabel="Skip to case study" back={{ to: "/", hash: "work", label: "Back to selected projects" }} eyebrow={`Project case study · ${study.classification}`} title={study.name} lead={study.summary} badge={study.stage} actions={<>
+      <Button asChild variant="hero" size="lg"><Link to={study.demoPath}>Try the demo <ArrowRight aria-hidden="true" /></Link></Button>
+      <Button asChild variant="outline" size="lg"><Link to="/projects/enterprise-ai/study">Take the usability study</Link></Button>
+    </>}>
+      <article>
+        <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{AT_A_GLANCE.map(([label, value]) => <div key={label} className="rounded-xl border bg-card p-4"><dt className="folio">{label}</dt><dd className="mt-2 text-sm font-medium leading-snug">{value}</dd></div>)}</dl>
+        <section aria-labelledby="enterprise-quick-read" className="mt-6 rounded-xl border bg-card p-5 shadow-card md:p-8">
           <p className="eyebrow text-primary">Recruiter quick read</p>
           <h2 id="enterprise-quick-read" className="mt-3 text-2xl font-medium">Finding the right information, with access rules intact</h2>
           <p className="mt-4 max-w-[80ch] leading-relaxed text-muted-foreground">{study.overview}</p>
@@ -142,6 +133,7 @@ export function EnterpriseAiCaseStudy() {
             <CaseStudySection id="testing" title="What I tested and what I learned">
               <p className="leading-relaxed text-muted-foreground">Tests cover useful answers as well as tricky situations: unclear questions, restricted records and failed lookups. A review found that a vague follow-up could select the wrong service; the demo now asks the user to choose. Earlier results are kept separate from the newer checks below.</p>
               <p className="eyebrow text-primary">Evaluation plan and first observed results</p>
+              <NavigatorReliabilityResults />
               <Stage6Results />
               <CurrentEvaluationResults />
               <EvaluationResults demoPath={study.demoPath} />
@@ -154,8 +146,8 @@ export function EnterpriseAiCaseStudy() {
               <p className="text-sm leading-relaxed text-muted-foreground">A session in TENANT-DEMO-A with service:read may retrieve SVC-DEMO-104. It must receive no protected details about SVC-DEMO-208 in TENANT-DEMO-B.</p>
               <div className="grid gap-4 sm:grid-cols-2">{study.fixtures.map(fixture => <dl key={fixture.serviceId} className="rounded-lg border bg-secondary/30 p-5">{Object.entries(fixture).map(([key, value]) => <div key={key} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-3 py-1 text-sm"><dt className="capitalize text-muted-foreground">{key}</dt><dd className="break-words font-medium">{value}</dd></div>)}</dl>)}</div>
             </CaseStudySection>
-            <CaseStudySection id="monitoring" title="Reliability, monitoring and business value (stage 6)">
-              <p className="leading-relaxed text-muted-foreground">An assistant is only useful if it copes with how people really type, and if someone can see how it is performing. Stage 6 made the routing more forgiving, compared the two approaches in detail and added a monitoring page. It does not yet show that the assistant saves anyone time; that needs testing with people.</p>
+            <CaseStudySection id="monitoring" title="Reliability and monitoring (stages 6–6.1)">
+              <p className="leading-relaxed text-muted-foreground">An assistant is only useful if it copes with how people really type, and if someone can see how it is performing. Stage 6 made the routing more forgiving, compared the two approaches in detail and added a monitoring page. Whether it saves anyone time is a separate question, covered in the business impact section below.</p>
               <Notes items={[
                 { title: "More forgiving wording", body: "Common misspellings, loosely typed references such as ‘svc demo 104’ and phrases such as ‘how do I get to’ are understood. A mistyped service reference is never guessed." },
                 { title: "No wasted lookups", body: "A closing remark such as ‘Thanks, it helped.’ or a request to change something no longer reuses the remembered service, so no platform call is made." },
@@ -164,26 +156,25 @@ export function EnterpriseAiCaseStudy() {
               ]} />
               <p><Link to={MONITORING} className="inline-flex min-h-11 items-center gap-2 font-medium text-primary link-underline">Open the monitoring page <ArrowRight className="size-4" aria-hidden="true" /></Link></p>
               <SystemDiagram diagram={enterpriseAiMonitoringDiagram} headingLevel={4} />
-              <h4 className="text-xl font-medium">Business value and usability</h4>
-              <p className="eyebrow text-primary">{navigatorUsabilityPlan.status}</p>
-              <p className="leading-relaxed text-muted-foreground">{navigatorUsabilityPlan.intro}</p>
-              <ul className="space-y-3">{navigatorUsabilityPlan.rows.map(row => <li key={row.measure} className="rounded-lg border p-4"><p className="font-medium">{row.measure}</p><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{row.method}</p><p className="mt-2 text-sm font-medium">{row.status}</p></li>)}</ul>
               <h4 className="text-xl font-medium">Lessons learnt</h4>
               <ul className="list-disc space-y-3 pl-5 leading-relaxed text-muted-foreground">{navigatorStage6Notes.lessons.map(item => <li key={item}>{item}</li>)}</ul>
               <h4 className="text-xl font-medium">Limitations found</h4>
               <ul className="list-disc space-y-3 pl-5 leading-relaxed text-muted-foreground">{navigatorStage6Notes.limitations.map(item => <li key={item}>{item}</li>)}</ul>
             </CaseStudySection>
-            <CaseStudySection id="decisions" title="Why I chose this approach">
+<CaseStudySection id="business" title="Business impact and usability evaluation">
+              <NavigatorBusinessImpact />
+            </CaseStudySection>
+                        <CaseStudySection id="decisions" title="Why I chose this approach">
               <p className="leading-relaxed text-muted-foreground">I started with two limited tasks rather than an assistant that can do anything. That makes its behaviour easier to check, but limits the questions it can answer.</p>
               <Notes items={study.decisions} />
               <h4 className="text-lg font-medium">Known limitations</h4>
               <p className="leading-relaxed text-muted-foreground">Platform API quality, available permissions and destination metadata determine what the assistant can safely do. Natural-language ambiguity, stale results and changing tool contracts remain risks. This study does not prove model accuracy, end-user adoption, accessibility of a future assistant interface, operational cost or production reliability.</p>
             </CaseStudySection>
             <CaseStudySection id="delivery" title="What is built and what comes next">
-              <p className="leading-relaxed text-muted-foreground">The demo can interpret questions, check access, show exact service details and handle follow-ups. It also saves each request to a shared activity log on the server, lets people sign in with a real account, copes with typos and casual wording, and reports its reliability on a monitoring page. Next steps are independently written tests, monitoring of live requests, cost figures and testing with users before considering a real business connection.</p>
+              <p className="leading-relaxed text-muted-foreground">The demo can interpret questions, check access, show exact service details and handle follow-ups. It also saves each request to a shared activity log on the server, lets people sign in with a real account, copes with typos and casual wording, and reports its reliability on a monitoring page. Stage 6.1 adds screen-priority regressions, suspension of unresolved service references and private live timing for signed-in operators. A manual console and a usability study are also built to compare the assistant with ordinary navigation. Next steps are running that study with participants, independently written tests and verified cost figures before considering a real business connection.</p>
               <Notes items={study.delivery} />
               <h4 className="text-xl font-medium">First build steps</h4>
-              <p className="eyebrow text-primary">In progress · Stage 6 reliability, comparison and monitoring built</p>
+              <p className="eyebrow text-primary">In progress · Stage 6.1 reliability and private live monitoring</p>
               <p className="leading-relaxed text-muted-foreground">The side-project steps below show current progress and the next delivery gates.</p>
               <p><Link to={study.demoPath} className="inline-flex min-h-11 items-center gap-2 font-medium text-primary link-underline">Open the demo <ArrowRight className="size-4" aria-hidden="true" /></Link></p>
               <SystemDiagram diagram={enterpriseAiBuildDiagram} headingLevel={4} />
@@ -195,6 +186,5 @@ export function EnterpriseAiCaseStudy() {
         </section>
         <footer className="mt-12 border-t pt-7"><Link to="/projects/rose-query" className="flex min-h-11 items-center justify-between gap-4"><div><p className="folio">Explore an implemented personal project</p><p className="mt-2 text-2xl font-medium">Rose Query</p></div><ArrowRight className="size-6 shrink-0 text-primary" aria-hidden="true" /></Link></footer>
       </article>
-    </main>
-  </div>;
+  </NavigatorPage>;
 }

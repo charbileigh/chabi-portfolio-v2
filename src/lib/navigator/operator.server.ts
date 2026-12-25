@@ -43,24 +43,25 @@ export async function askAsOperator(userId: string, input: OperatorAsk, membersh
   const member = await membership(userId);
   if (!member) return null;
   const session = sessionForMembership(member);
+  const started = performance.now();
   const { reply, routing } = await runNavigator({ question: input.question, apiAvailable: input.apiAvailable, router: input.router, ...(input.previousReference ? { previousReference: input.previousReference } : {}), ...(input.needsChoice ? { needsChoice: true } : {}) }, session);
   // The account id doubles as the grouping handle, which also caps stored entries per account.
-  const audit = await recordAudit(store, buildAuditRecord(userId, input.requestId, session, reply.outcome, routing, userId));
+  const audit = await recordAudit(store, { ...buildAuditRecord(userId, input.requestId, session, reply.outcome, routing, userId), elapsedMs: Math.max(0, performance.now() - started) });
   return { ...reply, audit };
 }
 
-const READ_COLUMNS = "created_at, request_id, tenant_id, session_id, router, tool, outcome, policy, api_calls, prompt_version, answer";
+const READ_COLUMNS = "created_at, request_id, tenant_id, session_id, router, tool, outcome, policy, api_calls, prompt_version, answer, elapsed_ms";
 
 /** Reads the log with the caller's own access, so the database applies the tenant rule; the role and tenant are checked here as well. */
 export async function readOperatorAudit(supabase: UserClient, userId: string): Promise<AuditRead> {
   const member = await loadMembership(supabase, userId);
   if (!member) return { ok: false, reason: "Choose an organisation before reading the audit log." };
   if (!sessionForMembership(member).permissions.includes(AUDIT_READ)) return { ok: false, reason: "This account cannot read the audit log." };
-  const { data, error } = await supabase.from("navigator_audit_events").select(READ_COLUMNS).eq("tenant_id", member.tenant).order("created_at", { ascending: false }).limit(AUDIT_PAGE_SIZE);
+  const { data, error } = await supabase.from("navigator_audit_events").select(READ_COLUMNS).eq("tenant_id", member.tenant).gte("created_at", new Date(Date.now() - 7 * 86400000).toISOString()).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(AUDIT_PAGE_SIZE);
   if (error) throw new Error(error.message);
   const events = (data ?? []).filter(row => row.tenant_id === member.tenant).map((row): StoredAuditEvent => ({
     createdAt: row.created_at, demoRunId: "", requestId: row.request_id, tenantId: row.tenant_id, sessionId: row.session_id, router: row.router as AuditRouter,
-    tool: row.tool, outcome: row.outcome as Outcome["state"], policy: row.policy, apiCalls: row.api_calls, promptVersion: row.prompt_version, answer: row.answer,
+    tool: row.tool, outcome: row.outcome as Outcome["state"], policy: row.policy, apiCalls: row.api_calls, promptVersion: row.prompt_version, answer: row.answer, elapsedMs: row.elapsed_ms,
   }));
   return { ok: true, events };
 }

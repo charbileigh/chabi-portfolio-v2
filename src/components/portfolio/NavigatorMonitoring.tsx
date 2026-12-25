@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
 import report from "@/content/navigator-stage6.json";
 import { navigatorStage6Notes as notes, navigatorUsabilityPlan as usability } from "@/content/enterprise-ai";
-import { ColourModeSwitch } from "./ColourMode";
-import { FlowerMark } from "./FlowerMark";
+import { NavigatorReliabilityResults } from "./NavigatorReliabilityResults";
+import { NavigatorPage } from "./NavigatorPage";
+import { NavigatorLiveMonitoring } from "./NavigatorLiveMonitoring";
 
 const percent = (value: number) => `${Math.round(value * 1000) / 10}%`;
 const seconds = (ms: number) => (ms < 1 ? "under 1 ms" : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`);
@@ -34,25 +34,14 @@ export function NavigatorMonitoring() {
   const settledByCode = report.rows.filter(row => row.mode === "model" && row.elapsedMs < 20).length;
   /** The same difference in both AI runs is listed once. */
   const differences = report.comparison.items.filter(item => item.run === 1);
-  return <div className="min-h-screen bg-background">
-    <a href="#navigator-monitoring" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-background focus:px-4 focus:py-2">Skip to monitoring</a>
-    <header className="border-b bg-background">
-      <div className="wrap flex h-[72px] items-center justify-between gap-4">
-        <Link to="/" className="inline-flex min-h-11 items-center gap-2" aria-label="chabi.lol, back to portfolio home"><FlowerMark size={28} /><span className="text-[1.9rem] tracking-[-0.06em]">chabi.lol</span></Link>
-        <ColourModeSwitch />
-      </div>
-    </header>
-    <main id="navigator-monitoring" tabIndex={-1} className="wrap py-8 md:py-14">
-      <Link to="/projects/enterprise-ai" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground link-underline"><ArrowLeft className="size-4" aria-hidden="true" />Back to the design case study</Link>
-      <header className="mt-7 max-w-4xl">
-        <p className="eyebrow text-primary">Stage 6 · Evaluation run of {report.runDate.slice(0, 10)} · Fictional data</p>
-        <h1 className="mt-4 text-[clamp(2.2rem,5vw,4rem)] font-medium leading-[1.08] tracking-[-0.04em]">Navigator monitoring</h1>
-        <p className="mt-5 max-w-[62ch] text-lg leading-relaxed text-muted-foreground">How quickly and how reliably the two ways of understanding a question behaved on twenty new conversations: fixed rules, and an AI model working behind the same access checks.</p>
-      </header>
+  return <NavigatorPage mainId="navigator-monitoring" skipLabel="Skip to monitoring" back={{ to: "/projects/enterprise-ai", label: "Back to the case study" }} eyebrow={`Enterprise AI Navigator · Evaluation run of ${report.runDate.slice(0, 10)}`} title="Navigator monitoring" lead="How quickly and how reliably the two ways of understanding a question behaved on twenty new conversations: fixed rules, and an AI model working behind the same access checks." badge="Stage 6 · Fictional data">
       <aside aria-label="What these figures are" className="mt-6 rounded-lg border border-primary/25 bg-secondary/40 p-5 text-sm leading-relaxed text-muted-foreground">
         <p><span className="font-medium text-foreground">Measured:</span> everything in the two panels and the tables below comes from one evaluation run on {report.runDate.slice(0, 10)}. {report.conditions}</p>
-        <p className="mt-2"><span className="font-medium text-foreground">Not measured:</span> requests made in the live demo are not timed or added to this page, cost is pending, and no sessions with people have been run. The scenarios were written by the project author, so they are not an independent test.</p>
+        <p className="mt-2"><span className="font-medium text-foreground">Not measured:</span> the public panels below are recorded evaluations, not live activity; private live timings are available separately to signed-in operators. Cost is pending, and no sessions with people have been run. The scenarios were written by the project author, so they are not an independent test.</p>
       </aside>
+
+      <NavigatorReliabilityResults />
+      <NavigatorLiveMonitoring />
 
       <section aria-labelledby="monitoring-figures" className="mt-8">
         <h2 id="monitoring-figures" className="text-2xl font-medium">Reliability and response time</h2>
@@ -91,13 +80,14 @@ export function NavigatorMonitoring() {
       </section>
 
       <section aria-labelledby="monitoring-failures" className="mt-8">
-        <h2 id="monitoring-failures" className="text-2xl font-medium">Failures, left unfixed</h2>
-        <p className="mt-2 max-w-[85ch] text-sm leading-relaxed text-muted-foreground">The misses below were not fixed afterwards, so they are still present in the demo. One safety fix from a later code review was added after the run: a mistyped service reference following a lookup now asks for clarification instead of reusing the remembered service. The rule-based result on these conversations was re-checked and is unchanged; the AI pipeline was not rerun. Rule-based failures: {rulesFailures.length}. AI-pipeline failures: {modelFailures.length}.</p>
+        <h2 id="monitoring-failures" className="text-2xl font-medium">Historical failures and corrective actions</h2>
+        <p className="mt-2 max-w-[85ch] text-sm leading-relaxed text-muted-foreground">The misses below belong to the preserved Stage 6 run. Stage 6.1 corrects both navigation wordings; see its separate regression results above. One safety fix from a later code review was added after the run: a mistyped service reference following a lookup now asks for clarification instead of reusing the remembered service. The rule-based result on these conversations was re-checked and is unchanged; the AI pipeline was not rerun. Rule-based failures: {rulesFailures.length}. AI-pipeline failures: {modelFailures.length}.</p>
         <ul className="mt-4 space-y-3">{report.failures.map(item => <li key={`${item.mode}-${item.id}-${item.turn}-${item.run}`} className="rounded-lg border p-4 text-sm leading-relaxed"><span className="font-medium">{item.id} · {item.mode === "rules" ? "rule-based router" : "AI pipeline"}:</span> “{item.question}” — {item.issues.join("; ")}.</li>)}</ul>
       </section>
 
       <section aria-labelledby="monitoring-usability" className="mt-8">
         <h2 id="monitoring-usability" className="text-2xl font-medium">Business value and usability</h2>
+        <p className="mt-3 text-sm"><Link to="/projects/enterprise-ai/study" className="font-medium text-primary link-underline">Try the usability study (practice version)</Link></p>
         <p className="mt-3 inline-block rounded-full border bg-secondary px-3 py-1 text-sm font-medium">{usability.status}</p>
         <p className="mt-3 max-w-[85ch] text-sm leading-relaxed text-muted-foreground">{usability.intro}</p>
         <div className="mt-4 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" tabIndex={0} role="group" aria-label="Measured results and proposed evaluation criteria, scrolls sideways on small screens"><table className="w-full min-w-[38rem] text-left text-sm">
@@ -112,6 +102,5 @@ export function NavigatorMonitoring() {
         <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-muted-foreground">{notes.limitations.map(item => <li key={item}>{item}</li>)}</ul>
         <p className="mt-5"><Link to="/projects/enterprise-ai/demo" className="font-medium text-primary link-underline">Open the demo</Link></p>
       </section>
-    </main>
-  </div>;
+  </NavigatorPage>;
 }

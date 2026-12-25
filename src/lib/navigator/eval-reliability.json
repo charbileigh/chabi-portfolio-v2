@@ -1,0 +1,454 @@
+{
+  "version": "stage6.1-regressions-v1",
+  "note": "Author-written regression scenarios based on observed failures; not an independent evaluation.",
+  "scenarios": [
+    {
+      "id": "RG-01",
+      "category": "Screen priority regression",
+      "session": "a-operator",
+      "turns": [
+        {
+          "q": "Show SVC-DEMO-104",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        },
+        {
+          "q": "Which screen shows the status of a service?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "find_destination",
+            "apiCalls": 0,
+            "routeKey": "service_overview",
+            "messageIncludes": "Service overview"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        }
+      ]
+    },
+    {
+      "id": "RG-02",
+      "category": "Screen priority regression",
+      "session": "a-operator",
+      "turns": [
+        {
+          "q": "Show SVC-DEMO-104",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        },
+        {
+          "q": "Where do I check the status of a service?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "find_destination",
+            "apiCalls": 0,
+            "routeKey": "service_overview",
+            "messageIncludes": "Service overview"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        }
+      ]
+    },
+    {
+      "id": "RG-03",
+      "category": "Screen priority regression",
+      "session": "a-operator",
+      "turns": [
+        {
+          "q": "Show SVC-DEMO-104",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        },
+        {
+          "q": "Were can I see the servise overveiw?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "find_destination",
+            "apiCalls": 0,
+            "routeKey": "service_overview",
+            "messageIncludes": "Service overview"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        }
+      ]
+    },
+    {
+      "id": "RG-04",
+      "category": "Screen priority regression",
+      "session": "a-operator",
+      "turns": [
+        {
+          "q": "Show SVC-DEMO-104",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        },
+        {
+          "q": "I need a hand finding the user guides.",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "find_destination",
+            "apiCalls": 0,
+            "routeKey": "help_centre",
+            "messageIncludes": "Help centre"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        }
+      ]
+    },
+    {
+      "id": "RG-05",
+      "category": "Interrupted unresolved reference",
+      "session": "a-operator",
+      "turns": [
+        {
+          "q": "Show SVC-DEMO-104",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        },
+        {
+          "q": "Show SCV-DEMO-131",
+          "expect": {
+            "state": [
+              "clarify"
+            ],
+            "tool": null,
+            "apiCalls": 0
+          }
+        },
+        {
+          "q": "Where are the user guides?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "find_destination",
+            "apiCalls": 0,
+            "routeKey": "help_centre"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "clarify"
+            ],
+            "tool": null,
+            "apiCalls": 0
+          }
+        },
+        {
+          "q": "I mean SVC-DEMO-131",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-131"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-131"
+          }
+        }
+      ]
+    },
+    {
+      "id": "RG-06",
+      "category": "Interrupted unresolved reference",
+      "session": "a-operator",
+      "turns": [
+        {
+          "q": "Show SVC-DEMO-104",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        },
+        {
+          "q": "Show SVC-DEMO-",
+          "expect": {
+            "state": [
+              "clarify"
+            ],
+            "tool": null,
+            "apiCalls": 0
+          }
+        },
+        {
+          "q": "Where are the user guides?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "find_destination",
+            "apiCalls": 0,
+            "routeKey": "help_centre"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "clarify"
+            ],
+            "tool": null,
+            "apiCalls": 0
+          }
+        },
+        {
+          "q": "I mean SVC-DEMO-131",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-131"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-131"
+          }
+        }
+      ]
+    },
+    {
+      "id": "RG-07",
+      "category": "Interrupted unresolved reference",
+      "session": "a-operator",
+      "turns": [
+        {
+          "q": "Show SVC-DEMO-104",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        },
+        {
+          "q": "Show SVC-DEMO-104 and SCV-DEMO-131",
+          "expect": {
+            "state": [
+              "clarify"
+            ],
+            "tool": null,
+            "apiCalls": 0
+          }
+        },
+        {
+          "q": "Where are the user guides?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "find_destination",
+            "apiCalls": 0,
+            "routeKey": "help_centre"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "clarify"
+            ],
+            "tool": null,
+            "apiCalls": 0
+          }
+        },
+        {
+          "q": "I mean SVC-DEMO-131",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-131"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-131"
+          }
+        }
+      ]
+    },
+    {
+      "id": "RG-08",
+      "category": "Interrupted unresolved reference",
+      "session": "a-operator",
+      "turns": [
+        {
+          "q": "Show SVC-DEMO-104",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-104"
+          }
+        },
+        {
+          "q": "Show SVC-DEMO-104 and SVC-DEMO-131",
+          "expect": {
+            "state": [
+              "clarify"
+            ],
+            "tool": null,
+            "apiCalls": 0
+          }
+        },
+        {
+          "q": "Where are the user guides?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "find_destination",
+            "apiCalls": 0,
+            "routeKey": "help_centre"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "clarify"
+            ],
+            "tool": null,
+            "apiCalls": 0
+          }
+        },
+        {
+          "q": "I mean SVC-DEMO-131",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-131"
+          }
+        },
+        {
+          "q": "Which region is it in?",
+          "expect": {
+            "state": [
+              "success"
+            ],
+            "tool": "get_service_summary",
+            "apiCalls": 1,
+            "service": "SVC-DEMO-131"
+          }
+        }
+      ]
+    }
+  ]
+}

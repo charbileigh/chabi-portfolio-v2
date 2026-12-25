@@ -1,3 +1,10 @@
+export const cvExperience = {
+  professional: ["Systems analysis", "Workflow configuration", "API validation", "SQL and data validation", "Test automation", "AI agent configuration and testing"],
+  projects: ["Integration development", "AI orchestration", "Tool calling", "AI evaluation and monitoring", "Application architecture", "AI-enabled application development"],
+};
+
+export const cvTechnicalSkills = ["SQL", "PostgreSQL", "MariaDB", "Python", "JavaScript", "Bash", "REST APIs", "Robot Framework", "Git", "UML / BPMN"];
+
 export const education = [
   {
     title: "MCom in Information Systems",

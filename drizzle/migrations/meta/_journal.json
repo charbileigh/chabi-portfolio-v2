@@ -15,6 +15,20 @@
       "when": 1798139002519,
       "tag": "0001_navigator_real_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798189839353,
+      "tag": "0002_navigator_live_timing",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798191648564,
+      "tag": "0003_navigator_usability_study",
+      "breakpoints": true
     }
   ]
 }

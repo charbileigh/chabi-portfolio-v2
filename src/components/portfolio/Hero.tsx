@@ -25,8 +25,7 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
             Hi, I’m <em className="text-primary">{profile.nickname}.</em>
           </h1>
           <p className="mt-6 max-w-[54ch] text-[1.08rem] leading-relaxed text-foreground/80">
-            I’m a {profile.role} in Johannesburg. I like sitting with a client to understand what they need, then tracing
-            a workflow, an API call or a database record to see how the system actually works.
+            {profile.summary}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button asChild variant="hero" size="lg">

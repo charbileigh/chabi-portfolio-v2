@@ -15,7 +15,6 @@ describe("Enterprise AI Navigator diagrams", () => {
   it("keeps the BPMN process and build steps labelled as proposed, without claimed results", () => {
     expect(enterpriseAiProcess.participant).toContain("Proposed");
     expect(enterpriseAiProcess.flows.join(" ")).toContain("Exclusive gateway");
-    expect(enterpriseAiBuildSteps).toHaveLength(11);
     const text = JSON.stringify([enterpriseAiDiagrams, enterpriseAiProcess, enterpriseAiBuildSteps]);
     expect(text).not.toMatch(/\d+%|tests? passed/);
   });

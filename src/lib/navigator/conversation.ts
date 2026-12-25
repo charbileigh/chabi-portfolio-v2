@@ -12,6 +12,7 @@ export function isServiceFollowUp(question: string): boolean {
 
 export function prepareReference(state: ReferenceState, text: string): ReferenceState {
   const ids = serviceReferences(text);
+  if (hasUnresolvedReference(text)) return { resolved: null, needsChoice: true };
   if (ids.length > 1) return { resolved: null, needsChoice: true };
   if (ids.length === 1) return emptyReference();
   return state;

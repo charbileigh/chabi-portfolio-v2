@@ -30,3 +30,8 @@ it("the rules fallback uses the same resolved reference for a valid follow-up", 
   expect(reply.router).toBe("rules-fallback"); expect(reply.outcome.fields?.["serviceId"]).toBe("SVC-DEMO-104");
   vi.restoreAllMocks();
 });
+it("settles a mistyped new reference with no model call despite stale supplied memory", async () => {
+  const reply = await routeWithModel("Show SCV-DEMO-131", operator, { apiAvailable: true, context: { previousReference: "SVC-DEMO-104" } });
+  expect(reply.outcome).toMatchObject({ state: "clarify", tool: null, apiCalls: 0, fields: null });
+  expect(streamResponse).not.toHaveBeenCalled();
+});

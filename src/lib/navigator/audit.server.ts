@@ -4,7 +4,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { readAudit, type AuditRouter, type AuditStore, type StoredAuditEvent } from "./audit";
 import { demoSessions, type Outcome } from "./engine";
 
-const COLUMNS = "created_at, demo_run_id, request_id, tenant_id, session_id, router, tool, outcome, policy, api_calls, prompt_version, answer";
+const COLUMNS = "created_at, demo_run_id, request_id, tenant_id, session_id, router, tool, outcome, policy, api_calls, prompt_version, answer, elapsed_ms";
 
 /**
  * Database-backed audit store. The table has no browser access at all (row-level security with no policies),
@@ -14,7 +14,7 @@ export const databaseAuditStore: AuditStore = {
   async insert(record) {
     const { error } = await supabaseAdmin.from("navigator_audit_events").insert({
       demo_run_id: record.demoRunId, request_id: record.requestId, tenant_id: record.tenantId, session_id: record.sessionId, router: record.router,
-      tool: record.tool, outcome: record.outcome, policy: record.policy, api_calls: record.apiCalls, prompt_version: record.promptVersion, answer: record.answer, user_id: record.userId,
+      tool: record.tool, outcome: record.outcome, policy: record.policy, api_calls: record.apiCalls, prompt_version: record.promptVersion, answer: record.answer, user_id: record.userId, elapsed_ms: record.elapsedMs ?? null,
     });
     if (error) throw new Error(error.message);
   },
@@ -28,7 +28,7 @@ export const databaseAuditStore: AuditStore = {
     if (error) throw new Error(error.message);
     return (data ?? []).map((row): StoredAuditEvent => ({
       createdAt: row.created_at, demoRunId: row.demo_run_id, requestId: row.request_id, tenantId: row.tenant_id, sessionId: row.session_id, router: row.router as AuditRouter,
-      tool: row.tool, outcome: row.outcome as Outcome["state"], policy: row.policy, apiCalls: row.api_calls, promptVersion: row.prompt_version, answer: row.answer,
+      tool: row.tool, outcome: row.outcome as Outcome["state"], policy: row.policy, apiCalls: row.api_calls, promptVersion: row.prompt_version, answer: row.answer, elapsedMs: row.elapsed_ms,
     }));
   },
   async purgeBefore(isoTime) {

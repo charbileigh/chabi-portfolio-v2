@@ -2,9 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FlowerMark } from "@/components/portfolio/FlowerMark";
-import { credentials, currentRole, featuredProjects, indexProjects, previousRoles, profile, toolbox } from "@/content/portfolio";
+import { credentials, currentRole, featuredProjects, indexProjects, previousRoles, profile } from "@/content/portfolio";
 import { enterpriseAiStudy } from "@/content/enterprise-ai";
-import { education, publications } from "@/content/recruiter";
+import { cvExperience, cvTechnicalSkills, education, publications } from "@/content/recruiter";
 
 export const Route = createFileRoute("/cv")({
   head: () => ({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/cv")({
   component: CvPage,
 });
 
-const selectedOther = ["Petal Cases", "Pink Loop e2e", "Bunny Burrow"];
+const selectedOther = ["Pink Loop e2e", "Petal Cases", "Bunny Burrow"];
 
 function CvPage() {
   const others = indexProjects.filter((p) => selectedOther.includes(p.name));
@@ -62,15 +62,14 @@ function CvPage() {
 
         <section className="mt-5">
           <p className="text-[0.9rem] text-foreground/85">
-            Technical Systems Analyst with 4+ years across development, QA, configuration and L2 support on telecoms and
-            IoT platforms. I turn business needs into specifications, trace issues through APIs, logs and databases, and
-            verify releases against requirements.
+            {profile.summary}
           </p>
         </section>
 
         <div className="mt-6 grid gap-8 md:grid-cols-[1.7fr_1fr] print:grid-cols-[1.7fr_1fr]">
           <div>
-            <h2 className="eyebrow border-b pb-1.5">Experience</h2>
+            <h2 className="eyebrow border-b pb-1.5">Professional experience</h2>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{cvExperience.professional.join(" · ")}</p>
             <div className="mt-3">
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="font-serif text-lg">{currentRole.title}</h3>
@@ -135,27 +134,28 @@ function CvPage() {
               ))}
             </section>
             <section>
-              <h2 className="eyebrow border-b pb-1.5">Skills</h2>
-              {toolbox.map((t) => (
-                <div key={t.group} className="mt-3">
-                  <p className="font-semibold">{t.group}</p>
-                  <p className="text-xs text-muted-foreground">{t.items.join(" · ")}</p>
-                </div>
-              ))}
+              <h2 className="eyebrow border-b pb-1.5">Technical skills</h2>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{cvTechnicalSkills.join(" · ")}</p>
             </section>
             <section>
-              <h2 className="eyebrow border-b pb-1.5">Selected projects</h2>
+              <h2 className="eyebrow border-b pb-1.5">Project experience</h2>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{cvExperience.projects.join(" · ")}</p>
+              <p className="mt-2 text-xs text-muted-foreground">Applied through independent portfolio projects, not employer deployments.</p>
               <ul className="mt-3 space-y-2">
-                <li><span className="font-semibold">{enterpriseAiStudy.name}</span><span className="text-xs text-muted-foreground"> — {enterpriseAiStudy.cvSummary}</span></li>
+                <li><Link to="/projects/enterprise-ai" className="font-semibold text-primary link-underline">{enterpriseAiStudy.name}</Link><span className="text-xs text-muted-foreground"> — {enterpriseAiStudy.cvSummary}</span></li>
                 {featuredProjects.map((p) => (
                   <li key={p.name}>
-                    <span className="font-semibold">{p.name}</span>
+                    <Link to={p.caseStudyPath} className="font-semibold text-primary link-underline">{p.name}</Link>
                     <span className="text-xs text-muted-foreground"> — {p.cvSummary}</span>
                   </li>
                 ))}
                 {others.map((p) => (
                   <li key={p.name}>
-                    <span className="font-semibold">{p.name}</span>
+                    {p.caseStudyPath ? (
+                      <Link to={p.caseStudyPath} className="font-semibold text-primary link-underline">{p.name}</Link>
+                    ) : (
+                      <a href={p.links.find((link) => link.label === "Code")?.href} className="font-semibold text-primary link-underline">{p.name}</a>
+                    )}
                     <span className="text-xs text-muted-foreground"> — {p.cvSummary}</span>
                   </li>
                 ))}
