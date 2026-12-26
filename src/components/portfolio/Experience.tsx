@@ -1,4 +1,4 @@
-import { currentRole, expertise, previousRoles } from "@/content/portfolio";
+import { currentRole, portfolioNarrative, previousRoles } from "@/content/portfolio";
 import { Reveal } from "./Reveal";
 
 export function Experience() {
@@ -67,20 +67,10 @@ export function Experience() {
             })}
           </ol>
 
-          <Reveal className="mt-16">
-            <h3 className="text-2xl tracking-[-0.03em]">Areas of expertise</h3>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {expertise.map((e) => (
-                <div key={e.area} className="rounded-lg border bg-card p-5">
-                  <p className="eyebrow text-primary">{e.area}</p>
-                  <ul className="mt-3 flex flex-wrap gap-1.5">
-                    {e.items.map((i) => (
-                      <li key={i} className="rounded-full border bg-background px-2.5 py-1 text-xs">{i}</li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+          <Reveal className="mt-12 rounded-xl border bg-secondary/30 p-6">
+            <p className="eyebrow text-primary">Professional delivery focus</p>
+            <h3 className="mt-3 text-2xl tracking-[-0.03em]">{portfolioNarrative.professionalFocus}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{portfolioNarrative.professionalApproach}</p>
           </Reveal>
 
         </div>

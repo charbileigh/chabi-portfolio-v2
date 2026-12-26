@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { enterpriseAiStudy } from "@/content/enterprise-ai";
 import cosmos from "@/assets/cosmos.svg";
 import { Button } from "@/components/ui/button";
-import { currentRole, indexProjects, featuredProjects, profile } from "@/content/portfolio";
+import { currentRole, indexProjects, featuredProjects, profile, portfolioNarrative } from "@/content/portfolio";
 
 const facts = [
   { value: "4+", label: "years in software" },
@@ -24,9 +24,9 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
           <h1 id="hero-title" className="display mt-6 text-4xl sm:text-5xl lg:text-6xl">
             Hi, I’m <em className="text-primary">{profile.nickname}.</em>
           </h1>
-          <p className="mt-6 max-w-[54ch] text-[1.08rem] leading-relaxed text-foreground/80">
-            {profile.summary}
-          </p>
+          <div className="mt-6 max-w-[54ch] space-y-4 text-[1.08rem] leading-relaxed text-foreground/80">
+            {portfolioNarrative.introduction.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          </div>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button asChild variant="hero" size="lg">
               <a href="#work">

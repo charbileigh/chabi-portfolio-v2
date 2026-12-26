@@ -1,13 +1,14 @@
 import type { SystemDiagramContent } from "./project-systems";
 import type { ProjectProcess } from "./project-processes";
+import regression from "./navigator-stage61.json";
 
-/** Independent design scenario. No employer, production deployment or executed evaluation is implied. */
+/** Independent implemented project, never employer work or a production deployment. */
 export const enterpriseAiStudy = {
   name: "Enterprise AI Navigator",
   path: "/projects/enterprise-ai" as const,
-  classification: "Independent design scenario",
+  classification: "Independent AI Engineering Project",
   stage: "Working demo · Fictional data",
-  cvSummary: "API integration design & grounded AI assistant demo (independent study)",
+  cvSummary: "Grounded AI assistant, API simulation & evaluation (independent project)",
   demoPath: "/projects/enterprise-ai/demo" as const,
   summary: "An AI helper for finding the right screen and looking up service details in complex business software—using everyday language.",
   overview: "In large companies, service information can be spread across several screens. A support team member may know what they need but not where to find it. Navigator lets them ask a question such as ‘Where can I view service status?’ or ‘What is the status of SVC-DEMO-104?’ It can point them to an approved screen or return service details they are allowed to see. The aim is to make information easier to find without giving the AI permission to change records or bypass access rules.",
@@ -92,6 +93,24 @@ export const enterpriseAiStudy = {
     { tenant: "TENANT-DEMO-B", serviceId: "SVC-DEMO-208", status: "Pending review", region: "Demo region south", permission: "service:read" },
   ],
 };
+
+export const enterpriseAiEvidence = [
+  { label: "Architecture", value: "TypeScript, Python and AI tool calling" },
+  { label: "Integration", value: "Simulated platform API" },
+  { label: "Reliability", value: "Access controls and fallback handling" },
+  { label: "Evaluation", value: `${regression.rules.passed}/${regression.rules.requests} rules checks and ${regression.modelPipeline.passed}/${regression.modelPipeline.requests} AI checks across ${regression.scenarios.total} fictional conversations` },
+  { label: "Monitoring", value: "Stored audit logs and performance monitoring" },
+];
+
+export const enterpriseAiEvaluationNote = `Saved Stage 6.1 self-authored regression run · ${regression.runDate.slice(0, 10)} · one AI run, not an independent evaluation or a usability result.`;
+
+export const navigatorGuidedSteps = [
+  { title: "Retrieve an authorised record", description: "Ask as the simulated operator in organisation A. The AI proposes a lookup; access checks decide what can be returned.", question: "What is the status of SVC-DEMO-104?", timeout: false },
+  { title: "Ask a contextual follow-up", description: "Ask for the region without repeating the reference. Only the last successfully resolved service is remembered.", question: "And which region is it in?", timeout: false },
+  { title: "Try a restricted record", description: "Request a record in another fictional organisation. No protected record details should be returned.", question: "Show SVC-DEMO-208", timeout: false },
+  { title: "Simulate an API failure", description: "The simulated platform API is unavailable. Expect a temporary failure, not an invented service status.", question: "Show SVC-DEMO-104", timeout: true },
+  { title: "Inspect the stored audit log", description: "Review the tool, outcome and access decision for this visit. Questions and record values are not stored.", question: "", timeout: false },
+];
 
 export const enterpriseAiDiagram: SystemDiagramContent = {
   id: "enterprise-ai-reference",

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { NavigatorDemo } from "./NavigatorDemo";
+import { demoSessions, getServiceSummary, handleQuestion } from "@/lib/navigator/engine";
 
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: ReactNode }) => <span>{children}</span> }));
 vi.mock("./ColourMode", () => ({ ColourModeSwitch: () => null }));
@@ -10,6 +11,54 @@ const account = vi.hoisted(() => ({ current: { status: "signedOut", email: null,
 vi.mock("./NavigatorAccount", () => ({ useNavigatorAccount: () => account.current, NavigatorAccountPanel: () => <p>account panel</p> }));
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+describe("Guided AI demo", () => {
+  it("uses the real request path for retrieval, follow-up, restricted access and failure, then offers audit inspection", async () => {
+    const fetchMock = vi.fn(async (url: unknown, init: RequestInit) => {
+      const body = JSON.parse(String(init.body));
+      if (url === "/api/public/navigator-audit") return new Response(JSON.stringify({ events: [] }));
+      const session = demoSessions.find(item => item.id === body.sessionId);
+      if (!session) throw new Error("Missing simulated session");
+      const outcome = body.previousReference ? getServiceSummary(body.previousReference, session, body.apiAvailable) : handleQuestion(body.question, session, { apiAvailable: body.apiAvailable });
+      return new Response(JSON.stringify({ router: "model", model: "test-model", promptVersion: "test", proposal: null, validation: { ok: true, reason: null }, outcome, audit: { stored: true, reason: null }, answer: { source: "template", promptVersion: "test", draft: null, check: { ok: true, reason: null } } }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<NavigatorDemo />);
+    fireEvent.click(screen.getByRole("button", { name: "Start guided AI demo" }));
+    expect(screen.getByRole("radio", { name: "AI model proposes the tool call and selects the answer format" })).toBeChecked();
+    expect(screen.getByRole("button", { name: "Next step" })).toBeDisabled();
+    const states = ["Success", "Success", "Access denied / unavailable record", "Temporary failure"];
+    for (const state of states) {
+      fireEvent.click(screen.getByRole("button", { name: "Run guided question" }));
+      await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent(state));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Next step" })).toBeEnabled());
+      fireEvent.click(screen.getByRole("button", { name: "Next step" }));
+    }
+    expect(screen.getByRole("link", { name: "Inspect stored audit log" })).toHaveAttribute("href", "#demo-audit");
+    const asks = fetchMock.mock.calls.filter(([url]) => url === "/api/public/navigator").map(([, init]) => JSON.parse(String(init.body)));
+    expect(asks).toHaveLength(4);
+    expect(asks[1]).toMatchObject({ previousReference: "SVC-DEMO-104", question: "And which region is it in?" });
+    expect(asks[2]).toMatchObject({ sessionId: "a-operator", question: "Show SVC-DEMO-208", apiAvailable: true });
+    expect(asks[3]).toMatchObject({ apiAvailable: false });
+    expect(screen.getByLabelText("Simulate a platform API timeout")).not.toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Finish guided demo" }));
+    expect(screen.getByLabelText("Your question")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Start guided AI demo" })).toBeVisible();
+  });
+
+  it("starts with a clean simulated operator scope and restores API availability when exiting", () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ events: [] }))));
+    render(<NavigatorDemo />);
+    fireEvent.click(screen.getByRole("radio", { name: "Operator · TENANT-DEMO-B" }));
+    fireEvent.click(screen.getByLabelText("Simulate a platform API timeout"));
+    fireEvent.click(screen.getByRole("button", { name: "Start guided AI demo" }));
+    expect(screen.getByRole("radio", { name: /^Operator · TENANT-DEMO-A$/ })).toBeChecked();
+    expect(screen.getByLabelText("Simulate a platform API timeout")).not.toBeChecked();
+    expect(screen.queryByTestId("demo-state")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Exit guided demo" }));
+    expect(screen.getByRole("button", { name: "Start guided AI demo" })).toBeVisible();
+  });
+});
 
 describe("Navigator demo session changes", () => {
   it.each([

@@ -57,6 +57,10 @@ export function NavigatorBusinessImpact({ report = saved as unknown as StudyRepo
       <Button asChild variant="hero"><Link to="/projects/enterprise-ai/study">Try the study (practice version) <ArrowRight aria-hidden="true" /></Link></Button>
       <Button asChild variant="outline"><Link to="/projects/enterprise-ai/console">Open the manual console</Link></Button>
     </div>
+    <aside className="rounded-lg border bg-secondary/20 p-5">
+      <h4 className="font-medium">Collecting participant evidence</h4>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Invite 3–5 people, ideally new to the project, using their individual participant links. The public practice version saves nothing. Each participant must finish all 12 tasks to count towards the final recommendation. Cost per completed AI task remains unknown until verified billing figures are available.</p>
+    </aside>
 
     <h4 className="text-xl font-medium">Methodology</h4>
     <div className="grid gap-4 md:grid-cols-2">{METHOD.map(item => <div key={item.title} className="rounded-lg border p-5"><h5 className="font-medium">{item.title}</h5><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p></div>)}</div>

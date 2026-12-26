@@ -44,8 +44,8 @@ export function AskMe() {
 
   return (
     <section id="ask" aria-labelledby="ask-title" className="border-t">
-      <div className="wrap grid gap-12 py-20 md:grid-cols-[1fr_1.8fr] md:gap-20 md:py-28">
-        <Reveal>
+      <div className="wrap grid gap-12 py-20 md:grid-cols-[minmax(0,1fr)_minmax(0,1.8fr)] md:gap-20 md:py-28">
+        <Reveal className="min-w-0">
           <p className="folio">
             <span className="text-primary">04</span> / Ask me
           </p>
@@ -82,7 +82,7 @@ export function AskMe() {
           </div>
         </Reveal>
 
-        <Reveal delay={100}>
+        <Reveal delay={100} className="min-w-0">
           <div className="flex h-[540px] flex-col overflow-hidden rounded-xl border bg-card shadow-card">
             <div className="flex items-center justify-between border-b px-5 py-3">
               <div className="flex items-center gap-2.5">
@@ -118,7 +118,7 @@ export function AskMe() {
                     </p>
                     <div className="flex flex-wrap gap-2">
                       {suggestedQuestions.map((q) => (
-                        <Button key={q} variant="petal" size="pill" disabled={busy} onClick={() => ask(q)}>
+                        <Button key={q} variant="petal" size="pill" className="h-auto max-w-full whitespace-normal py-2 text-left" disabled={busy} onClick={() => ask(q)}>
                           {q}
                         </Button>
                       ))}

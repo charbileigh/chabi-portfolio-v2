@@ -10,7 +10,7 @@ import {
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
 import { projectImages } from "./project-images";
-import { enterpriseAiStudy } from "@/content/enterprise-ai";
+import { enterpriseAiStudy, enterpriseAiEvidence, enterpriseAiEvaluationNote } from "@/content/enterprise-ai";
 
 const categoryNote: Record<ProjectCategory, string> = {
   Testing: "Testing & quality",
@@ -31,12 +31,14 @@ export function Work() {
             <p className="mt-4 text-sm font-medium">{enterpriseAiStudy.stage}</p>
             <div className="mt-5 flex flex-wrap items-center gap-4">
               <Button asChild variant="hero"><Link to={enterpriseAiStudy.demoPath} aria-label="Try the Enterprise AI Navigator demo">Try the demo <ArrowUpRight className="size-4" aria-hidden="true" /></Link></Button>
-              <Link to={enterpriseAiStudy.path} aria-label="Read the Enterprise AI Navigator case study" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary link-underline">Explore the design case study <ArrowUpRight className="size-4" aria-hidden="true" /></Link>
+              <Link to={enterpriseAiStudy.path} aria-label="Read the Enterprise AI Navigator case study" className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-primary link-underline">Read the case study <ArrowUpRight className="size-4" aria-hidden="true" /></Link>
             </div>
+            <p className="mt-5 max-w-[65ch] text-xs leading-relaxed text-muted-foreground">Independent side project, not employer work. Fictional records and a simulated API; not connected to a real enterprise platform.</p>
           </div>
           <div className="rounded-lg border bg-secondary/40 p-5">
-            <p className="folio">Illustrative design flow</p>
-            <ol className="mt-4 space-y-3 text-sm">{["User question", "Permission-aware tool selection", "Approved platform API", "Sourced answer or safe refusal"].map((step, index) => <li key={step} className="flex gap-3"><span className="text-primary">{String(index + 1).padStart(2, "0")}</span><span>{step}</span></li>)}</ol>
+            <p className="folio">Current implementation</p>
+            <dl className="mt-4 divide-y divide-border text-sm">{enterpriseAiEvidence.map(item => <div key={item.label} className="grid gap-1 py-3 first:pt-0"><dt className="font-medium text-primary">{item.label}</dt><dd className="leading-relaxed">{item.value}</dd></div>)}</dl>
+            <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{enterpriseAiEvaluationNote}</p>
           </div>
         </div>
       </Reveal>

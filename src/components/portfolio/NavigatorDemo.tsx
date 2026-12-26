@@ -11,6 +11,7 @@ import evaluation from "@/content/navigator-eval.json";
 import { sessionForMembership } from "@/lib/navigator/operator";
 import { NavigatorPage } from "./NavigatorPage";
 import { NavigatorAccountPanel, useNavigatorAccount } from "./NavigatorAccount";
+import { navigatorGuidedSteps } from "@/content/enterprise-ai";
 
 const stateLabels: Record<Outcome["state"], string> = { success: "Success", clarify: "Clarification required", denied: "Access denied / unavailable record", failure: "Temporary failure" };
 
@@ -34,6 +35,8 @@ export function NavigatorDemo() {
   const run = turns[turns.length - 1] ?? null;
   const [count, setCount] = useState(0);
   const [router, setRouter] = useState<Router>("rules");
+  const [guideIndex, setGuideIndex] = useState<number | null>(null);
+  const guideStep = guideIndex === null ? undefined : navigatorGuidedSteps[guideIndex];
   const [pending, setPending] = useState(false);
   /** Identifies the newest request so a late model reply never appears under another user or router. */
   const latest = useRef(0);
@@ -140,6 +143,20 @@ export function NavigatorDemo() {
     add({ ...base, result: reply.outcome, routing: { router: "model", promptVersion: reply.promptVersion, answer: reply.answer.source === "model" ? `model:${reply.answer.promptVersion}` : "template" }, model: { name: reply.model, proposal: reply.proposal, accepted: reply.validation.ok, reason: reply.validation.reason, comparison: compareOutcomes(baseline, reply.outcome), answer: reply.answer, ...(previousReference ? { previousReference } : {}) } });
   }
   function submit(event: FormEvent) { event.preventDefault(); void ask(question); }
+  function prepareGuide(index: number) {
+    const step = navigatorGuidedSteps[index];
+    if (!step) return;
+    if (index === 0) {
+      reset(true);
+      setIdentity("simulated");
+      setSessionId("a-operator");
+      setRouter("model");
+    }
+    setGuideIndex(index);
+    setTimeoutOn(step.timeout);
+    setQuestion(step.question);
+    if (!step.question) void loadLog();
+  }
   const runSession = run ? (session?.id === run.sessionId ? session : demoSessions.find(item => item.id === run.sessionId)) : undefined;
 
   return <NavigatorPage mainId="navigator-demo" skipLabel="Skip to demo" back={{ to: "/projects/enterprise-ai", label: "Back to the case study" }} eyebrow="Enterprise AI Navigator · Working demo" title="Ask it a question" lead="The model proposes a read-only action. The application checks permissions, retrieves fictional service data through a simulated API and writes each decision to a stored audit log." badge="Prototype stage 6.1 · Reliability and private live monitoring · Fictional data">
@@ -150,6 +167,31 @@ export function NavigatorDemo() {
         </p></details>
       </aside>
 
+      <section aria-labelledby="guided-demo-title" className="mt-6 rounded-2xl border border-primary/25 bg-secondary/30 p-5 md:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div><p className="eyebrow text-primary">A quick introduction · About 60 seconds</p><h2 id="guided-demo-title" className="mt-2 text-2xl font-medium">Try the guided AI demo</h2></div>
+          {guideIndex === null ? <Button type="button" disabled={pending} onClick={() => prepareGuide(0)}>Start guided AI demo</Button> : <Button type="button" variant="ghost" onClick={() => { setGuideIndex(null); setTimeoutOn(false); }}>Exit guided demo</Button>}
+        </div>
+        {!guideStep ? <p className="mt-3 max-w-[85ch] text-sm leading-relaxed text-muted-foreground">Five steps: look up an authorised service, ask a follow-up, test restricted access, simulate a failure and inspect the log. Starts with the AI model and a simulated operator; no sign-in needed. Move at your own pace—model response times vary.</p> : <div className="mt-5 border-t border-primary/15 pt-5">
+          <p className="text-sm font-medium text-primary">Step {(guideIndex ?? 0) + 1} of {navigatorGuidedSteps.length}</p>
+          <h3 className="mt-2 text-xl font-medium">{guideStep.title}</h3>
+          <p className="mt-2 max-w-[85ch] text-sm leading-relaxed text-muted-foreground">{guideStep.description}</p>
+          {guideStep.question && <p className="mt-3 text-sm font-medium">“{guideStep.question}”</p>}
+          <div className="mt-4 flex flex-wrap gap-3">
+            {guideStep.question ? <>
+              <Button type="button" disabled={pending} onClick={() => void ask(guideStep.question)}>Run guided question</Button>
+              <Button type="button" variant="outline" disabled={pending || run?.question !== guideStep.question} onClick={() => prepareGuide((guideIndex ?? 0) + 1)}>Next step</Button>
+              {run?.question === guideStep.question && <a href="#demo-result" className="inline-flex min-h-11 items-center text-sm font-medium text-primary link-underline">View this answer</a>}
+            </> : <>
+              <Button asChild><a href="#demo-audit">Inspect stored audit log</a></Button>
+              <Button type="button" variant="outline" disabled={log.status === "loading"} onClick={() => void loadLog()}>Refresh guided log</Button>
+              <Button type="button" variant="ghost" onClick={() => { setGuideIndex(null); setTimeoutOn(false); setQuestion(""); }}>Finish guided demo</Button>
+            </>}
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">This runs real demo requests, not a prerecorded result. If the AI is unavailable, the answer identifies the rule-based fallback. It does not create a usability-study session.</p>
+        </div>}
+      </section>
+
       <div className="navigator-workspace mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
         <section aria-labelledby="demo-ask" className="navigator-panel min-w-0 rounded-2xl border bg-card p-5 md:p-7">
           <p className="eyebrow mb-2">01 / Set up & ask</p>
@@ -158,7 +200,7 @@ export function NavigatorDemo() {
             <fieldset>
               <legend className="font-medium">Who is asking</legend>
               <div className="mt-3 space-y-2">{([["simulated", "Simulated users (no sign-in needed)"], ["account", "My own account (real sign-in)"]] as const).map(([value, label]) => <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 text-sm has-checked:border-primary has-checked:bg-secondary">
-                <input type="radio" name="identity" value={value} checked={identity === value} onChange={() => setIdentity(value)} className="size-4 accent-(--primary)" />
+                <input type="radio" name="identity" value={value} checked={identity === value} onChange={() => { setGuideIndex(null); setIdentity(value); }} className="size-4 accent-(--primary)" />
                 <span className="min-w-0 break-words">{label}</span>
               </label>)}</div>
               {identity === "account" && <div className="mt-3"><NavigatorAccountPanel account={account} /></div>}
@@ -168,19 +210,19 @@ export function NavigatorDemo() {
             {identity === "simulated" && <fieldset>
               <legend className="font-medium">Signed-in as</legend>
               <div className="mt-3 space-y-2">{demoSessions.map(item => <label key={item.id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 text-sm has-checked:border-primary has-checked:bg-secondary">
-                <input type="radio" name="session" value={item.id} checked={sessionId === item.id} onChange={() => { setSessionId(item.id); reset(); }} className="size-4 accent-(--primary)" />
+                <input type="radio" name="session" value={item.id} checked={sessionId === item.id} onChange={() => { setGuideIndex(null); setSessionId(item.id); reset(); }} className="size-4 accent-(--primary)" />
                 <span className="min-w-0 break-words">{item.label}</span>
               </label>)}</div>
             </fieldset>}
             <fieldset>
               <legend className="font-medium">Router</legend>
               <div className="mt-3 space-y-2">{([["rules", "Rule-based router (no AI model)"], ["model", "AI model proposes the tool call and selects the answer format"]] as const).map(([value, label]) => <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 text-sm has-checked:border-primary has-checked:bg-secondary">
-                <input type="radio" name="router" value={value} checked={router === value} onChange={() => { setRouter(value); reset(); }} className="size-4 accent-(--primary)" />
+                <input type="radio" name="router" value={value} checked={router === value} onChange={() => { setGuideIndex(null); setRouter(value); reset(); }} className="size-4 accent-(--primary)" />
                 <span className="min-w-0 break-words">{label}</span>
               </label>)}</div>
             </fieldset>
             <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
-              <input type="checkbox" checked={timeout} onChange={event => setTimeoutOn(event.target.checked)} className="size-4 accent-(--primary)" />
+              <input type="checkbox" checked={timeout} onChange={event => { setGuideIndex(null); setTimeoutOn(event.target.checked); }} className="size-4 accent-(--primary)" />
               Simulate a platform API timeout
             </label>
             <div>

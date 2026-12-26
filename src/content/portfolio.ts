@@ -15,6 +15,12 @@ export const profile = {
 };
 
 export const portfolioNarrative = {
+  professionalFocus: "Bespoke software deliverables",
+  professionalApproach: "I work with clients and engineering teams to clarify requirements, map workflows and validate data and integrations. I follow changes through configuration, testing, deployment and post-release validation.",
+  introduction: [
+    "I’m a Technical Systems Analyst with over four years of experience working across software development, quality assurance and enterprise telecommunications and IoT platforms.",
+    "I work with clients and engineering teams to understand business problems, design workflows, investigate data and validate integrations. I’m also expanding my work into AI agent configuration, integration and evaluation.",
+  ],
   supporting: "Practical testing and product-development projects, with source code and live demos where available.",
   background: "My long-term goal is to become a Forward Deployed AI Engineer, combining my experience in systems analysis, software engineering and data with applied AI to solve real-world business problems.",
 };
@@ -246,6 +252,15 @@ export const expertise: { area: string; items: string[] }[] = [
     area: "Quality & delivery",
     items: ["Quality assurance", "UAT and acceptance testing", "Test automation", "Agile and SDLC", "Release validation", "Cross-functional delivery"],
   },
+];
+
+/** One homepage view of expertise and its supporting tools; CV facts stay separate. */
+export const expertiseAndTools = [
+  { area: "Systems analysis & solution design", items: expertise[0]?.items ?? [], tools: ["Process mapping", "Data flows", "Acceptance criteria", "UML / BPMN"] },
+  { area: "Platform & process design", items: expertise[1]?.items ?? [], tools: ["DevExpress", "Agile Scrum"] },
+  { area: "Data & integration", items: expertise[2]?.items ?? [], tools: ["SQL", "PostgreSQL", "MariaDB", "Python", "JavaScript", "Bash", "Git"] },
+  { area: "Quality & delivery", items: expertise[3]?.items ?? [], tools: ["Robot Framework", "Integration testing", "Regression testing", "Log investigation", "Incident triage"] },
+  { area: "AI delivery", items: toolbox.find(group => group.group === "AI delivery")?.items ?? [], tools: [] },
 ];
 
 export const currentRole = {

@@ -1,5 +1,5 @@
 import { Award, BookOpen, GraduationCap, MapPin } from "lucide-react";
-import { credentials, portfolioNarrative, profile, toolbox } from "@/content/portfolio";
+import { credentials, expertiseAndTools, portfolioNarrative, profile } from "@/content/portfolio";
 import { education, publications } from "@/content/recruiter";
 import { Reveal } from "./Reveal";
 import { DancingFlower } from "./DancingFlower";
@@ -66,13 +66,15 @@ export function About() {
           </Reveal>
 
           <Reveal className="mt-12" delay={120}>
-            <h3 className="text-2xl tracking-[-0.03em]">Tools and skills</h3>
+            <h3 className="text-2xl tracking-[-0.03em]">Expertise & tools</h3>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">The problems I work on, and the tools I use to investigate, design and validate solutions.</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
-              {toolbox.map((t) => (
-                <div key={t.group} className="rounded-lg border bg-card p-5">
-                  <p className="eyebrow">{t.group}</p>
+              {expertiseAndTools.map((t) => (
+                <div key={t.area} className="rounded-lg border bg-card p-5">
+                  <p className="eyebrow text-primary">{t.area}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t.items.join(" · ")}</p>
                   <ul className="mt-3 flex flex-wrap gap-1.5">
-                    {t.items.map((i) => (
+                    {t.tools.map((i) => (
                       <li key={i} className="rounded-full border border-rule-soft bg-background px-2.5 py-1 text-xs text-foreground/80">
                         {i}
                       </li>

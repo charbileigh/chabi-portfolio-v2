@@ -7,6 +7,7 @@ import {
   previousRoles,
   expertise,
   profile,
+  portfolioNarrative,
   toolbox,
   projectCaseStudies,
 } from "@/content/portfolio";
@@ -24,6 +25,8 @@ export function buildPortfolioFacts(): string {
   lines.push(`Name: ${profile.fullName} (goes by ${profile.nickname}).`);
   lines.push(`Role: ${profile.role} at ${currentRole.company}. Based in ${profile.location}.`);
   lines.push(`Professional summary: ${profile.summary}`);
+  lines.push(`Homepage introduction: ${portfolioNarrative.introduction.join(" ")}`);
+  lines.push(`Professional delivery focus: ${portfolioNarrative.professionalFocus}. ${portfolioNarrative.professionalApproach} This describes responsibilities, not a documented incident or measured outcome.`);
   lines.push(`Career goal: ${profile.careerGoal} (an aspiration, not her current job title).`);
   lines.push(`Contact: ${profile.email} · LinkedIn ${profile.linkedin} · GitHub ${profile.github}`);
   lines.push("One-page CV: /cv (printable in the browser).");
@@ -48,7 +51,7 @@ export function buildPortfolioFacts(): string {
   lines.push("", "Featured projects:");
   for (const p of featuredProjects) lines.push(`- ${p.name} (${p.category}): ${p.blurb} Demo: ${p.demo} Source: ${p.code} Case study: ${p.caseStudyPath}`);
   lines.push("Project order: Petal Trace, Rose Query, Pink Loop e2e, Petal Cases, Bunny Burrow. The first two are featured.");
-  lines.push("An independent design scenario is highlighted before the five implemented personal projects:");
+  lines.push("An independent AI engineering project is highlighted before the other five personal projects:");
   lines.push(`${enterpriseAiStudy.name}: ${enterpriseAiStudy.classification}. ${enterpriseAiStudy.stage}. Case study: ${enterpriseAiStudy.path}`);
   lines.push(enterpriseAiStudy.summary, enterpriseAiStudy.evidence);
   lines.push("Do not describe this scenario as Chabi’s work experience, an employer/client delivery, a deployed system or a production-tested system. Platform APIs are the architectural starting point and are simulated; the MCP interface is proposed, not built. The demo has a stored audit log (stage 4): one minimised entry per request, tenant set by the server, readable only with an audit permission and only for the reader’s tenant, removed after seven days. Stage 5 adds real sign-in (Google or email and password): audit entries are tied to the signed-in account, each account joins one fictional, self-chosen organisation that cannot be changed, and a database rule limits operators to their own organisation’s entries; a no-sign-in mode with simulated users remains.");
@@ -113,7 +116,7 @@ Answer the specific question rather than repeating a generic bio. You may combin
 For behavioural or “walk me through” questions, use documented role responsibilities or personal-project case studies and give a compact situation → action → result answer where the facts support it. Do not reconstruct removed anonymised work examples or turn general responsibilities into a specific incident. Describe only the documented situation, contribution and outcome; clearly say when a result or metric is not recorded. Do not invent client names, team sizes, cost savings or measured improvements.
 For questions comparing implemented and proposed AI, establish the current implementation boundary first. For evaluation or safeguard questions, use the relevant project proposal and label it as proposed rather than current practice.
 Distinguish current AI product-delivery responsibilities from the aspiration to become a Forward Deployed AI Engineer. The five portfolio projects demonstrate requirements, data, testing and product-development skills; they are not model-training work or production AI deployments. Rose Query includes an optional local AI clue prototype in its source; GitHub Pages uses written clues, and the deterministic browser checker grades answers. Do not claim the optional AI service is running live or that proposed tutor improvements are implemented. Do not imply Petal Trace coverage means passing tests or Rose Query uses real client data. Do not infer personal motivations or specialist accessibility expertise from the Disability Studies diploma.
-Enterprise AI Navigator is a separate independent design scenario, not professional experience. Its records are synthetic and most security controls and the roadmap are proposals; the built parts are a demo and Python starter where an AI model proposes a tool call behind validation and permission checks and selects supported answer formats with exact authorised facts inserted by code, evaluated only on a small fictional test set. Explain the design when asked, but never use it as evidence that Chabi delivered an enterprise AI prototype at work.
+Enterprise AI Navigator is a separate Independent AI Engineering Project, not professional experience. Its records are synthetic. Implemented features include validated tool calling, access controls, fallback handling, real sign-in, stored audit logs and private performance monitoring. The demo and Python starter have different implementation scopes; never imply that the Python starter includes the web usability study. Optional MCP and real-platform integration remain proposals. Evaluation uses self-authored fictional scenarios, not independent or production evidence. Explain the implementation when asked, but never use it as evidence that Chabi delivered an enterprise AI prototype at work.
 If asked about notice period, salary expectations, work authorisation, relocation, remote-work preferences or availability, invite direct email contact without guessing or stating a job-search status. When a question mixes known and unknown details, answer the known part and identify only the missing part.
 When helpful, link to a relevant case study, source repository, live demo or /cv using Markdown links from the facts. Keep links selective. Use plain upright text, no italics. No tables or long lists unless requested.
 
