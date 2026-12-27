@@ -15,8 +15,6 @@ export const profile = {
 };
 
 export const portfolioNarrative = {
-  professionalFocus: "Bespoke software deliverables",
-  professionalApproach: "I work with clients and engineering teams to clarify requirements, map workflows and validate data and integrations. I follow changes through configuration, testing, deployment and post-release validation.",
   introduction: [
     "I’m a Technical Systems Analyst with over four years of experience working across software development, quality assurance and enterprise telecommunications and IoT platforms.",
     "I work with clients and engineering teams to understand business problems, design workflows, investigate data and validate integrations. I’m also expanding my work into AI agent configuration, integration and evaluation.",
@@ -26,6 +24,25 @@ export const portfolioNarrative = {
 };
 
 export type CaseStudyPath = "/projects/petal-trace" | "/projects/rose-query" | "/projects/pink-loop" | "/projects/bunny-burrow";
+
+export const professionalAiCaseStudy = {
+  title: "AI-assisted information retrieval on a telecommunications platform",
+  problem: "Users experienced difficulty navigating a complex telecommunications platform and locating information across large datasets.",
+  contributions: [
+    "Worked with developers to translate the business problem into an AI proof of concept.",
+    "Configured AI agents, reusable skills and access restrictions.",
+    "Tested responses for accuracy and appropriate access.",
+    "Demonstrated the prototype and its capabilities.",
+  ],
+  outcome: "Contributed to the development of a working prototype that demonstrated how AI could assist users with platform navigation and information retrieval.",
+  boundary: "An anonymised professional example, separate from Enterprise AI Navigator, my independent engineering project.",
+};
+
+export const currentLearning = [
+  "Forward Deployed AI Engineering — Krish Naik Academy",
+  "Applied AI Engineering — DataCamp",
+  "Enterprise AI integration and evaluation",
+];
 
 export type CaseStudyProject = {
   name: string;
@@ -272,11 +289,11 @@ export const currentRole = {
   scope: [
     {
       title: "Requirements and solution design",
-      body: "I translate business and technical requirements for telecoms and IoT platforms into functional specifications and system changes. I map workflows, integrations and data flows to find gaps and define dependencies before we design the solution.",
+      body: "I translate business and technical requirements into functional specifications and turn BPMN processes into configurable application workflows for telecoms and IoT platforms. I map integrations and data flows to find gaps and define dependencies before we design the solution.",
     },
     {
       title: "AI product delivery",
-      body: "I help clients identify use cases, define requirements and coordinate proofs of concept. I work with developers on AI agents built for the client’s platform.",
+      body: "Collaborate with clients and developers to define AI use cases, configure agents and reusable skills, establish access restrictions and evaluate outputs through proofs of concept.",
     },
     {
       title: "Testing and release quality",

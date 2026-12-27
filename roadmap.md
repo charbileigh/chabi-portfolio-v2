@@ -1,7 +1,7 @@
 # Current tasks
+- [ ] Push verified professional case-study, CV and Krish Naik Academy updates to the portfolio GitHub repository and check its automatic tests; do not publish the website.
 - [x] Strengthen personal homepage introduction, show saved Navigator implementation evidence, merge expertise/tools and verify a visitor-controlled guided AI demo; all five live steps, desktop/tablet/phone layouts and 212 tests passed.
-- [ ] Real professional problem example waits on Chabi’s incident, actions and outcome; do not recreate removed examples.
-- [x] Reflect Chabi’s bespoke-software deliverables as a professional focus, not an invented case study; confirmed on the homepage.
+- [x] Add Chabi’s supplied professional AI retrieval case study separately from Navigator; strengthen CV AI/BPMN/automation responsibilities, label public study links as previews and show current learning separately from credentials. Desktop/tablet/phone checks pass; CV prints to one A4 page with four priority project links. Corrected a second-page overflow through print spacing, without shrinking the font.
 - [x] Amend expertise wording, restore Python, Bash and Robot Framework in CV technical skills, and link projects with Navigator, Petal Trace, Rose Query and Pink Loop first; browser checks and one-page A4 print with clickable links pass.
 - [x] Status questions that name a service ("Check the service status for SVC-DEMO-104") now return the record in both assistants; study reports "right first time" beside completion; only participants who finished all 12 tasks count towards figures and the recommendation; 210 web and 68 Python tests pass.
 - [x] Improve manual-console navigation and search directly: flexible reference/status/region search, clear filters, dashboard shortcuts and visible phone menus; 198 tests pass and browser checks cover standalone and practice consoles. No study findings claimed.

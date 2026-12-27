@@ -79,7 +79,7 @@ function CvPage() {
               <ul className="mt-1.5 list-disc space-y-1 pl-4 text-foreground/80">
                 {currentRole.scope.map((s) => (
                   <li key={s.title}>
-                    <span className="font-semibold text-foreground">{s.title}.</span> {s.body.split(". ")[0]}.
+                    <span className="font-semibold text-foreground">{s.title}.</span> {s.body.split(". ")[0]?.replace(/\.$/, "")}.
                   </li>
                 ))}
               </ul>
@@ -94,7 +94,7 @@ function CvPage() {
                 {r.body && <p className="mt-1 text-foreground/80">{r.body}</p>}
                 {r.highlights && (
                   <ul className="mt-1 list-disc space-y-0.5 pl-4 text-foreground/80">
-                    {r.highlights.slice(0, 3).map((h) => <li key={h}>{h}</li>)}
+                    {[...r.highlights.slice(0, 2), ...r.highlights.slice(3, 4)].map((h) => <li key={h}>{h}</li>)}
                   </ul>
                 )}
               </div>

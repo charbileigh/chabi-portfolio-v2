@@ -1,4 +1,4 @@
-import { currentRole, portfolioNarrative, previousRoles } from "@/content/portfolio";
+import { currentRole, professionalAiCaseStudy, previousRoles } from "@/content/portfolio";
 import { Reveal } from "./Reveal";
 
 export function Experience() {
@@ -68,9 +68,25 @@ export function Experience() {
           </ol>
 
           <Reveal className="mt-12 rounded-xl border bg-secondary/30 p-6">
-            <p className="eyebrow text-primary">Professional delivery focus</p>
-            <h3 className="mt-3 text-2xl tracking-[-0.03em]">{portfolioNarrative.professionalFocus}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{portfolioNarrative.professionalApproach}</p>
+            <p className="eyebrow text-primary">Professional case study · Anonymised</p>
+            <h3 className="mt-3 text-2xl tracking-[-0.03em]">{professionalAiCaseStudy.title}</h3>
+            <dl className="mt-6 space-y-5">
+              <div>
+                <dt className="font-semibold">The problem</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{professionalAiCaseStudy.problem}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold">My contribution</dt>
+                <dd><ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+                  {professionalAiCaseStudy.contributions.map(contribution => <li key={contribution}>{contribution}</li>)}
+                </ul></dd>
+              </div>
+              <div>
+                <dt className="font-semibold">Outcome</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{professionalAiCaseStudy.outcome}</dd>
+              </div>
+            </dl>
+            <p className="mt-6 border-t pt-4 text-xs leading-relaxed text-muted-foreground">{professionalAiCaseStudy.boundary}</p>
           </Reveal>
 
         </div>

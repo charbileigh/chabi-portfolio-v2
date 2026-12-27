@@ -74,7 +74,7 @@ function EvaluationResults({ demoPath }: { demoPath: "/projects/enterprise-ai/de
 export function EnterpriseAiCaseStudy() {
   return <NavigatorPage mainId="enterprise-study" skipLabel="Skip to case study" back={{ to: "/", hash: "work", label: "Back to selected projects" }} eyebrow={`Project case study · ${study.classification}`} title={study.name} lead={study.summary} badge={study.stage} actions={<>
       <Button asChild variant="hero" size="lg"><Link to={study.demoPath}>Try the demo <ArrowRight aria-hidden="true" /></Link></Button>
-      <Button asChild variant="outline" size="lg"><Link to="/projects/enterprise-ai/study">Take the usability study</Link></Button>
+      <Button asChild variant="outline" size="lg"><Link to="/projects/enterprise-ai/study">Preview the usability study</Link></Button>
     </>}>
       <article>
         <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{AT_A_GLANCE.map(([label, value]) => <div key={label} className="rounded-xl border bg-card p-4"><dt className="folio">{label}</dt><dd className="mt-2 text-sm font-medium leading-snug">{value}</dd></div>)}</dl>

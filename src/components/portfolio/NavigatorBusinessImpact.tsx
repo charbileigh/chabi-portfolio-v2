@@ -54,7 +54,7 @@ export function NavigatorBusinessImpact({ report = saved as unknown as StudyRepo
   return <div className="space-y-6" data-testid="business-impact">
     <p className="leading-relaxed text-muted-foreground">The question this section has to answer is whether adding AI is worth its extra cost and complexity, compared with ordinary navigation and with simple rules. That can only be answered by watching people do the same work each way, so I built a manual baseline and a short study to measure it.</p>
     <div className="flex flex-wrap gap-3">
-      <Button asChild variant="hero"><Link to="/projects/enterprise-ai/study">Try the study (practice version) <ArrowRight aria-hidden="true" /></Link></Button>
+      <Button asChild variant="hero"><Link to="/projects/enterprise-ai/study">Preview the usability study <ArrowRight aria-hidden="true" /></Link></Button>
       <Button asChild variant="outline"><Link to="/projects/enterprise-ai/console">Open the manual console</Link></Button>
     </div>
     <aside className="rounded-lg border bg-secondary/20 p-5">
