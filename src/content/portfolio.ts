@@ -7,7 +7,7 @@ export const profile = {
   nickname: "Chabi",
   role: "Technical Systems Analyst",
   summary: "Technical Systems Analyst with over four years of experience across software development, systems analysis, quality assurance and enterprise platform support within telecommunications and IoT. I translate client requirements into technical solutions, design workflows, validate integrations and contribute to the configuration, implementation and evaluation of AI-enabled solutions.",
-  careerGoal: "Forward Deployed AI Engineer",
+  careerGoal: "Forward deployed AI engineering and solutions architecture",
   location: "Johannesburg, South Africa",
   email: "chabi.seopa@gmail.com",
   linkedin: "https://linkedin.com/in/chabi-seopa",
@@ -25,7 +25,7 @@ export const portfolioNarrative = {
     "I work with clients and engineering teams to understand business problems, design workflows, investigate data and validate integrations. I’m also expanding my work into AI agent configuration, integration and evaluation.",
   ],
   supporting: "Practical testing and product-development projects, with source code and live demos where available.",
-  background: "My long-term goal is to become a Forward Deployed AI Engineer, combining my experience in systems analysis, software engineering and data with applied AI to solve real-world business problems.",
+  background: "My long-term goal is to pursue a career in forward deployed AI engineering and solutions architecture. I want to work directly with clients to understand their organisational challenges, drawing on my experience in systems analysis, software engineering and data to design, build and integrate AI solutions into existing enterprise systems and evaluate their impact.",
 };
 
 export type CaseStudyPath = "/projects/petal-trace" | "/projects/rose-query" | "/projects/bunny-burrow";

@@ -226,7 +226,7 @@ export const guideTopics: GuideTopic[] = [
       "future goal",
       "aspiration"
     ],
-    "answer": "My long-term goal is to become a Forward Deployed AI Engineer, combining my experience in systems analysis, software engineering and data with applied AI to solve real-world business problems."
+    "answer": "My long-term goal is to pursue a career in forward deployed AI engineering and solutions architecture. I want to work directly with clients to understand their organisational challenges, drawing on my experience in systems analysis, software engineering and data to design, build and integrate AI solutions into existing enterprise systems and evaluate their impact."
   },
   {
     "terms": [
