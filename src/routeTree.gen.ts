@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CvRouteImport } from './routes/cv'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ProjectsBunnyBurrowRouteImport } from './routes/projects.bunny-burrow'
 import { Route as ProjectsEnterpriseAiRouteImport } from './routes/projects.enterprise-ai'
@@ -34,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
 const CvRoute = CvRouteImport.update({
   id: '/cv',
   path: '/cv',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -114,6 +120,7 @@ const ProjectsEnterpriseAiStudyRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
   '/projects/enterprise-ai': typeof ProjectsEnterpriseAiRoute
@@ -132,6 +139,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
   '/projects/enterprise-ai': typeof ProjectsEnterpriseAiRoute
@@ -151,6 +159,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cv': typeof CvRoute
+  '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/projects/bunny-burrow': typeof ProjectsBunnyBurrowRoute
   '/projects/enterprise-ai': typeof ProjectsEnterpriseAiRoute
@@ -171,6 +180,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/cv'
+    | '/privacy'
     | '/reset-password'
     | '/projects/bunny-burrow'
     | '/projects/enterprise-ai'
@@ -189,6 +199,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/cv'
+    | '/privacy'
     | '/reset-password'
     | '/projects/bunny-burrow'
     | '/projects/enterprise-ai'
@@ -207,6 +218,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/cv'
+    | '/privacy'
     | '/reset-password'
     | '/projects/bunny-burrow'
     | '/projects/enterprise-ai'
@@ -226,6 +238,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CvRoute: typeof CvRoute
+  PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ProjectsBunnyBurrowRoute: typeof ProjectsBunnyBurrowRoute
   ProjectsEnterpriseAiRoute: typeof ProjectsEnterpriseAiRoute
@@ -256,6 +269,13 @@ declare module '@tanstack/react-router' {
       path: '/cv'
       fullPath: '/cv'
       preLoaderRoute: typeof CvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -362,6 +382,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CvRoute: CvRoute,
+  PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ProjectsBunnyBurrowRoute: ProjectsBunnyBurrowRoute,
   ProjectsEnterpriseAiRoute: ProjectsEnterpriseAiRoute,

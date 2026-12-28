@@ -15,7 +15,7 @@ export function SectionHeading({
   aside?: ReactNode;
 }) {
   return (
-    <Reveal className="mb-10 flex flex-wrap items-end justify-between gap-4">
+    <Reveal className="portfolio-section-heading mb-10 flex flex-wrap items-end justify-between gap-4">
       <div>
         <p className="folio">
           <span className="text-primary">{number}</span> / {label}

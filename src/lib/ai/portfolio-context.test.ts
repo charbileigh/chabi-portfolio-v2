@@ -49,7 +49,7 @@ describe("Recruiter guide grounding", () => {
     expect(facts).toContain("fictional shop database");
   });
 
-  it("offers evidence links for all five projects, not invented destinations", () => {
+  it("offers evidence links for all listed projects, not invented destinations", () => {
     const facts = buildPortfolioFacts();
     for (const project of featuredProjects) {
       expect(facts).toContain(project.code);
@@ -65,8 +65,7 @@ describe("Recruiter guide grounding", () => {
     const facts = buildPortfolioFacts();
     expect(facts).toContain("no API, shared database or account system");
     expect(facts).toContain("not a network API");
-    expect(facts).toContain("not unverified storefront internals");
-    expect(facts).toContain("not a continuously running timer");
+    expect(facts).toContain("Closed-app alarms and current offline caching are not verified");
     expect(facts).toContain("Proposed only, not implemented:");
   });
 });

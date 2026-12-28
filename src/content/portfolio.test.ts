@@ -20,7 +20,7 @@ describe("Ask me guide", () => {
 describe("Project discovery", () => {
   it("prioritises delivery and data projects while retaining Bunny Burrow", () => {
     expect([...featuredProjects, ...indexProjects].map((p) => p.name)).toEqual([
-      "Petal Trace", "Rose Query", "Pink Loop e2e", "Petal Cases", "Bunny Burrow",
+      "Petal Trace", "Rose Query", "Petal Cases", "Bunny Burrow",
     ]);
   });
   it("excludes the previous portfolio and unrelated demos from discovery", () => {
@@ -44,14 +44,21 @@ describe("Project discovery", () => {
 });
 
 describe("Project case studies", () => {
-  it("adds case-study links for Pink Loop e2e and Bunny Burrow but not Petal Cases", () => {
-    expect(indexProjects.find((project) => project.name === "Pink Loop e2e")?.caseStudyPath).toBe("/projects/pink-loop");
+  it("links the current Bunny Burrow demo and its matching GitHub source", () => {
+    const project = indexProjects.find((item) => item.name === "Bunny Burrow");
+    expect(project?.links).toEqual([
+      { label: "Demo", href: "https://bunnyfocus.fun/" },
+      { label: "Code", href: "https://github.com/charbileigh/Bunny-burrow" },
+    ]);
+  });
+  it("no longer lists Pink Loop e2e, and links a case study for Bunny Burrow but not Petal Cases", () => {
+    expect([...featuredProjects, ...indexProjects].some((project) => project.name.includes("Pink Loop"))).toBe(false);
     expect(indexProjects.find((project) => project.name === "Bunny Burrow")?.caseStudyPath).toBe("/projects/bunny-burrow");
     expect(indexProjects.find((project) => project.name === "Petal Cases")?.caseStudyPath).toBeUndefined();
   });
   it("gives both featured projects a complete, evidence-led case study", () => {
     const studies = Object.values(projectCaseStudies);
-    expect(studies.map((study) => study.projectName)).toEqual(["Petal Trace", "Rose Query", "Pink Loop e2e", "Bunny Burrow"]);
+    expect(studies.map((study) => study.projectName)).toEqual(["Petal Trace", "Rose Query", "Bunny Burrow"]);
 
     for (const project of featuredProjects) {
       const study = studies.find((candidate) => candidate.projectName === project.name);

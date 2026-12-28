@@ -31,8 +31,8 @@ export const recruiterQuestionGroups = [
       "How does Petal Trace connect requirements, test cases and defects?",
       "How does Rose Query check SQL answers without matching query text?",
       "What does Rose Query’s optional AI tutor actually do?",
-      "What do Pink Loop e2e and Petal Cases show about your testing approach?",
-      "How does Bunny Burrow handle offline use and interrupted sessions?",
+      "What does Petal Cases show about your testing approach?",
+      "How does Bunny Burrow connect focus sessions, tasks and progress?",
     ],
   },
   {
@@ -233,13 +233,12 @@ export const guideTopics: GuideTopic[] = [
       "project",
       "petal trace",
       "rose query",
-      "pink loop",
       "petal cases",
       "bunny burrow",
       "demo",
       "portfolio"
     ],
-    "answer": "Petal Trace links requirements, test cases and defects and adds a rule-based release readiness view with a human approval decision; Rose Query combines SQL practice, result-based checking and optional AI clues; Pink Loop e2e validates a complete shopping journey; Petal Cases creates reusable test cases; and Bunny Burrow provides an offline focus timer with session recovery."
+    "answer": "Petal Trace links requirements, test cases and defects and adds a rule-based release readiness view with a human approval decision; Rose Query combines SQL practice, result-based checking and optional AI clues; Petal Cases creates reusable test cases; and Bunny Burrow at bunnyfocus.fun combines a focus timer, tasks, sounds, daily goals and device-local progress with deadline-based session recovery."
   },
   {
     "terms": [

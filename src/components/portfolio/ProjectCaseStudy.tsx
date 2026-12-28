@@ -19,7 +19,7 @@ export function ProjectCaseStudy({ project, study, nextProject }: ProjectCaseStu
   const cover = projectImages[project.name];
 
   return (
-    <div id="top" className="min-h-screen bg-background">
+    <div id="top" className="portfolio-case-study min-h-screen bg-background">
       <a href="#case-study" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-background focus:px-4 focus:py-2">
         Skip to case study
       </a>
@@ -89,7 +89,7 @@ export function ProjectCaseStudy({ project, study, nextProject }: ProjectCaseStu
               <Link to="/" hash="work" className="group flex items-center justify-between gap-4">
                 <div>
                   <p className="folio">Keep exploring</p>
-                  <p className="mt-2 text-2xl font-medium tracking-[-0.03em] group-hover:text-primary">Back to all five projects</p>
+                  <p className="mt-2 text-2xl font-medium tracking-[-0.03em] group-hover:text-primary">Back to all projects</p>
                 </div>
                 <ArrowRight className="size-6 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
               </Link>

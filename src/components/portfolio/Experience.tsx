@@ -32,7 +32,7 @@ export function Experience() {
                 {currentRole.scope.map((s, i) => (
                   <div
                     key={s.title}
-                    className={`rounded-lg border bg-card p-5 ${i === currentRole.scope.length - 1 && currentRole.scope.length % 2 === 1 ? "sm:col-span-2" : ""}`}
+                    className={`portfolio-motion-card rounded-lg border bg-card p-5 ${i === currentRole.scope.length - 1 && currentRole.scope.length % 2 === 1 ? "sm:col-span-2" : ""}`}
                   >
                     <dt className="font-semibold">{s.title}</dt>
                     <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{s.body}</dd>
@@ -55,7 +55,7 @@ export function Experience() {
                 {tasks.length > 0 && (
                   <dl className="mt-6 grid gap-3 sm:grid-cols-2">
                     {tasks.map((body, i) => (
-                      <div key={body} className={`rounded-lg border bg-card p-5 ${i === tasks.length - 1 && tasks.length % 2 === 1 ? "sm:col-span-2" : ""}`}>
+                      <div key={body} className={`portfolio-motion-card rounded-lg border bg-card p-5 ${i === tasks.length - 1 && tasks.length % 2 === 1 ? "sm:col-span-2" : ""}`}>
                         <dt className="font-semibold">{role.taskTitles?.[i] ?? "Responsibilities"}</dt>
                         <dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{body}</dd>
                       </div>
@@ -67,26 +67,34 @@ export function Experience() {
             })}
           </ol>
 
-          <Reveal className="mt-12 rounded-xl border bg-secondary/30 p-6">
-            <p className="eyebrow text-primary">Professional case study · Anonymised</p>
-            <h3 className="mt-3 text-2xl tracking-[-0.03em]">{professionalAiCaseStudy.title}</h3>
-            <dl className="mt-6 space-y-5">
-              <div>
-                <dt className="font-semibold">The problem</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{professionalAiCaseStudy.problem}</dd>
+          <Reveal as="article" className="professional-case-study mt-12 overflow-hidden rounded-2xl border bg-card" >
+            <header className="border-b bg-secondary/30 p-6 md:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="eyebrow text-primary">Professional case study</p>
+                <span className="rounded-full border border-primary/20 bg-card px-3 py-1 text-xs text-muted-foreground">Anonymised · Proof of concept</span>
               </div>
-              <div>
-                <dt className="font-semibold">My contribution</dt>
-                <dd><ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-                  {professionalAiCaseStudy.contributions.map(contribution => <li key={contribution}>{contribution}</li>)}
-                </ul></dd>
-              </div>
-              <div>
-                <dt className="font-semibold">Outcome</dt>
-                <dd className="mt-2 text-sm leading-relaxed text-muted-foreground">{professionalAiCaseStudy.outcome}</dd>
-              </div>
-            </dl>
-            <p className="mt-6 border-t pt-4 text-xs leading-relaxed text-muted-foreground">{professionalAiCaseStudy.boundary}</p>
+              <h3 className="mt-4 max-w-[26ch] text-[clamp(1.65rem,2.8vw,2.15rem)] font-medium leading-tight tracking-[-0.035em]">{professionalAiCaseStudy.title}</h3>
+            </header>
+            <div className="p-6 md:p-8">
+              <section aria-label="The professional problem">
+                <h4 className="flex items-center gap-3 text-sm font-semibold"><span className="professional-step" aria-hidden="true">01</span>The problem</h4>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{professionalAiCaseStudy.problem}</p>
+              </section>
+              <section aria-label="Professional contributions" className="mt-7 border-t pt-6">
+                <h4 className="flex items-center gap-3 text-sm font-semibold"><span className="professional-step" aria-hidden="true">02</span>My contribution</h4>
+                <ol className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {professionalAiCaseStudy.contributions.map((contribution, i) => <li key={contribution} className="portfolio-motion-card rounded-xl border bg-background/60 p-4">
+                    <span className="folio text-primary">{String(i + 1).padStart(2, "0")}</span>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{contribution}</p>
+                  </li>)}
+                </ol>
+              </section>
+              <section aria-label="Professional outcome" className="mt-6 rounded-xl border border-primary/20 bg-secondary/40 p-5">
+                <h4 className="flex items-center gap-3 text-sm font-semibold"><span className="professional-step" aria-hidden="true">03</span>Outcome</h4>
+                <p className="mt-3 text-sm leading-relaxed">{professionalAiCaseStudy.outcome}</p>
+              </section>
+            </div>
+            <p className="border-t px-6 py-4 text-xs leading-relaxed text-muted-foreground md:px-8">{professionalAiCaseStudy.boundary}</p>
           </Reveal>
 
         </div>

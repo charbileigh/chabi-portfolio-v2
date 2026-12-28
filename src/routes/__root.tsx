@@ -17,6 +17,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { ColourModeProvider } from "@/components/portfolio/ColourMode";
 import { WelcomeProvider } from "@/components/portfolio/Welcome";
 import { supabase } from "@/integrations/supabase/client";
+import consentDefaults from "@/lib/consent-defaults.js?raw";
+import { CookieConsent, WelcomeCookieConsent } from "@/components/portfolio/CookieConsent";
 
 function NotFoundComponent() {
   return (
@@ -48,7 +50,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
+    <><div id="portfolio-app" className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           This page didn't load
@@ -74,12 +76,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           </a>
         </div>
       </div>
-    </div>
+    </div><CookieConsent /></>
   );
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
+    scripts: [{ children: consentDefaults }],
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
@@ -152,7 +155,8 @@ function RootComponent() {
       <ColourModeProvider>
       <WelcomeProvider initialOpen={initialHome}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <div id="portfolio-app"><Outlet /></div>
+      <WelcomeCookieConsent />
       <Toaster position="bottom-center" />
       </WelcomeProvider>
       </ColourModeProvider>

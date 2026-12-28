@@ -23,7 +23,7 @@ export const Route = createFileRoute("/cv")({
   component: CvPage,
 });
 
-const selectedOther = ["Pink Loop e2e", "Petal Cases", "Bunny Burrow"];
+const selectedOther = ["Petal Cases", "Bunny Burrow"];
 
 function CvPage() {
   const others = indexProjects.filter((p) => selectedOther.includes(p.name));

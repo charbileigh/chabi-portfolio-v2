@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
+- Cookie choices use src/lib/consent.ts and the first head consent-defaults script; optional tracking reads canTrack and consent-change notifications so refusals are enforced, not merely displayed.
+
 - Portfolio copy and facts live in `src/content/` (portfolio.ts, recruiter.ts, guide-topics.ts); components render from there and the AI guide's fact sheet is built from the same modules, so edit facts in one place only.
 - The "Ask me" AI guide streams from the public server route `/api/public/ask` (handler in `src/lib/ai/ask.server.ts`); it validates and caps input because the route is unauthenticated, and answers only from the generated fact sheet.
 - Scroll-reveal hides content only after JS adds `reveal-ready` to `<html>`, so pages stay readable without JS or with reduced motion.

@@ -39,26 +39,15 @@ export const projectProcesses: Record<string, ProjectProcess> = {
       evaluation: 'Compare AI and written second clues on the same reviewed mistakes. Score schema grounding, actionable teaching, answer leakage and unsupported diagnoses; log generated versus fallback replies separately. Add cross-seed checks for grading robustness, then measure latency, cost and learner revisions in an opt-in pilot. Set acceptance criteria before rollout; no improvement is claimed yet.',
     },
   },
-  'Pink Loop e2e': {
-    id: 'loop-process', participant: 'Storefront validation process', lanes: ['Test engineer', 'Playwright suite'],
-    start: 'Check requested', prepare: ['Set BASE_URL;', 'choose auth opt-in'], execute: ['Run browser', 'and API checks'], decision: ['Assertions', 'passed?'], review: ['Review report', 'and scope'], recover: ['Capture failure', 'artifacts'], revise: ['Inspect failure;', 'fix app or test'], end: 'Run reviewed',
-    flows: ['Start: a test engineer requests validation of an already-running storefront.', 'Engineer sets BASE_URL and chooses whether to enable the authorised external-auth scenario; Playwright runs browser and API checks.', 'Exclusive gateway — assertions passed? Yes: review the report and tested scope, ending this run review.', 'No: retain configured failure artifacts. The engineer investigates and fixes the app or test, then starts a new run. This is the authored workflow, not an observed passing run or an implemented CI pipeline.'],
-    ai: {
-      opportunity: 'Proposed: an AI triage assistant could summarise failed checks, group related symptoms and suggest investigation steps from reports and traces. This extends the test system; it does not claim an AI storefront has already been built.',
-      delivery: 'First retain a dated baseline report and add the proposed CI workflow. Then provide redacted failure summaries to an assistant that cites the exact artifact and assertion behind each suggestion. Keep browser/API assertions as the source of pass or fail.',
-      safeguards: 'Remove tokens, personal data and account details from artifacts before model access. Treat captured page content as untrusted. Require engineer review; never automatically weaken assertions, change production code or trigger checkout writes.',
-      evaluation: 'Use known failures with engineer-labelled causes. Measure correct grouping, source citations, unsupported diagnoses and investigation time against manual triage. If an AI chat target is later introduced, separately test its factual grounding, invalid-input handling and regressions.',
-    },
-  },
   'Bunny Burrow': {
-    id: 'burrow-process', participant: 'Focus-session recovery process', lanes: ['Person focusing', 'Bunny Burrow'],
-    start: 'Focus intended', prepare: ['Choose rhythm;', 'start or reopen'], execute: ['Recover deadline;', 'update progress'], decision: ['Session', 'completed?'], review: ['Review progress;', 'choose next break'], recover: ['Show remaining', 'session time'], revise: ['Continue session;', 'reopen if needed'], end: 'Session reviewed',
-    flows: ['Start: a person chooses a focus rhythm and starts or reopens a session.', 'The timer model uses saved deadlines to recover state and update progress.', 'Exclusive gateway — session completed? Yes: review earned progress and choose the next break, ending this session review.', 'No: show remaining time; the person continues and may reopen the app. Return to deadline recovery. Browser suspension can delay alerts; this is not a continuously running closed-app alarm.'],
+    id: 'burrow-process', participant: 'Task-linked focus routine', lanes: ['Person focusing', 'Bunny Burrow'],
+    start: 'Focus intended', prepare: ['Choose task,', 'rhythm and sound'], execute: ['Run or recover', 'focus session'], decision: ['Session', 'completed?'], review: ['Credit task;', 'review goal / break'], recover: ['Show remaining', 'session time'], revise: ['Continue session;', 'reopen if needed'], end: 'Session reviewed',
+    flows: ['Start: a person chooses a task, rhythm and sound, then starts or reopens a session.', 'The TypeScript timer model uses saved deadlines to recover state and update task-linked progress.', 'Exclusive gateway — session completed? Yes: credit the active task, review the daily goal and move into a break, ending this session review.', 'No: show remaining time; the person continues and may reopen the app. Return to deadline recovery. Browser suspension can delay alerts; this is not a continuously running closed-app alarm.'],
     ai: {
-      opportunity: 'Proposed: an optional planning companion could turn a task intention into a small, editable focus plan and suggest a rhythm. The existing timer should remain useful without AI or internet access.',
-      delivery: 'Start with task breakdown on explicit request, using only the intention the person chooses to share. Return structured steps and duration suggestions for confirmation. Keep deadlines, rewards, history expiry and offline recovery in the existing deterministic model.',
+      opportunity: 'Proposed: an optional planning companion could turn a task intention into a small, editable focus plan and suggest a rhythm. The existing timer should remain useful without AI. Current offline readiness is not verified.',
+      delivery: 'Start with task breakdown on explicit request, using only the intention the person chooses to share. Return structured steps and duration suggestions for confirmation. Keep deadlines, rewards, history expiry and deadline recovery in the existing deterministic model.',
       safeguards: 'Make remote sharing opt-in and minimise task/history data. Provide a clear non-AI fallback; never make mental-health diagnoses or productivity guarantees. Generated plans must not silently alter rewards, timer state or notification promises.',
-      evaluation: 'Test plans for relevance, realistic scope and unsafe advice using a reviewed task set. In an opt-in pilot compare accepted/edited suggestions and reported helpfulness, model latency, cost and offline fallback. Do not equate session completion with wellbeing.',
+      evaluation: 'Test plans for relevance, realistic scope and unsafe advice using a reviewed task set. In an opt-in pilot compare accepted/edited suggestions and reported helpfulness, model latency, cost and non-AI fallback. Do not equate session completion with wellbeing.',
     },
   },
 };

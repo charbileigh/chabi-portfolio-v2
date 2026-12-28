@@ -22,7 +22,7 @@ export function Work() {
     <section id="work" aria-labelledby="work-title" className="wrap py-20 md:py-28">
       <SectionHeading number="01" label="Work" id="work-title" title="Selected projects" />
 
-      <Reveal as="article" className="mb-12 rounded-xl border border-primary/25 bg-card p-6 md:p-9">
+      <Reveal as="article" className="portfolio-project navigator-feature mb-12 rounded-xl border border-primary/25 bg-card p-6 md:p-9">
         <div className="grid gap-7 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <div>
             <p className="eyebrow text-primary">{enterpriseAiStudy.classification} · AI integration</p>
@@ -35,7 +35,7 @@ export function Work() {
             </div>
             <p className="mt-5 max-w-[65ch] text-xs leading-relaxed text-muted-foreground">Independent side project, not employer work. Fictional records and a simulated API; not connected to a real enterprise platform.</p>
           </div>
-          <div className="rounded-lg border bg-secondary/40 p-5">
+          <div className="navigator-feature-evidence rounded-lg border bg-secondary/40 p-5">
             <p className="folio">Current implementation</p>
             <dl className="mt-4 divide-y divide-border text-sm">{enterpriseAiEvidence.map(item => <div key={item.label} className="grid gap-1 py-3 first:pt-0"><dt className="font-medium text-primary">{item.label}</dt><dd className="leading-relaxed">{item.value}</dd></div>)}</dl>
             <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{enterpriseAiEvaluationNote}</p>
@@ -47,17 +47,17 @@ export function Work() {
         {featuredProjects.map((p, i) => {
           const cover = projectImages[p.name];
           return (
-            <Reveal as="article" key={p.name} delay={i * 120} className="group">
+            <Reveal as="article" key={p.name} delay={i * 100} className="portfolio-project group">
               <a
                 href={p.demo}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Open the ${p.name} demo in a new tab`}
-                className="block overflow-hidden rounded-lg border bg-parchment shadow-card transition-all duration-500 group-hover:-translate-y-1 group-hover:shadow-lift"
+                className="portfolio-project-preview block overflow-hidden rounded-lg border bg-parchment shadow-card"
               >
-                {cover && <img src={cover.src} alt={cover.alt} width={1200} height={800} loading="lazy" className="block aspect-[3/2] w-full object-contain transition-transform duration-700 group-hover:scale-[1.03]" />}
+                {cover && <img src={cover.src} alt={cover.alt} width={1200} height={800} loading="lazy" className="block aspect-[3/2] w-full object-contain" />}
               </a>
-              <div className="pt-6">
+              <div className="portfolio-project-copy pt-6">
                 <p className="eyebrow">{p.category}</p>
                 <h3 className="mt-2 text-[clamp(2rem,3vw,2.7rem)] leading-tight tracking-[-0.045em]">{p.name}</h3>
                 <p className="mt-2 max-w-[52ch] leading-relaxed text-muted-foreground">{p.blurb}</p>
@@ -96,15 +96,16 @@ export function Work() {
         </Reveal>
 
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {indexProjects.map((p) => {
+          {indexProjects.map((p, projectIndex) => {
             const image = projectImages[p.name];
             const destination = p.links[0];
             return (
-            <li
+            <Reveal as="li"
               key={p.name}
-              className="group flex flex-col overflow-hidden rounded-lg border bg-card transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-card"
+              delay={projectIndex * 80}
+              className="portfolio-supporting-project group flex flex-col overflow-hidden rounded-lg border bg-card"
             >
-              {image && destination && <a href={destination.href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} (new tab)`} className="block overflow-hidden border-b bg-parchment"><img src={image.src} alt={image.alt} width={1200} height={800} loading="lazy" className="block aspect-[3/2] w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]" /></a>}
+              {image && destination && <a href={destination.href} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name} (new tab)`} className="block overflow-hidden border-b bg-parchment"><img src={image.src} alt={image.alt} width={1200} height={800} loading="lazy" className="block aspect-[3/2] w-full object-contain" /></a>}
               <div className="flex flex-1 flex-col p-5">
               <p className="folio">{categoryNote[p.category]}</p>
               <h4 className="mt-3 font-sans text-2xl font-medium leading-tight tracking-normal">{p.name}</h4>
@@ -125,7 +126,7 @@ export function Work() {
                 ))}
               </div>
               </div>
-            </li>
+            </Reveal>
             );
           })}
         </ul>

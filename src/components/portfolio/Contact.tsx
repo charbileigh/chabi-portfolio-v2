@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { profile } from "@/content/portfolio";
 import { atAGlance } from "@/content/recruiter";
 import { Reveal } from "./Reveal";
-import { BunnyGreeting } from "./BunnyGreeting";
+import { FooterBunny } from "./FooterBunny";
 
 export function AtAGlance() {
   return (
@@ -27,7 +27,7 @@ export function AtAGlance() {
         </Reveal>
         <Reveal as="dl" delay={80} className="mt-8 grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
           {atAGlance.map((a) => (
-            <div key={a.label} className="bg-card p-5">
+            <div key={a.label} className="portfolio-motion-card bg-card p-5">
               <dt className="eyebrow">{a.label}</dt>
               <dd className="mt-2 text-[0.95rem] leading-snug">{a.value}</dd>
             </div>
@@ -53,14 +53,13 @@ export function Contact() {
   return (
     <>
       <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden border-t bg-blush">
-        <div className="pointer-events-none absolute inset-0 paper-glow opacity-70" aria-hidden="true" />
         <div className="wrap relative grid items-end gap-10 py-20 md:grid-cols-[1.2fr_1fr] md:py-28">
           <Reveal>
             <div className="flex items-center justify-between gap-4">
             <p className="folio">
               <span className="text-primary">05</span> / Contact
             </p>
-              <BunnyGreeting />
+              <FooterBunny />
             </div>
             <h2 id="contact-title" className="display mt-3 text-[clamp(3.4rem,7vw,6rem)]">
               Get in touch<span className="text-primary">.</span>
@@ -94,8 +93,8 @@ export function Contact() {
           </Reveal>
         </div>
       </section>
-      <footer className="wrap flex flex-wrap items-center justify-between gap-3 py-6 text-sm text-muted-foreground">
-        <span>© 2026 {profile.fullName}</span>
+      <footer className="portfolio-footer wrap text-sm text-muted-foreground" data-testid="portfolio-footer">
+        <span className="footer-copyright">© 2026 {profile.fullName}</span>
         <a href="#top" className="inline-flex items-center gap-1.5 hover:text-primary">
           Back to top <ArrowUp className="size-3.5" />
         </a>

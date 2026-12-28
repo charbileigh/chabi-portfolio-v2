@@ -23,7 +23,7 @@ export const portfolioNarrative = {
   background: "My long-term goal is to become a Forward Deployed AI Engineer, combining my experience in systems analysis, software engineering and data with applied AI to solve real-world business problems.",
 };
 
-export type CaseStudyPath = "/projects/petal-trace" | "/projects/rose-query" | "/projects/pink-loop" | "/projects/bunny-burrow";
+export type CaseStudyPath = "/projects/petal-trace" | "/projects/rose-query" | "/projects/bunny-burrow";
 
 export const professionalAiCaseStudy = {
   title: "AI-assisted information retrieval on a telecommunications platform",
@@ -130,35 +130,20 @@ export const projectCaseStudies = {
     ],
     outcome: "On GitHub Pages, learners can run SQL, check challenge answers and use written clues without an account or AI key. The optional local server adds generated follow-up clues when configured. A matching answer means equivalence on this fictional sample, not correctness on every dataset. Repository tests include simulated provider responses; no measured learning gains or live AI-quality results are claimed.",
   },
-  pinkLoop: {
-    projectName: "Pink Loop e2e",
-    headline: "Validating a complete shopping journey with an independent test system.",
-    problem: "A storefront can have individually working controls while the full catalogue-to-checkout journey still breaks. Browser presentation, inventory responses and environment-dependent authentication need different kinds of evidence.",
-    contribution: "I built a standalone Playwright test repository with configurable target URLs, three viewport profiles, browser journey checks and direct inventory-chat API assertions. An opt-in scenario covers registration, fictional checkout and logout in PostgreSQL mode.",
-    tools: ["TypeScript", "Playwright", "Chromium", "HTML reports", "Browser traces"],
-    evidence: ["Catalogue, search, category, cart and fictional-payment assertions", "Theme persistence, inventory-chat UI and API checks", "Desktop, iPhone and iPad profiles with failure diagnostics"],
-    outcome: "The repository provides repeatable checks and diagnostic artifacts for a separately running shop. It demonstrates authored validation coverage; no current live-shop pass rate, real payment processing or physical-device result is claimed.",
-  },
   bunnyBurrow: {
     projectName: "Bunny Burrow",
-    headline: "Designing a local-first focus companion that recovers gracefully.",
-    problem: "A browser focus timer must cope with interrupted sessions, offline access and device restrictions without losing progress or pretending that background execution is guaranteed.",
-    contribution: "I built a focus companion with a separately testable timer model, saved deadlines and progress, configurable focus/break cycles, audio, local backup and restore, and service-worker caching for offline files and audio.",
-    tools: ["HTML", "CSS", "JavaScript", "localStorage", "Service Worker", "HTML audio", "Media Session"],
-    evidence: ["Pure timer model and model tests for restoration, cycles and history expiry", "Versioned offline asset cache with audio byte-range handling", "Local JSON backup/restore and deadline-based session recovery"],
-    outcome: "The app supports focus sessions and device-local progress with recovery after reopening. Detailed history expires after 24 hours while summary progress remains. Notifications and background playback are best-effort browser features, not guaranteed closed-app alarms.",
+    headline: "Turning a focus timer into a calm, task-centred daily routine.",
+    problem: "A focus tool needs to make the next action clear, connect sessions to meaningful tasks and preserve progress when a browser tab is interrupted—without promising guaranteed background execution.",
+    contribution: "I developed the current Bunny Burrow app at bunnyfocus.fun with separate Focus, Progress, Burrow and Settings pages. A pure TypeScript timer model handles deadlines, focus/break cycles, task-linked sessions, daily goals and rewards; React controls connect it to saved device state, a sound library and local backup/restore.",
+    tools: ["React", "TypeScript", "TanStack Start", "Tailwind CSS", "localStorage", "HTML audio", "Web Audio", "Media Session"],
+    evidence: ["Current live interface: focus timer, tasks, sound selection and a daily session goal", "Pure BurrowTimer model with deadline recovery, bounded task/history data and validated state restoration", "Progress page with daily and weekly totals, streaks, favourite companions and recent sessions", "Local JSON backup/restore with compatibility mappings for earlier state versions"],
+    outcome: "The current app brings focus, tasks, sounds and progress into one device-local experience. Detailed sessions and earned companions expire after 24 hours while summary totals remain. This case study reflects the current live interface and inspected source, not a measured productivity improvement or a freshly executed app test suite. Offline caching and reliable closed-app alarms are not established for this version.",
   },
 } satisfies Record<string, ProjectCaseStudy>;
 
-export const pinkLoopCaseStudyProject: CaseStudyProject = {
-  name: "Pink Loop e2e", category: "End-to-end validation",
-  code: "https://github.com/charbileigh/Pink-loop-end-2-end-e-commerce-test-solution",
-  caseStudyPath: "/projects/pink-loop",
-};
-
 export const bunnyBurrowCaseStudyProject: CaseStudyProject = {
   name: "Bunny Burrow", category: "Local-first product design",
-  demo: "https://charbileigh.github.io/Bunny-burrow/",
+  demo: "https://bunnyfocus.fun/",
   code: "https://github.com/charbileigh/Bunny-burrow",
   caseStudyPath: "/projects/bunny-burrow",
 };
@@ -177,19 +162,6 @@ export type IndexProject = {
 
 export const indexProjects: IndexProject[] = [
   {
-    name: "Pink Loop e2e",
-    caseStudyPath: "/projects/pink-loop",
-    blurb: "Playwright tests that follow an online shop journey from catalogue to checkout.",
-    cvSummary: "End-to-end workflow validation",
-    category: "Testing",
-    links: [
-      {
-        label: "Code",
-        href: "https://github.com/charbileigh/Pink-loop-end-2-end-e-commerce-test-solution",
-      },
-    ],
-  },
-  {
     name: "Petal Cases",
     blurb: "A test-case builder with CSV export for clear, reusable checks.",
     cvSummary: "Reusable test cases & CSV export",
@@ -202,11 +174,11 @@ export const indexProjects: IndexProject[] = [
   {
     name: "Bunny Burrow",
     caseStudyPath: "/projects/bunny-burrow",
-    blurb: "An offline Pomodoro timer that remembers a session.",
-    cvSummary: "Offline focus timer",
+    blurb: "A cosy focus companion with tasks, sound, daily goals and recoverable sessions.",
+    cvSummary: "Focus timer, tasks & progress",
     category: "Tools",
     links: [
-      { label: "Demo", href: "https://charbileigh.github.io/Bunny-burrow/" },
+      { label: "Demo", href: "https://bunnyfocus.fun/" },
       { label: "Code", href: "https://github.com/charbileigh/Bunny-burrow" },
     ],
   },

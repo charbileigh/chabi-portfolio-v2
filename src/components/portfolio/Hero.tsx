@@ -1,7 +1,10 @@
-import { ArrowDown, ArrowRight, FileText, MapPin, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowRight, FileText, MapPin, Pause, Play, RotateCcw } from "lucide-react";
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { enterpriseAiStudy } from "@/content/enterprise-ai";
-import cosmos from "@/assets/cosmos.svg";
+import { CosmosIllustration } from "./CosmosIllustration";
+import { NameHearts } from "./NameHearts";
+import { Reveal } from "./Reveal";
 import { Button } from "@/components/ui/button";
 import { currentRole, indexProjects, featuredProjects, profile, portfolioNarrative } from "@/content/portfolio";
 
@@ -13,21 +16,22 @@ const facts = [
 ];
 
 export function Hero({ onReplay }: { onReplay: () => void }) {
+  const [flowersPaused, setFlowersPaused] = useState(false);
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden">
+    <section aria-labelledby="hero-title" className="meeting-inspired-hero relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 paper-glow" aria-hidden="true" />
-      <div className="wrap relative grid items-center gap-12 pb-16 pt-14 md:grid-cols-[1.4fr_1fr] md:pb-20 md:pt-20 lg:gap-20">
-        <div>
-          <p className="eyebrow flex items-center gap-3 welcome-rise" style={{ "--rise-delay": "0s" } as React.CSSProperties}>
+      <div className="meeting-intro-layout wrap relative grid items-center gap-12 pb-16 pt-14 md:pb-20 md:pt-20">
+        <Reveal className="portfolio-introduction">
+          <p className="portfolio-arrival eyebrow flex items-center gap-3">
             <span className="h-px w-7 bg-primary" /> {profile.fullName}
           </p>
-          <h1 id="hero-title" className="display mt-6 text-4xl sm:text-5xl lg:text-6xl">
-            Hi, I’m <em className="text-primary">{profile.nickname}.</em>
+          <h1 id="hero-title" className="portfolio-arrival display mt-6 text-4xl sm:text-5xl lg:text-6xl">
+            Hi, I’m <NameHearts><em className="text-primary">{profile.nickname}.</em></NameHearts>
           </h1>
-          <div className="mt-6 max-w-[54ch] space-y-4 text-[1.08rem] leading-relaxed text-foreground/80">
+          <div className="portfolio-arrival mt-6 max-w-[54ch] space-y-4 text-[1.08rem] leading-relaxed text-foreground/80">
             {portfolioNarrative.introduction.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           </div>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="portfolio-arrival mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button asChild variant="hero" size="lg">
               <a href="#work">
                 Explore my work <ArrowDown />
@@ -50,26 +54,32 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
               <RotateCcw className="size-3.5" />
             </Button>
           </div>
-        </div>
+        </Reveal>
 
-        <div className="relative mx-auto w-full max-w-[420px] md:justify-self-end">
-          <figure className="relative rounded-sm border bg-parchment shadow-card">
-            <img
-              src={cosmos}
-              alt="A fine ink drawing of two pale pink cosmos flowers and a bud."
-              width={428}
-              height={294}
-              className="specimen-sway block h-auto w-full"
-            />
+        <Reveal delay={160} className="portfolio-artwork meeting-artwork relative mx-auto w-full max-w-[420px]">
+          <div className="meeting-tile-field" aria-hidden="true">{Array.from({length: 24}, (_, i) => <span key={i} />)}</div>
+          <figure className="cosmos-study relative rounded-sm border bg-parchment shadow-card" data-paused={flowersPaused}>
+            <CosmosIllustration />
             <figcaption className="mx-[6%] flex items-baseline justify-between border-t border-border py-3">
               <span className="folio">Fig. 01</span>
-              <i className="font-serif text-lg">Cosmos study</i>
+              <div className="flex items-center gap-2">
+                <i className="font-serif text-lg">Cosmos study</i>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="cosmos-motion-control size-8 rounded-full text-muted-foreground hover:text-primary"
+                  aria-label={flowersPaused ? "Play cosmos animation" : "Pause cosmos animation"}
+                  onClick={() => setFlowersPaused(value => !value)}
+                >
+                  {flowersPaused ? <Play className="size-3" /> : <Pause className="size-3" />}
+                </Button>
+              </div>
             </figcaption>
           </figure>
-          <div className="relative -mt-px ml-6 mr-[-0.5rem] rounded-b-lg rounded-t-none border bg-card p-4 shadow-lift sm:ml-12">
+          <div className="portfolio-artwork-caption relative -mt-px ml-6 mr-[-0.5rem] rounded-b-lg rounded-t-none border bg-card p-4 shadow-lift sm:ml-12">
             <p className="folio flex items-center gap-2">
               <span className="relative flex size-2">
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-sage-foreground/50" />
                 <span className="relative inline-flex size-2 rounded-full bg-sage-foreground" />
               </span>
               Currently
@@ -81,11 +91,11 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
               <MapPin className="size-3.5 text-primary" /> {profile.location}
             </p>
           </div>
-        </div>
+        </Reveal>
       </div>
 
       <div className="wrap relative">
-        <dl className="grid grid-cols-2 border-y md:grid-cols-4">
+        <Reveal as="dl" className="portfolio-facts grid grid-cols-2 border-y md:grid-cols-4">
           {facts.map((f, i) => (
             <div key={f.label} className={`px-1 py-5 md:px-6 ${i > 0 ? "md:border-l" : ""} ${i % 2 === 1 ? "border-l md:border-l" : ""} ${i > 1 ? "border-t md:border-t-0" : ""}`}>
               <dt className="sr-only">{f.label}</dt>
@@ -95,7 +105,7 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
               </dd>
             </div>
           ))}
-        </dl>
+        </Reveal>
       </div>
     </section>
   );

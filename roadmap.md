@@ -1,5 +1,25 @@
 # Current tasks
-- [ ] Push verified professional case-study, CV and Krish Naik Academy updates to the portfolio GitHub repository and check its automatic tests; do not publish the website.
+- [x] Replace the Bunny Burrow demo and preview with https://bunnyfocus.fun/; public GitHub repository homepage confirms the matching code link.
+- [x] Update Bunny Burrow’s case study, diagrams and Ask me facts from current React/TypeScript source; listing, full study and phone/tablet layouts pass browser checks, with all 219 tests passing.
+- [x] Cookie accept/deny controls optional analytics signals; saved choices, settings changes, browser privacy signals, privacy-page reading and mobile layouts pass browser checks. All 218 tests pass.
+- [x] Replace the Contact flower with the bunny and remove the footer duplicate; Contact-wide gaze, pause and reduced motion pass browser checks.
+- [x] Deepen Navigator visual polish across all five pages, with clearer selected controls, conversation surfaces and navigation; real status retrieval passes.
+- [x] Refine theme-aware gradients, shadows, cards, typography and spacing in the confirmed soft editorial direction; content and palette choices unchanged.
+- [x] Homepage, Rose Query, all Navigator pages, light/dark selection, mobile menu, 844/588/390px layouts and playful interactions checked; all 212 tests pass.
+- [x] Move the bunny into a footer hole between copyright and Back to top; repeating peek, pause/play, footer-wide eye tracking and reduced motion pass browser checks.
+- [x] Polish the compact bunny-hole detail; desktop, 588px and phone layouts pass, along with all 212 tests.
+- [x] Bunny stays visible without hover, with larger softly shaded artwork, a subtle glow and smooth eye movement; desktop/tablet/phone, pointer exit and reduced-motion checks pass, plus all 212 tests.
+- [x] Match the footer SVG bunny to Bunny Burrow’s rounded companion, long ears, blush cheeks and paw pads, using the portfolio palette.
+- [x] Name heart bursts, bottom-of-page bunny reveal and eye tracking, About-only flower removal, smaller screens and reduced motion pass browser checks; all 212 tests pass.
+- [x] Clean up the professional case study with a clear overview, four contribution cards and distinct outcome; supplied facts preserved and desktop/tablet/phone checks pass.
+- [x] Unify Navigator and portfolio button feedback; experience, expertise and recruiter cards share hover feedback. Navigator hover/focus/retrieval, reduced motion and all 212 tests pass.
+- [x] Preserve all existing light/dark colours and Lilac default; Iris purple and Deep iris are optional and selection/reload checks pass.
+- [x] Adapt the AI Meeting Tool reference with a centred floral introduction, layered depth and rounded feature cards; desktop, 844px, 741px, phone, keyboard and reduced-motion checks pass, with all 212 tests passing.
+- [x] Polish homepage choreography, section rules, navigation and tactile controls; desktop, tablet, phone, keyboard and reduced-motion checks passed, with all 212 tests passing.
+- [x] Tailor the calmer wellbeing Dribbble reference with staggered introduction and section arrivals, restrained project lifts without screenshot scaling, and mobile-menu entrance. Desktop/tablet/phone, keyboard focus, reduced motion and all 212 tests pass; original content, colours and flowers preserved.
+- [x] Copy the complete welcome flower-and-hearts animation into About and Contact; browser checks confirm identical artwork, bloom/sway and all eight heart movements, pause controls, reduced motion and desktop/tablet/phone layouts.
+- [x] Push professional case-study, CV and Krish Naik Academy updates to portfolio GitHub main (919eb62); all 9 uploaded files match and 212 local tests pass. Website publishing was cancelled.
+- [x] GitHub automatic Portfolio tests passed for run 52101086425 and commit 919eb62.
 - [x] Strengthen personal homepage introduction, show saved Navigator implementation evidence, merge expertise/tools and verify a visitor-controlled guided AI demo; all five live steps, desktop/tablet/phone layouts and 212 tests passed.
 - [x] Add Chabi’s supplied professional AI retrieval case study separately from Navigator; strengthen CV AI/BPMN/automation responsibilities, label public study links as previews and show current learning separately from credentials. Desktop/tablet/phone checks pass; CV prints to one A4 page with four priority project links. Corrected a second-page overflow through print spacing, without shrinking the font.
 - [x] Amend expertise wording, restore Python, Bash and Robot Framework in CV technical skills, and link projects with Navigator, Petal Trace, Rose Query and Pink Loop first; browser checks and one-page A4 print with clickable links pass.
@@ -18,3 +38,4 @@
 - [ ] Study findings wait on 3–5 participants using their invitation links; then run scripts/navigator-study-report.ts to publish the snapshot.
 - [ ] AI cost per completed task waits on a cost-per-request figure from billing records.
 - [x] Portfolio and CV updates, web reliability, console and study tooling are in the portfolio GitHub repository; standalone Python routing fix and portfolio documentation are in the Navigator repository. The Python starter does not implement the web console or study.
+- [x] Petal Trace release readiness is live on GitHub Pages (commit 677b5b5): fixed risk rules, impact analysis, recommended actions, live recalculation and a recorded human decision; 12 rule tests pass on GitHub; portfolio case study, screenshot and guide facts updated; 219 portfolio tests pass.

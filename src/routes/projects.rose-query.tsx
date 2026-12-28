@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ProjectCaseStudy } from "@/components/portfolio/ProjectCaseStudy";
-import { pinkLoopCaseStudyProject, projectCaseStudies, roseQueryProject } from "@/content/portfolio";
+import { bunnyBurrowCaseStudyProject, projectCaseStudies, roseQueryProject } from "@/content/portfolio";
 
 const study = projectCaseStudies.roseQuery;
 
@@ -19,5 +19,5 @@ export const Route = createFileRoute("/projects/rose-query")({
 });
 
 function RoseQueryCaseStudyPage() {
-  return <ProjectCaseStudy project={roseQueryProject} study={study} nextProject={pinkLoopCaseStudyProject} />;
+  return <ProjectCaseStudy project={roseQueryProject} study={study} nextProject={bunnyBurrowCaseStudyProject} />;
 }

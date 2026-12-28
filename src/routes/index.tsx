@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Chabi Seopa · Technical Systems Analyst" },
       {
         property: "og:description",
-        content: "Explore Chabi’s professional experience and six portfolio projects, including an independent AI engineering project, requirements traceability, SQL and testing tools.",
+        content: "Explore Chabi’s professional experience and five portfolio projects, including an independent AI engineering project, requirements traceability, SQL and testing tools.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -83,7 +83,7 @@ export function AskMe() {
         </Reveal>
 
         <Reveal delay={100} className="min-w-0">
-          <div className="flex h-[540px] flex-col overflow-hidden rounded-xl border bg-card shadow-card">
+          <div className="portfolio-guide-panel flex h-[540px] flex-col overflow-hidden rounded-xl border bg-card shadow-card">
             <div className="flex items-center justify-between border-b px-5 py-3">
               <div className="flex items-center gap-2.5">
                 <span className="grid size-8 place-items-center rounded-full bg-blush">

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Mail, Menu, X } from "lucide-react";
 import { FlowerMark } from "./FlowerMark";
+import { NameHearts } from "./NameHearts";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ColourModeSwitch } from "./ColourMode";
@@ -31,7 +32,7 @@ export function SiteHeader() {
     const onPointer = (event: PointerEvent) => {
       if (event.target instanceof Node && !headerRef.current?.contains(event.target)) setMenu(false);
     };
-    const media = window.matchMedia("(min-width: 768px)");
+    const media = window.matchMedia("(min-width: 1024px)");
     const onResize = () => { if (media.matches) setMenu(false); };
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", onPointer);
@@ -66,18 +67,19 @@ export function SiteHeader() {
   return (
     <header
       ref={headerRef}
+      data-scrolled={scrolled}
       className={cn(
-        "no-print sticky top-0 z-40 border-b transition-colors duration-300",
+        "portfolio-header no-print sticky top-0 z-40 border-b transition-colors duration-300",
         scrolled ? "border-border bg-background/85 backdrop-blur-md" : "border-transparent bg-background",
       )}
     >
       <div className="wrap flex h-[72px] items-center justify-between gap-4">
         <a href="#top" className="group inline-flex items-center gap-2" aria-label="chabi.lol, back to top">
           <FlowerMark size={28} className="mark-spin" />
-          <span className="font-serif text-[1.9rem] leading-none tracking-[-0.06em]">chabi.lol</span>
+          <NameHearts><span className="font-serif text-[1.9rem] leading-none tracking-[-0.06em]">chabi.lol</span></NameHearts>
         </a>
         <div className="flex items-center gap-2">
-        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
           {links.map((l) => (
             <a
               key={l.id}
@@ -113,7 +115,7 @@ export function SiteHeader() {
           variant="outline"
           size="icon-lg"
           type="button"
-          className="inline-flex size-10 items-center justify-center rounded-full border md:hidden"
+          className="inline-flex size-10 items-center justify-center rounded-full border lg:hidden"
           aria-expanded={menu}
           aria-controls="mobile-nav"
           aria-label={menu ? "Close menu" : "Open menu"}
@@ -124,7 +126,7 @@ export function SiteHeader() {
         </div>
       </div>
       {menu && (
-        <nav id="mobile-nav" aria-label="Mobile" className="wrap flex flex-col gap-1 pb-4 md:hidden">
+        <nav id="mobile-nav" aria-label="Mobile" className="portfolio-mobile-nav wrap flex flex-col gap-1 pb-4 lg:hidden">
           {[...links, { id: "contact", label: "Contact" }].map((l) => (
             <a key={l.id} href={`#${l.id}`} onClick={() => setMenu(false)} className="border-t py-3 font-serif text-2xl">
               {l.label}

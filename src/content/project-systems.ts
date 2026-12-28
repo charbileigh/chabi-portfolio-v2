@@ -41,25 +41,15 @@ export const projectReviewDetails: Record<string, {
       { requirement: "Give a clue without transferring grading authority", mechanism: "Written feedback remains available; an explicitly requested optional generated clue uses minimised catalogue context and validated output.", review: "Inspect generated-versus-fallback labels, provider-failure handling and separation from answer checking.", limit: "Source tests simulate provider replies; live teaching quality and learning gains are not established." },
     ],
   },
-  "Pink Loop e2e": {
-    capability: "End-to-end validation, environment-aware testing and actionable failure diagnostics.",
-    boundary: "Implemented standalone test repository, not the storefront itself. Authored tests are not a current passing live-shop report or physical-device validation.",
-    validation: [
-      { requirement: "Validate the full shopping journey", mechanism: "Catalogue, search, category and cart assertions exercise the user-facing workflow; a separate opt-in scenario covers authentication and fictional checkout.", review: "Inspect each spec’s preconditions and expected visible outcomes before running it against an authorised target.", limit: "No real payment processing or current production pass rate is claimed." },
-      { requirement: "Check both presentation and response behaviour", mechanism: "Browser checks examine inventory chat and theme persistence; direct API assertions examine /api/chat responses and input rejection.", review: "Compare UI assertions with API checks and identify failures that only one layer would reveal.", limit: "Neither assertion layer alone proves every internal service correct." },
-      { requirement: "Keep state-changing tests deliberate", mechanism: "BASE_URL selects an already-running shop; EXTERNAL_AUTH=1 explicitly enables account and fictional-order creation in PostgreSQL mode.", review: "Confirm the target is an approved test environment before enabling writes; review generated account/order data and retained diagnostics.", limit: "The opt-in is a test configuration safeguard, not the shop’s authorisation boundary; automated cleanup is a proposed improvement." },
-    ],
-  },
   "Bunny Burrow": {
-    capability: "State modelling, deadline-based recovery and local-first reliability with honest device limits.",
-    boundary: "Implemented browser focus companion with local state and offline caching. Closed-app alarms, background audio and cross-device synchronisation are not guaranteed.",
+    capability: "Task-centred product design, typed state modelling and recoverable focus sessions.",
+    boundary: "Current React/TypeScript app at bunnyfocus.fun; timer, tasks and progress stay on the device. No cross-device sync, measured productivity gain or verified offline cache is claimed.",
     validation: [
-      { requirement: "Recover a suspended or reopened session", mechanism: "The pure timer model stores clock deadlines and catches up elapsed sessions rather than relying on every tick executing.", review: "Inspect restoration, pause/resume and cycle tests; review how completed focus sessions are credited after recovery.", limit: "Recovery after reopening does not prove an alarm ran while the app was closed." },
-      { requirement: "Avoid duplicate progress and retain summaries", mechanism: "Reward accounting is handled in the timer model. Detailed history expires after 24 hours while summary progress remains.", review: "Inspect repeat restoration and history-expiry behaviour, including cleanup on reopen and before backup export.", limit: "Summary persistence is device-local and cannot survive cleared site data without a backup." },
-      { requirement: "Support offline use without confusing cache and state", mechanism: "A versioned service worker caches files and audio; localStorage holds preferences and timer state, with JSON backup/restore.", review: "Confirm caching readiness before an offline check and inspect byte-range audio handling and cache-update behaviour.", limit: "Successful model tests do not establish physical-device audio or notification reliability." },
+      { requirement: "Recover an interrupted session", mechanism: "BurrowTimer stores a deadline and advances elapsed focus/break transitions on hydration or visibility changes.", review: "Inspect start, pause, advance and the store hydration path; check a reopened focus session and repeated recovery.", limit: "Restored state is not evidence that an alert fired while the app was closed." },
+      { requirement: "Connect focus time to tasks and goals", mechanism: "An active task receives a session count when focus completes; daily and weekly totals are derived from recent history plus retained summaries.", review: "Inspect active-task selection, completion accounting, daily goal and progress-page calculations.", limit: "Completed sessions measure timer activity, not task quality or improved wellbeing." },
+      { requirement: "Keep saved state portable and bounded", mechanism: "Validated version-8 state accepts earlier versions; tasks and recent history are bounded. JSON backups are validated and restored running timers are paused.", review: "Inspect normalisation, 24-hour pruning, backup validation and legacy sound mappings.", limit: "State is device-local. Clearing site data without a backup loses progress; caching is not established." },
     ],
-  },
-};
+  },};
 
 const horizontalEdges = [
   { path: "M280 140 H330", label: "input", x: 305, y: 123 },
@@ -76,19 +66,12 @@ export const projectImplementationDetails: Record<string, { title: string; body:
     { title: "Edit → save → render flow", body: "Board dialogs update the JavaScript model, which derives coverage and defect risk, attempts to save the model to localStorage and rerenders the board. Search and coverage filters help inspect that state; they do not create new test evidence." },
     { title: "Persistence failure & export boundary", body: "The petal-trace-v1 browser-storage entry holds the local board. If storage fails, edits are temporary and the app warns the reviewer to export. JSON export produces a portable snapshot, but import, delete, shared storage and central recovery are not implemented." },
   ],
-  "Pink Loop e2e": [
-    { title: "Configuration & environment boundary", body: "playwright.config.ts uses BASE_URL to select an already-running shop; the suite does not start the storefront. General checks use desktop Chromium, iPhone 13 and iPad Pro 11 browser profiles. These are emulated viewports, not physical-device validation." },
-    { title: "Spec responsibilities & assertion layers", body: "The catalogue, theme/chat, auth/checkout and responsive specs separate the tested journeys. Browser assertions cover visible catalogue, cart, theme and inventory-chat behaviour; direct request assertions inspect /api/chat responses and rejected inputs. This documents the test system’s responsibilities without inferring the shop’s internal architecture." },
-    { title: "Explicit opt-in for write scenarios", body: "EXTERNAL_AUTH=1 enables the PostgreSQL-mode registration, fictional checkout and logout scenario. It creates a unique test account and order, so it must target an authorised test environment. The opt-in separates ordinary browsing checks from environment-dependent writes; it is not an application security boundary." },
-    { title: "Diagnostic artifacts & execution limits", body: "The configured HTML report, failure screenshots/videos and first-retry traces support investigation after assertions fail. CI settings allow two workers and two retries, but configuration alone is not a CI pipeline: no workflow file was found in the inspected repository. A retry or artifact does not establish a current passing baseline." },
-  ],
   "Bunny Burrow": [
-    { title: "Pure timer model & UI responsibilities", body: "timer.js owns deadline-based recovery, cycles and progress, while app.js and mobile.js connect user controls and browser capabilities. Keeping the timer model separate makes restoration and reward behaviour testable without depending on the rendered interface." },
-    { title: "Deadline recovery & reward accounting", body: "The model saves clock deadlines instead of assuming every timer tick runs. When reopened, it catches up elapsed sessions and credits completed focus sessions without duplicating rewards. This is state recovery—not proof that JavaScript or an alarm continued running while the app was closed." },
-    { title: "State lifetime & backup", body: "localStorage holds timer state, preferences and progress; JSON backup/restore provides a local recovery option. Individual session details and earned bunnies expire after 24 hours while summary progress remains. Cleanup also runs when reopened and before backup export; no server synchronises this state across devices." },
-    { title: "Offline cache & capability boundaries", body: "sw.js manages versioned static-file and audio caches separately from saved user state, including byte-range audio responses. Updates wait for old windows to close before activation. Offline use depends on successful caching first; notifications, Media Session and background audio remain best-effort browser/OS capabilities." },
-  ],
-};
+    { title: "Typed model and React store", body: "src/lib/burrow/model.ts contains the pure BurrowTimer and version-8 state. store.ts connects it to React through useSyncExternalStore, performs browser hydration and saves changes to localStorage. Focus, Progress, Burrow and Settings render the shared state rather than maintaining separate timers." },
+    { title: "Deadline recovery and task accounting", body: "advance() compares the current time with a saved deadline, credits completed focus sessions, increments the active task and chooses the next break. Hydration catches up quietly; old completion events do not trigger overdue bells. Recovery is distinct from guaranteed background execution." },
+    { title: "Bounded detail and retained totals", body: "Task titles are trimmed and limited; up to 50 tasks and 500 recent sessions are retained. After 24 hours, session details move into aggregate progress and earned companion entries expire. The Progress page derives daily/weekly totals, streaks and favourite companions or sounds." },
+    { title: "Sound and backup boundaries", body: "audio.ts separates music, generated noise, preview and completion bells. The store handles audio unlock and Media Session controls. JSON restore validates the app, backup version and supported state version, maps legacy sounds and pauses a restored running countdown. Browser audio and notifications remain capability-dependent." },
+  ],};
 
 export const projectSystems: Record<string, ProjectSystem> = {
   "Petal Trace": {
@@ -191,61 +174,35 @@ export const projectSystems: Record<string, ProjectSystem> = {
     nextSteps: ["Proposed: test answer equivalence across additional seeds, including duplicates, empty tables and null values.", "Proposed: add transaction exercises and clearer warnings before destructive exploration queries.", "Proposed: pilot tutor quality against written hints before considering hosted AI access; keep the no-AI path intact."],
     sourceFiles: ["README.md", "app.js", "worker.js", "check.js", "seed.js", "challenges.json", "tutor.py", "hint_model.py", "tests/attempts.json", "tests/test_playground.py", "tests/test_tutor.py"],
   },
-  "Pink Loop e2e": {
-    diagrams: [{
-      id: "loop-runtime", title: "Pink Loop e2e · test-system boundary",
-      description: "Current implementation: an independent Playwright repository targets an already-running storefront. This diagram describes the test system, not unverified storefront internals.",
-      boundary: "TEST RUNNER → EXTERNAL APPLICATION UNDER TEST",
-      nodes: [
-        { title: "Run configuration", lines: ["BASE_URL selects environment", "EXTERNAL_AUTH opt-in"], x: 45, y: 90 },
-        { title: "Playwright runner", lines: ["Desktop / phone / tablet", "Browser and API assertions"], x: 330, y: 90 },
-        { title: "Running Pink Loop shop", lines: ["UI and /api/chat", "Optional PostgreSQL mode"], x: 615, y: 90 },
-        { title: "Failure diagnostics", lines: ["HTML report / screenshots", "Retry traces / failure videos"], x: 330, y: 295 },
-      ],
-      edges: [
-        { path: "M280 140 H330", label: "config", x: 305, y: 123 },
-        { path: "M565 140 H615", label: "HTTP", x: 590, y: 123 },
-        { path: "M732 190 V245 H520 V190", label: "responses → assertions", x: 635, y: 230 },
-        { path: "M447 190 V295", label: "artifacts", x: 490, y: 280 },
-      ],
-      flows: ["BASE_URL points the suite at a running local or deployed storefront; the suite does not start the app.", "Playwright runs general browser checks across desktop Chromium, iPhone 13 and iPad Pro 11 profiles.", "Browser assertions exercise catalogue, cart, theme and inventory chat; request assertions check /api/chat.", "EXTERNAL_AUTH=1 enables the PostgreSQL-mode registration, fictional checkout and logout scenario, which creates a unique test account and order.", "The configuration records an HTML report, failure screenshots/videos and traces on first retry. In CI it allows two workers and two retries."],
-    }],
-    journey: ["Install the standalone test repository's dependencies and Chromium.", "Point BASE_URL at the intended running shop.", "Run general viewport and API checks; opt into external authentication only in an appropriate test environment.", "Inspect report and failure artifacts before deciding whether the tested journey meets expectations."],
-    decisions: [
-      { title: "Separate product and validation", body: "The test repository has its own dependencies and history. BASE_URL decouples it from how the storefront is started or hosted." },
-      { title: "Use UI and API evidence", body: "Browser checks confirm visible journeys; direct request checks examine input rejection and inventory responses. Neither alone proves the whole system correct." },
-      { title: "Gate environment-dependent writes", body: "The authentication scenario is explicitly enabled with EXTERNAL_AUTH=1. It creates an account and fictional order, so it belongs in an authorised test environment, not a casual production smoke run." },
-    ],
-    limitations: ["Viewport profiles emulate devices; they are not physical-phone checks.", "The portfolio records authored checks, not a current passing run against a live shop.", "No workflow file was found in the inspected repository, despite README CI instructions; automated CI execution is not claimed."],
-    nextSteps: ["Proposed: add a versioned CI workflow and retain a dated baseline report.", "Proposed: expand negative paths and test-data cleanup without introducing real payments."],
-    sourceFiles: ["README.md", "playwright.config.ts", "tests/catalogue.spec.ts", "tests/theme-and-chat.spec.ts", "tests/auth-checkout.spec.ts", "tests/responsive.spec.ts"],
-  },
   "Bunny Burrow": {
     diagrams: [{
-      id: "burrow-runtime", title: "Bunny Burrow · local-first system",
-      description: "Current implementation: a browser PWA with a pure timer model, local saved state and a separate offline asset cache. No server synchronises user progress.",
-      boundary: "USER'S DEVICE · browser / installed PWA",
+      id: "burrow-runtime", title: "Bunny Burrow · focus, tasks and progress",
+      description: "Current app at bunnyfocus.fun: React pages share a browser store and a pure TypeScript timer model. Saved progress is device-local; no offline service-worker cache is established by the inspected current source.",
+      boundary: "USER'S BROWSER · React / TypeScript · device-local state",
       nodes: [
-        { title: "Timer & audio UI", lines: ["app.js / mobile.js", "Controls and Media Session"], x: 45, y: 90 },
-        { title: "Pure timer model", lines: ["timer.js: saved deadlines", "Recovery, cycles, progress"], x: 330, y: 90 },
-        { title: "Local saved state", lines: ["localStorage / JSON backup", "History and summary totals"], x: 615, y: 90 },
-        { title: "Service worker", lines: ["Versioned shell + audio cache", "Offline byte-range responses"], x: 45, y: 295 },
-        { title: "Browser capabilities", lines: ["Audio / notifications / badge", "Best-effort OS support"], x: 615, y: 295 },
+        { title: "Four app pages", lines: ["Focus / Progress / Burrow", "Settings and shared controls"], x: 45, y: 90 },
+        { title: "Browser store", lines: ["store.ts: actions / hydration", "React external-store snapshot"], x: 330, y: 90 },
+        { title: "Pure timer model", lines: ["model.ts: deadlines / cycles", "Tasks, rewards and totals"], x: 615, y: 90 },
+        { title: "Local saved state", lines: ["localStorage: version 8", "Validated JSON backup"], x: 330, y: 295 },
+        { title: "Audio and browser APIs", lines: ["Sound library / bells / noise", "Media Session / notifications"], x: 615, y: 295 },
       ],
-      edges: [...horizontalEdges,
-        { path: "M162 295 V190", label: "cached files", x: 225, y: 280 },
-        { path: "M280 345 H615", label: "notification click / cached audio", x: 450, y: 330 },
+      edges: [
+        { path: "M280 140 H330", label: "actions", x: 305, y: 123 },
+        { path: "M565 140 H615", label: "update", x: 590, y: 123 },
+        { path: "M447 190 V295", label: "save / restore", x: 505, y: 260 },
+        { path: "M732 190 V295", label: "events", x: 770, y: 260 },
+        { path: "M447 90 V55 H162 V90", label: "snapshot → render", x: 300, y: 42 },
       ],
-      flows: ["The UI passes focus, pause and resume actions to the pure timer model.", "The model stores clock deadlines, recovers elapsed sessions on reopening and credits completed focus sessions without duplicating rewards.", "The app serialises state into localStorage and supports local JSON backup/restore; no cross-device sync exists.", "The service worker caches the app and bundled audio, serves audio byte ranges offline and waits for old windows to close before activating updates.", "Media Session and notification features depend on browser support; the service worker is not a continuously running timer or guaranteed closed-app alarm."],
+      flows: ["Focus, Progress, Burrow and Settings read the same store snapshot.", "Controls invoke store actions; the pure timer model updates deadlines, cycles, tasks and rewards.", "The store saves versioned device state, refreshes the view and coordinates sounds and browser alerts.", "On reopening, hydration validates saved state and advances elapsed transitions quietly.", "The Progress page combines recent sessions and retained summary totals; backups validate prior versions and pause restored running timers."],
     }],
-    journey: ["Choose a focus rhythm, companion, task intention and sound.", "Start, pause or continue a focus session and progress into a short or long break.", "Reopen to recover the deadline-based state and inspect earned progress.", "Wait for offline readiness, then use cached files offline or export a local backup."],
+    journey: ["Choose a task, focus rhythm, companion and sound.", "Start or pause a focus session; completion credits the active task and moves into a break.", "Review today's goal, weekly totals, recent sessions and earned companions.", "Adjust Settings or export a local backup; reopen to recover saved deadlines."],
     decisions: [
-      { title: "Time as a deadline, not a tick count", body: "Saved clock deadlines let the model catch up when the browser suspends JavaScript. This supports recovery without pretending the app kept running while closed." },
-      { title: "Separate assets from user state", body: "The service-worker cache holds static files and audio; localStorage holds timer/preferences/progress. Updating cached files should not erase saved sessions." },
-      { title: "Detailed history has a lifetime", body: "Individual session details and earned bunnies expire after 24 hours while summary progress is retained. Cleanup also runs when reopened and before backup export." },
+      { title: "One model across four pages", body: "The pure TypeScript model owns timer and progress rules; the browser store connects those rules to React pages, persistence and sound." },
+      { title: "Recover quietly after interruption", body: "Saved deadlines support catch-up. Hydration does not play overdue completion bells, and auto-starting another focus session is limited after an absence." },
+      { title: "Retain totals, expire detail", body: "After 24 hours, individual sessions become aggregate totals and earned companion entries expire. Task and history limits keep local detail bounded." },
     ],
-    limitations: ["Browser or OS suspension may delay audio and notifications; a fully closed app has no guaranteed offline alarm.", "Local data is not synced and is lost if site data is cleared without a backup.", "Offline use requires successful asset caching first; physical-device behaviour varies."],
-    nextSteps: ["Proposed: record physical-phone recovery, offline and audio checks across browsers.", "Proposed: only consider native alarm capabilities if reliable closed-app alerts become essential."],
-    sourceFiles: ["README.md", "timer.js", "app.js", "mobile.js", "sw.js", "tests.cjs"],
+    limitations: ["Progress stays on the device; clearing site data loses it unless a backup exists.", "Browser suspension can delay sound and alerts. Closed-app alarms and current offline caching are not verified.", "Inspected implementation and the live interface are evidence of features, not a current full test pass rate, physical-device result or measured productivity gain."],
+    nextSteps: ["Proposed: retain dated timer, restoration, backup and physical-phone audio checks.", "Proposed: verify offline requirements and caching before advertising offline readiness.", "Proposed: evaluate task clarity and progress usefulness with users before claiming benefits."],
+    sourceFiles: ["src/lib/burrow/model.ts", "src/lib/burrow/store.ts", "src/lib/burrow/audio.ts", "src/lib/burrow/catalog.ts", "src/routes/index.tsx", "src/routes/progress.tsx", "src/routes/burrow.tsx", "src/routes/settings.tsx"],
   },
 };
