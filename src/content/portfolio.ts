@@ -111,7 +111,7 @@ export const projectCaseStudies = {
       "Many-to-many links between requirements and test cases",
       "Coverage and open-defect summaries with explicit definitions",
       "Fixed release-risk rules with impact analysis and recommended actions, recalculated on every change",
-      "Twelve automated rule tests run on GitHub, plus a scripted browser check of the dashboard",
+      "Fourteen automated rule tests run on GitHub, plus a scripted browser check of the dashboard",
       "A recorded approve-or-hold decision that needs a written reason to accept open risks and is flagged when evidence changes",
     ],
     outcome: "The working demo gives a reviewer one place to find requirements without tests, inspect linked evidence and export a portable board snapshot. Its fictional portal shows 75% coverage, yet only 3 of 8 requirements are verified and the release reads “Not ready” with two critical risks. Coverage still means having a linked test—not proof that the test passed—and the dashboard advises; it never approves a release. The older editing features have no automated tests, and the data is demo data.",
@@ -156,6 +156,8 @@ export type IndexProject = {
   blurb: string;
   cvSummary: string;
   category: ProjectCategory;
+  /** Languages and main framework, taken from the project's public source code. */
+  languages: string[];
   caseStudyPath?: CaseStudyPath;
   links: { label: string; href: string }[];
 };
@@ -166,6 +168,7 @@ export const indexProjects: IndexProject[] = [
     blurb: "A test-case builder with CSV export for clear, reusable checks.",
     cvSummary: "Reusable test cases & CSV export",
     category: "Testing",
+    languages: ["HTML", "CSS", "JavaScript"],
     links: [
       { label: "Demo", href: "https://charbileigh.github.io/Petal-cases-case-creation/" },
       { label: "Code", href: "https://github.com/charbileigh/Petal-cases-case-creation" },
@@ -177,11 +180,21 @@ export const indexProjects: IndexProject[] = [
     blurb: "A cosy focus companion with tasks, sound, daily goals and recoverable sessions.",
     cvSummary: "Focus timer, tasks & progress",
     category: "Tools",
+    languages: ["TypeScript", "React", "CSS"],
     links: [
       { label: "Demo", href: "https://bunnyfocus.fun/" },
       { label: "Code", href: "https://github.com/charbileigh/Bunny-burrow" },
     ],
   },
+];
+
+/** What each project mainly demonstrates, in portfolio order. Shown on the homepage and given to the guide. */
+export const projectCompetencies: { name: string; competency: string; path?: "/projects/enterprise-ai" | CaseStudyPath; href?: string }[] = [
+  { name: "Enterprise AI Navigator", competency: "AI engineering and enterprise integration", path: "/projects/enterprise-ai" },
+  { name: "Petal Trace", competency: "Systems analysis and release decision support", path: "/projects/petal-trace" },
+  { name: "Rose Query", competency: "SQL, data engineering fundamentals and application design", path: "/projects/rose-query" },
+  { name: "Petal Cases", competency: "Test-case design and quality assurance", href: "https://charbileigh.github.io/Petal-cases-case-creation/" },
+  { name: "Bunny Burrow", competency: "Front-end engineering and product design", path: "/projects/bunny-burrow" },
 ];
 
 export const toolbox: { group: string; items: string[] }[] = [

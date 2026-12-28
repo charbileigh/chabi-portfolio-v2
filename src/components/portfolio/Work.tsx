@@ -5,6 +5,7 @@ import {
   featuredProjects,
   indexProjects,
   portfolioNarrative,
+  projectCompetencies,
   type ProjectCategory,
 } from "@/content/portfolio";
 import { Reveal } from "./Reveal";
@@ -21,6 +22,32 @@ export function Work() {
   return (
     <section id="work" aria-labelledby="work-title" className="wrap py-20 md:py-28">
       <SectionHeading number="01" label="Work" id="work-title" title="Selected projects" />
+
+      <Reveal className="mb-12 overflow-hidden rounded-xl border bg-card">
+        <table className="w-full text-left text-sm">
+          <caption className="sr-only">What each project mainly demonstrates</caption>
+          <thead className="bg-secondary/50">
+            <tr>
+              <th scope="col" className="px-4 py-3 font-medium md:px-6">Project</th>
+              <th scope="col" className="px-4 py-3 font-medium md:px-6">Primary competency</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {projectCompetencies.map((item) => (
+              <tr key={item.name}>
+                <th scope="row" className="px-4 py-3 align-top font-medium md:px-6">
+                  {item.path ? (
+                    <Link to={item.path} className="text-primary link-underline">{item.name}</Link>
+                  ) : (
+                    <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-primary link-underline">{item.name}<span className="sr-only"> (new tab)</span></a>
+                  )}
+                </th>
+                <td className="px-4 py-3 align-top leading-relaxed text-muted-foreground md:px-6">{item.competency}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Reveal>
 
       <Reveal as="article" className="portfolio-project navigator-feature mb-12 rounded-xl border border-primary/25 bg-card p-6 md:p-9">
         <div className="grid gap-7 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -110,6 +137,12 @@ export function Work() {
               <p className="folio">{categoryNote[p.category]}</p>
               <h4 className="mt-3 font-sans text-2xl font-medium leading-tight tracking-normal">{p.name}</h4>
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{p.blurb}</p>
+              <p className="mt-3 text-xs font-medium text-primary">{projectCompetencies.find((item) => item.name === p.name)?.competency}</p>
+              <ul className="mt-3 flex flex-wrap gap-2" aria-label={`Languages used in ${p.name}`}>
+                {p.languages.map((language) => (
+                  <li key={language} className="rounded-full bg-secondary px-3 py-1 font-sans text-[0.7rem] text-muted-foreground">{language}</li>
+                ))}
+              </ul>
               <div className="mt-4 flex flex-wrap gap-4 border-t border-rule-soft pt-3 text-sm font-medium">
                 {p.caseStudyPath && <Link to={p.caseStudyPath} aria-label={`Read the ${p.name} case study`} className="inline-flex items-center gap-1 text-primary link-underline">Case study <ArrowUpRight className="size-3.5" /></Link>}
                 {p.links.map((l, i) => (

@@ -4,6 +4,7 @@ import {
   currentRole,
   featuredProjects,
   indexProjects,
+  projectCompetencies,
   previousRoles,
   expertise,
   profile,
@@ -52,6 +53,8 @@ export function buildPortfolioFacts(): string {
   lines.push("", "Toolbox:");
   for (const t of toolbox) lines.push(`- ${t.group}: ${t.items.join(", ")}`);
   lines.push("", "Featured projects:");
+  lines.push("Primary competency each project demonstrates:");
+  for (const item of projectCompetencies) lines.push(`- ${item.name}: ${item.competency}`);
   for (const p of featuredProjects) lines.push(`- ${p.name} (${p.category}): ${p.blurb} Demo: ${p.demo} Source: ${p.code} Case study: ${p.caseStudyPath}`);
   lines.push("Project order: Petal Trace, Rose Query, Petal Cases, Bunny Burrow. The first two are featured.");
   lines.push("An independent AI engineering project is highlighted before the other four personal projects:");
@@ -99,7 +102,7 @@ export function buildPortfolioFacts(): string {
     }
   }
   lines.push("", "Other projects:");
-  for (const p of indexProjects) lines.push(`- ${p.name} [${p.category}]: ${p.blurb} Links: ${p.links.map((link) => `${link.label}: ${link.href}`).join("; ")}`);
+  for (const p of indexProjects) lines.push(`- ${p.name} [${p.category}]: ${p.blurb} Languages: ${p.languages.join(", ")}. Links: ${p.links.map((link) => `${link.label}: ${link.href}`).join("; ")}`);
   lines.push("", "Portfolio topic summaries:");
   for (const t of guideTopics) lines.push(`- ${t.answer}`);
   lines.push(

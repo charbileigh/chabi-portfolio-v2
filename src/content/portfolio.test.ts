@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerQuestion, featuredProjects, findProjects, indexProjects, projectCaseStudies } from "./portfolio";
+import { answerQuestion, featuredProjects, findProjects, indexProjects, projectCompetencies, projectCaseStudies } from "./portfolio";
 import { publications } from "./recruiter";
 
 describe("Ask me guide", () => {
@@ -88,5 +88,15 @@ describe("Publications", () => {
   });
   it("answers publication questions from the guide topics", () => {
     expect(answerQuestion("Do you have any publications?")).toContain("GenAI Goes to Campus");
+  });
+
+  it("states one primary competency for every project and lists supporting-project languages", () => {
+    expect(projectCompetencies.map((item) => item.name)).toEqual(["Enterprise AI Navigator", ...featuredProjects.map((p) => p.name), ...indexProjects.map((p) => p.name)]);
+    const competency = (name: string) => projectCompetencies.find((item) => item.name === name)?.competency;
+    expect(competency("Enterprise AI Navigator")).toBe("AI engineering and enterprise integration");
+    expect(competency("Petal Trace")).toBe("Systems analysis and release decision support");
+    expect(competency("Rose Query")).toBe("SQL, data engineering fundamentals and application design");
+    expect(indexProjects.find((p) => p.name === "Petal Cases")?.languages).toEqual(["HTML", "CSS", "JavaScript"]);
+    expect(indexProjects.find((p) => p.name === "Bunny Burrow")?.languages).toEqual(["TypeScript", "React", "CSS"]);
   });
 });
