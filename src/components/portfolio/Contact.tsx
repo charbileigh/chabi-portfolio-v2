@@ -54,13 +54,13 @@ export function Contact() {
     <>
       <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden border-t bg-blush">
         <div className="wrap relative grid items-end gap-10 py-20 md:grid-cols-[1.2fr_1fr] md:py-28">
+          <Reveal className="flex justify-center md:col-span-2">
+            <ContactOrbit />
+          </Reveal>
           <Reveal>
-            <div className="flex items-center justify-between gap-4">
             <p className="folio">
               <span className="text-primary">05</span> / Contact
             </p>
-              <ContactOrbit />
-            </div>
             <h2 id="contact-title" className="display mt-3 text-[clamp(3.4rem,7vw,6rem)]">
               Get in touch<span className="text-primary">.</span>
             </h2>
