@@ -8,6 +8,7 @@ import { useRevealSetup } from "@/components/portfolio/Reveal";
 import { SiteHeader } from "@/components/portfolio/SiteHeader";
 import { Welcome, useWelcome } from "@/components/portfolio/Welcome";
 import { Work } from "@/components/portfolio/Work";
+import { PointerHalo } from "@/components/portfolio/PointerHalo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,6 +38,7 @@ function Index() {
     <div id="top">
       <Welcome open={welcome.open} replay={welcome.replay} onClose={welcome.close} />
       <div hidden={welcome.open} inert={welcome.open}>
+      <PointerHalo />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded focus:bg-background focus:px-4 focus:py-2">
         Skip to content
       </a>

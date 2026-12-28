@@ -1,4 +1,14 @@
 # Current tasks
+- [x] Add confirmed playful editorial framing, handwritten-style title accents, tactile project windows, gentle card tilt and witty navigation details; professional facts and palettes preserved.
+- [x] Desktop, 608px and 390px layouts, skills dropdowns, intact screenshots, centred UFO/mouse, dark shade and reduced-motion checks pass; build OK and all 220 tests pass.
+- [x] Keep the enlarged UFO centred between Skills at a glance and the first project; 1280px, current 608px and 390px layouts, pause/play and reduced motion pass.
+- [x] Keep the mouse scroll cue centred at all three checked widths, with no horizontal overflow or runtime errors.
+- [x] Refine section choreography and blended boundaries with earlier, shorter entrances and compositor-only scroll tint; normal scrolling and approved colours preserved.
+- [x] Adapt original Personal-Profile UFO geometry, circular pointer and mouse scroll cue; pause/play, offscreen pause, keyboard cue and reduced motion pass.
+- [x] Desktop, 864px tablet, 390px phone, keyboard, dark theme, reduced motion and runtime checks pass; build OK and all 220 tests pass.
+- [x] Make project skills recruiter-friendly and add expandable supporting skills; desktop/tablet/phone, keyboard opening and click closing pass; all 220 tests pass.
+- [x] Smooth section boundaries and shade switching with restrained scroll-led colour movement; desktop, phone and reduced motion checked; all 220 tests pass.
+- [x] Keep section colours cohesive within every selected light/dark theme; all sixteen palettes retain distinct related section tints.
 - [x] Replace the Bunny Burrow demo and preview with https://bunnyfocus.fun/; public GitHub repository homepage confirms the matching code link.
 - [x] Update Bunny Burrow’s case study, diagrams and Ask me facts from current React/TypeScript source; listing, full study and phone/tablet layouts pass browser checks, with all 219 tests passing.
 - [x] Cookie accept/deny controls optional analytics signals; saved choices, settings changes, browser privacy signals, privacy-page reading and mobile layouts pass browser checks. All 218 tests pass.

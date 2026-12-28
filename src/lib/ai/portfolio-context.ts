@@ -53,8 +53,8 @@ export function buildPortfolioFacts(): string {
   lines.push("", "Toolbox:");
   for (const t of toolbox) lines.push(`- ${t.group}: ${t.items.join(", ")}`);
   lines.push("", "Featured projects:");
-  lines.push("Primary competency each project demonstrates:");
-  for (const item of projectCompetencies) lines.push(`- ${item.name}: ${item.competency}`);
+  lines.push("Primary and secondary competencies each project demonstrates:");
+  for (const item of projectCompetencies) lines.push(`- ${item.name}: Primary: ${item.competency}. Secondary: ${item.secondary.join("; ")}.`);
   for (const p of featuredProjects) lines.push(`- ${p.name} (${p.category}): ${p.blurb} Demo: ${p.demo} Source: ${p.code} Case study: ${p.caseStudyPath}`);
   lines.push("Project order: Petal Trace, Rose Query, Petal Cases, Bunny Burrow. The first two are featured.");
   lines.push("An independent AI engineering project is highlighted before the other four personal projects:");

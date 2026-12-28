@@ -28,6 +28,7 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
           <h1 id="hero-title" className="portfolio-arrival display mt-6 text-4xl sm:text-5xl lg:text-6xl">
             Hi, I’m <NameHearts><em className="text-primary">{profile.nickname}.</em></NameHearts>
           </h1>
+          <p className="portfolio-arrival portfolio-personality">{portfolioNarrative.personality}</p>
           <div className="portfolio-arrival mt-6 max-w-[54ch] space-y-4 text-[1.08rem] leading-relaxed text-foreground/80">
             {portfolioNarrative.introduction.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           </div>
@@ -106,6 +107,16 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
             </div>
           ))}
         </Reveal>
+      </div>
+      <div className="portfolio-journey wrap">
+        <a href="#work" className="portfolio-scroll-cue" aria-label="Scroll to selected projects">
+          <svg width="28" height="44" viewBox="0 0 28 44" aria-hidden="true">
+            <rect x="1.5" y="1.5" rx="13" width="25" height="41" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <circle className="scroll-mouse-wheel" cx="14" cy="12" r="2.5" fill="currentColor" />
+          </svg>
+          <span>{portfolioNarrative.scrollInvitation}</span>
+          <ArrowDown className="size-3.5" aria-hidden="true" />
+        </a>
       </div>
     </section>
   );

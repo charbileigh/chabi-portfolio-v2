@@ -17,7 +17,7 @@ export function useRevealSetup() {
           }
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0.04, rootMargin: "0px 0px 32px 0px" },
     );
     const scan = () => document.querySelectorAll(".reveal:not(.is-in)").forEach((el) => observer.observe(el));
     scan();

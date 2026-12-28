@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   featuredProjects,
   indexProjects,
@@ -10,6 +11,7 @@ import {
 } from "@/content/portfolio";
 import { Reveal } from "./Reveal";
 import { SectionHeading } from "./SectionHeading";
+import { Spaceship } from "./Spaceship";
 import { projectImages } from "./project-images";
 import { enterpriseAiStudy, enterpriseAiEvidence, enterpriseAiEvaluationNote } from "@/content/enterprise-ai";
 
@@ -20,34 +22,59 @@ const categoryNote: Record<ProjectCategory, string> = {
 
 export function Work() {
   return (
-    <section id="work" aria-labelledby="work-title" className="wrap py-20 md:py-28">
-      <SectionHeading number="01" label="Work" id="work-title" title="Selected projects" />
+    <section id="work" aria-labelledby="work-title" className="border-t">
+      <div className="wrap">
+      <SectionHeading number="01" label="Work" id="work-title" title="Selected projects" aside={portfolioNarrative.projectInvitation} />
 
       <Reveal className="mb-12 overflow-hidden rounded-xl border bg-card">
-        <table className="w-full text-left text-sm">
-          <caption className="sr-only">What each project mainly demonstrates</caption>
-          <thead className="bg-secondary/50">
+        <table className="w-full table-fixed text-left text-sm">
+          <caption className="border-b bg-secondary/30 px-4 py-4 text-left md:px-6">
+            <span className="block font-medium">Skills at a glance</span>
+            <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">Scan the main strengths, expand supporting skills, or select a project to explore the evidence.</span>
+          </caption>
+          <thead className="hidden bg-secondary/50 sm:table-header-group">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium md:px-6">Project</th>
-              <th scope="col" className="px-4 py-3 font-medium md:px-6">Primary competency</th>
+              <th scope="col" className="w-[24%] px-4 py-3 font-medium md:px-6">Project</th>
+              <th scope="col" className="w-[32%] px-4 py-3 font-medium md:px-6">Primary competency</th>
+              <th scope="col" className="px-4 py-3 font-medium md:px-6">Supporting skills</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {projectCompetencies.map((item) => (
-              <tr key={item.name}>
-                <th scope="row" className="px-4 py-3 align-top font-medium md:px-6">
+              <tr key={item.name} className="block py-2 sm:table-row sm:py-0">
+                <th scope="row" className="block px-4 py-3 text-left align-top font-medium sm:table-cell md:px-6">
                   {item.path ? (
                     <Link to={item.path} className="text-primary link-underline">{item.name}</Link>
                   ) : (
                     <a href={item.href} target="_blank" rel="noopener noreferrer" className="text-primary link-underline">{item.name}<span className="sr-only"> (new tab)</span></a>
                   )}
                 </th>
-                <td className="px-4 py-3 align-top leading-relaxed text-muted-foreground md:px-6">{item.competency}</td>
+                <td className="block px-4 pb-3 align-top leading-relaxed sm:table-cell sm:py-4 md:px-6">
+                  <span className="mb-1 block text-xs font-medium text-muted-foreground sm:hidden">Primary competency</span>
+                  {item.competency}
+                </td>
+                <td className="block px-4 pb-3 align-top sm:table-cell sm:py-4 md:px-6">
+                  <span className="mb-2 block text-xs font-medium text-muted-foreground sm:hidden">Supporting skills</span>
+                  <Collapsible>
+                    <CollapsibleTrigger asChild>
+                      <Button variant="ghost" className="group h-auto min-h-11 w-full justify-between gap-2 whitespace-normal px-3 text-left text-primary" aria-label={`Supporting skills for ${item.name}`}>
+                        <span>4 supporting skills</span><ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform motion-reduce:transition-none group-data-[state=open]:rotate-180" />
+                      </Button>
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <ul aria-label={`Secondary competencies for ${item.name}`} className="mt-2 grid gap-1.5 px-3 pb-1 text-muted-foreground">
+                        {item.secondary.map((skill) => <li key={skill} className="flex items-start gap-2 leading-relaxed"><span aria-hidden="true" className="mt-2 size-1 shrink-0 rounded-full bg-primary/60" /><span>{skill}</span></li>)}
+                      </ul>
+                    </CollapsibleContent>
+                  </Collapsible>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </Reveal>
+
+      <Reveal className="journey-spaceship"><Spaceship /><p className="spaceship-note">{portfolioNarrative.spaceshipNote}</p></Reveal>
 
       <Reveal as="article" className="portfolio-project navigator-feature mb-12 rounded-xl border border-primary/25 bg-card p-6 md:p-9">
         <div className="grid gap-7 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -82,6 +109,7 @@ export function Work() {
                 aria-label={`Open the ${p.name} demo in a new tab`}
                 className="portfolio-project-preview block overflow-hidden rounded-lg border bg-parchment shadow-card"
               >
+                <span className="project-window-bar" aria-hidden="true"><span className="project-window-dots"><i /><i /><i /></span><span>{p.name} / live preview</span><ArrowUpRight className="size-3.5" /></span>
                 {cover && <img src={cover.src} alt={cover.alt} width={1200} height={800} loading="lazy" className="block aspect-[3/2] w-full object-contain" />}
               </a>
               <div className="portfolio-project-copy pt-6">
@@ -163,6 +191,7 @@ export function Work() {
             );
           })}
         </ul>
+      </div>
       </div>
     </section>
   );

@@ -15,6 +15,10 @@ export const profile = {
 };
 
 export const portfolioNarrative = {
+  personality: "Serious about systems. A little playful about everything else.",
+  projectInvitation: "A little curiosity. A lot of working code.",
+  spaceshipNote: "A small detour before the deep dive.",
+  scrollInvitation: "Good things below. No space suit required.",
   introduction: [
     "I’m a Technical Systems Analyst with over four years of experience working across software development, quality assurance and enterprise telecommunications and IoT platforms.",
     "I work with clients and engineering teams to understand business problems, design workflows, investigate data and validate integrations. I’m also expanding my work into AI agent configuration, integration and evaluation.",
@@ -189,12 +193,12 @@ export const indexProjects: IndexProject[] = [
 ];
 
 /** What each project mainly demonstrates, in portfolio order. Shown on the homepage and given to the guide. */
-export const projectCompetencies: { name: string; competency: string; path?: "/projects/enterprise-ai" | CaseStudyPath; href?: string }[] = [
-  { name: "Enterprise AI Navigator", competency: "AI engineering and enterprise integration", path: "/projects/enterprise-ai" },
-  { name: "Petal Trace", competency: "Systems analysis and release decision support", path: "/projects/petal-trace" },
-  { name: "Rose Query", competency: "SQL, data engineering fundamentals and application design", path: "/projects/rose-query" },
-  { name: "Petal Cases", competency: "Test-case design and quality assurance", href: "https://charbileigh.github.io/Petal-cases-case-creation/" },
-  { name: "Bunny Burrow", competency: "Front-end engineering and product design", path: "/projects/bunny-burrow" },
+export const projectCompetencies: { name: string; competency: string; secondary: string[]; path?: "/projects/enterprise-ai" | CaseStudyPath; href?: string }[] = [
+  { name: "Enterprise AI Navigator", competency: "AI engineering and enterprise integration", secondary: ["Connecting AI to approved tools", "Handling follow-up questions", "Checking user permissions", "Evaluating and monitoring AI responses"], path: "/projects/enterprise-ai" },
+  { name: "Petal Trace", competency: "Systems analysis and release decision support", secondary: ["Linking requirements, tests and defects", "Prioritising release risks", "Identifying affected requirements", "Automating business-rule checks"], path: "/projects/petal-trace" },
+  { name: "Rose Query", competency: "SQL, data engineering fundamentals and application design", secondary: ["Modelling relational data", "Checking SQL answer accuracy", "Running SQL in the browser", "Integrating optional AI learning hints"], path: "/projects/rose-query" },
+  { name: "Petal Cases", competency: "Test-case design and quality assurance", secondary: ["Writing clear test documentation", "Preparing reusable test cases", "Developing browser interfaces", "Exporting test cases to CSV"], href: "https://charbileigh.github.io/Petal-cases-case-creation/" },
+  { name: "Bunny Burrow", competency: "Front-end engineering and product design", secondary: ["Building with React and TypeScript", "Managing focus sessions and tasks", "Saving progress on the device", "Validating and restoring backups"], path: "/projects/bunny-burrow" },
 ];
 
 export const toolbox: { group: string; items: string[] }[] = [

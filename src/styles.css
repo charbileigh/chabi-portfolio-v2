@@ -947,9 +947,23 @@
   --showcase-shadow: 0 20px 54px -30px color-mix(in oklab, var(--primary) 22%, transparent);
   --editorial-radius: 1.25rem;
   --editorial-section-space: clamp(4rem, 7vw, 6.5rem);
-  --editorial-section-wash: color-mix(in oklab, var(--background) 84%, var(--card));
+  /* Relative colours follow every shade without replacing its palette. */
+  --section-introduction: var(--background);
+  --section-work: oklch(from var(--background) calc(l - .018) min(.065, calc(c + .012)) h);
+  --section-experience: oklch(from var(--background) calc(l - .03) min(.055, calc(c + .012)) calc(h + 18));
+  --section-about: oklch(from var(--background) calc(l - .012) min(.055, calc(c + .016)) calc(h - 18));
+  --section-glance: color-mix(in oklab, var(--section-about) 65%, var(--card));
+  --section-ask: color-mix(in oklab, var(--section-work) 94%, var(--primary));
+  --section-contact: oklch(from var(--background) calc(l - .025) min(.055, calc(c + .022)) calc(h - 10));
 }
-.meeting-inspired-hero { isolation: isolate; background: radial-gradient(ellipse at 50% 45%, var(--showcase-glow), transparent 72%), var(--background); }
+:root.dark {
+  --section-work: oklch(from var(--background) calc(l + .02) min(.055, calc(c + .012)) h);
+  --section-experience: oklch(from var(--background) calc(l + .035) min(.055, calc(c + .012)) calc(h + 18));
+  --section-about: oklch(from var(--background) calc(l + .015) min(.055, calc(c + .016)) calc(h - 18));
+  --section-ask: color-mix(in oklab, var(--section-experience) 94%, var(--primary));
+  --section-contact: oklch(from var(--background) calc(l + .03) min(.055, calc(c + .022)) calc(h - 10));
+}
+.meeting-inspired-hero { isolation: isolate; background: radial-gradient(ellipse at 50% 45%, var(--showcase-glow), transparent 72%), var(--section-introduction); }
 .meeting-inspired-hero .paper-glow { opacity: .6; }
 .meeting-intro-layout { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-top: clamp(3rem, 6vw, 5rem); padding-bottom: 3.5rem; }
 .meeting-intro-layout .portfolio-introduction { margin-inline: auto; max-width: 800px; text-align: center; }
@@ -979,13 +993,79 @@
 #work .portfolio-project-preview, #work .portfolio-supporting-project { border-radius: 1.25rem; }
 #work .portfolio-project-copy h3 { font-weight: 500; }
 #about .rounded-lg, #experience dl > div { border-radius: 1rem; box-shadow: var(--shadow-card); }
-#contact { background: radial-gradient(ellipse at 85% 30%, color-mix(in oklab, var(--primary) 8%, transparent), transparent 70%), linear-gradient(160deg, var(--editorial-section-wash), var(--background)); }
+#contact { background: radial-gradient(ellipse at 85% 30%, color-mix(in oklab, var(--primary) 6%, transparent), transparent 70%), var(--section-contact); }
 .portfolio-header > .wrap { height: 80px; }
 /* Shared editorial rhythm: colour is a backdrop, not a competing layer. */
-#work { padding-block: var(--editorial-section-space); }
+#work { padding-block: var(--editorial-section-space); background-color: var(--section-work); }
 #experience > .wrap, #about > .wrap, #ask > .wrap, #contact > .wrap { padding-block: var(--editorial-section-space); column-gap: clamp(2rem, 5vw, 4.5rem); }
-#about, #about > section { background: var(--editorial-section-wash); }
-#experience, #about, #ask, #contact { border-color: var(--showcase-outline); }
+#experience { background-color: var(--section-experience); }
+#about { background-color: var(--section-about); }
+#about > section { background-color: var(--section-glance); }
+#ask { background-color: var(--section-ask); }
+#work, #experience, #about, #ask, #contact { border-color: var(--showcase-outline); }
+/* Colour dissolves through the section's breathing room, never over its copy. */
+@property --section-entry {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+@property --section-tone {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+:root { --section-colour-duration: 850ms; }
+#work { --section-entry: var(--section-introduction); --section-tone: var(--section-work); }
+#experience { --section-entry: var(--section-work); --section-tone: var(--section-experience); }
+#about { --section-entry: var(--section-experience); --section-tone: var(--section-about); }
+#about > section { --section-entry: var(--section-about); --section-tone: var(--section-glance); }
+#ask { --section-entry: var(--section-glance); --section-tone: var(--section-ask); }
+#contact { --section-entry: var(--section-ask); --section-tone: var(--section-contact); }
+#work, #experience, #about, #about > section, #ask, #contact {
+  background-color: var(--section-tone);
+  background-image:
+    linear-gradient(to bottom, var(--section-entry), transparent),
+    radial-gradient(ellipse at 80% 35%, color-mix(in oklab, var(--section-tone) 85%, var(--section-entry)), transparent 65%);
+  background-size: 100% clamp(7rem, 13vw, 11rem), 140% 100%;
+  background-position: center top, 0% center;
+  background-repeat: no-repeat;
+  border-top-color: transparent;
+  transition: --section-entry var(--section-colour-duration) var(--motion-ease),
+    --section-tone var(--section-colour-duration) var(--motion-ease),
+    background-color var(--section-colour-duration) var(--motion-ease),
+    color var(--section-colour-duration) var(--motion-ease);
+}
+body, .meeting-inspired-hero, .portfolio-footer {
+  transition: background-color var(--section-colour-duration) var(--motion-ease),
+    color var(--section-colour-duration) var(--motion-ease);
+}
+/* A compositor-only wash: the gradient itself never repaints on every scroll tick. */
+#work, #experience, #about, #about > section, #ask, #contact {
+  position: relative;
+  isolation: isolate;
+}
+#work::before, #experience::before, #about::before, #about > section::before, #ask::before, #contact::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: 0;
+  background: radial-gradient(ellipse at 85% 20%, color-mix(in oklab, var(--primary) 4%, transparent), transparent 65%);
+  opacity: .45;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    #work::before, #experience::before, #about::before, #about > section::before, #ask::before, #contact::before {
+      animation: section-colour-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes section-colour-drift {
+  0%, 100% { opacity: .15; }
+  45%, 65% { opacity: .65; }
+}
 #experience h2, #about h2, #ask h2, #contact h2, .portfolio-section-heading h2 { font-weight: 500; letter-spacing: -.045em; line-height: 1.12; }
 #main p, #main dd { text-wrap: pretty; }
 .portfolio-introduction > div:nth-last-child(2) { max-width: 57ch; line-height: 1.8; }
@@ -1062,17 +1142,68 @@
   --motion-ease: cubic-bezier(.22, 1, .36, 1);
   --motion-settle: cubic-bezier(.2, .7, .3, 1);
   --motion-quick: 220ms;
-  --motion-reading: 680ms;
+  --motion-reading: 800ms;
 }
 .reveal-ready .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(14px);
   transition: opacity var(--motion-reading) var(--motion-ease), transform var(--motion-reading) var(--motion-ease);
-  transition-delay: var(--reveal-delay, 0ms);
+  transition-delay: min(var(--reveal-delay, 0ms), 160ms);
 }
 .reveal-ready .reveal.is-in {
   opacity: 1;
-  transform: none;
+  transform: translateY(0);
+}
+
+/* Original-profile details, with normal scrolling and the native pointer intact. */
+.portfolio-journey { position: relative; min-height: 130px; display: flex; align-items: center; justify-content: center; padding-bottom: 2rem; }
+.journey-spaceship { display: flex; flex-direction: column; align-items: center; justify-content: center; margin-block: -1rem 2.5rem; }
+.portfolio-spaceship { position: relative; width: min(360px, 100%); aspect-ratio: 360 / 380; overflow: hidden; }
+.spaceship-art { width: 100%; height: 100%; overflow: visible; }
+.spaceship-control { position: absolute; right: 0; bottom: 0; }
+.portfolio-spaceship .speedLineGroup { display: none; }
+.portfolio-spaceship .ship { animation: spaceship-journey 12s var(--motion-settle) infinite; transform-origin: 300px 210px; }
+.portfolio-spaceship .shipRotation { animation: spaceship-float 3.6s ease-in-out infinite; transform-origin: 300px 210px; }
+.portfolio-spaceship .beam, .portfolio-spaceship .spotlight { animation: spaceship-beam 12s ease-in-out infinite; transform-origin: 300px 240px; }
+.portfolio-spaceship .spotlight { opacity: .1; }
+.portfolio-spaceship .beam { opacity: .18; }
+.portfolio-spaceship .cow { animation: spaceship-lift 12s ease-in-out infinite; transform-origin: 300px 445px; }
+.portfolio-spaceship .light { animation: spaceship-lights 2.8s ease-in-out infinite alternate; }
+.portfolio-spaceship .light:nth-child(even) { animation-delay: -.9s; }
+.portfolio-spaceship:not([data-in-view="true"]) .spaceship-art *, .portfolio-spaceship[data-paused="true"] .spaceship-art * { animation-play-state: paused; }
+@keyframes spaceship-journey {
+  0% { transform: translate(340px, -90px) rotate(-18deg); opacity: 0; }
+  10% { opacity: 1; }
+  23%, 76% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  95%, 100% { transform: translate(-350px, -120px) rotate(-22deg); opacity: 0; }
+}
+@keyframes spaceship-float { 0%, 100% { transform: translateY(-4px) rotate(-2deg); } 50% { transform: translateY(7px) rotate(2deg); } }
+@keyframes spaceship-beam { 0%, 24%, 76%, 100% { transform: scaleX(0); } 36%, 63% { transform: scaleX(1); } }
+@keyframes spaceship-lift {
+  0%, 33% { transform: translateY(0); opacity: 1; }
+  61% { transform: translateY(-180px) rotate(-18deg) scale(.65); opacity: 1; }
+  65%, 99% { transform: translateY(-180px) scale(.5); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+@keyframes spaceship-lights { from { opacity: .35; } to { opacity: 1; } }
+.portfolio-scroll-cue { display: flex; flex-direction: column; align-items: center; gap: .7rem; color: var(--primary); font-size: .7rem; letter-spacing: .08em; text-decoration: none; border-radius: 2rem; padding: .75rem; transition: color var(--motion-quick) ease, transform var(--motion-quick) var(--motion-ease); }
+.portfolio-scroll-cue:hover { transform: translateY(3px); }
+.scroll-mouse-wheel { animation: mouse-scroll 1.8s var(--motion-ease) 3; }
+@keyframes mouse-scroll { 0%, 100% { transform: translateY(0); opacity: .4; } 45% { opacity: 1; } 80% { transform: translateY(13px); opacity: 0; } }
+.pointer-halo { display: none; position: fixed; left: 0; top: 0; z-index: 100; pointer-events: none; opacity: 0; transform: translate3d(var(--pointer-x, -100px), var(--pointer-y, -100px), 0); transition: transform 120ms linear, opacity 180ms ease; }
+.pointer-halo > span { display: block; width: 28px; height: 28px; margin: -14px; border: 1px solid color-mix(in oklab, var(--primary) 65%, transparent); border-radius: 50%; transition: transform 240ms var(--motion-ease), background-color 240ms ease; }
+.pointer-halo[data-visible="true"] { opacity: .75; }
+.pointer-halo[data-interactive="true"] > span { transform: scale(1.5); background: color-mix(in oklab, var(--primary) 7%, transparent); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .pointer-halo { display: block; } }
+@media (max-width: 639px) {
+  .portfolio-spaceship { width: min(300px, 100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #work::before, #experience::before, #about::before, #about > section::before, #ask::before, #contact::before { animation: none; }
+  .portfolio-spaceship .spaceship-art * { animation: none; }
+  .spaceship-control { display: none; }
+  .scroll-mouse-wheel { animation: none; }
+  .portfolio-scroll-cue, .portfolio-scroll-cue:hover { transition: none; transform: none; }
 }
 
 /* Calm, editorial motion: reading stays in normal document flow. */
@@ -1135,6 +1266,52 @@
   .portfolio-motion-card:hover, .reveal-ready .portfolio-motion-card.reveal.is-in:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: var(--shadow-lift); }
   .portfolio-motion-card:hover > dt, .portfolio-motion-card:hover > .eyebrow { color: var(--primary); }
   #work a:hover svg, #main > section:first-child a:hover svg { transform: translate(2px, -2px); }
+}
+
+/* Playful editorial: tactile details, purposeful arrivals, no scroll hijacking. */
+:root {
+  --playful-shadow: 0 6px 0 color-mix(in oklab, var(--primary) 16%, var(--background));
+  --playful-tint: color-mix(in oklab, var(--primary) 8%, var(--card));
+  --motion-playful: cubic-bezier(.2, .85, .25, 1.12);
+}
+.portfolio-personality { display: inline-block; margin-top: 1.25rem; padding: .65rem 1.2rem; border: 1px solid color-mix(in oklab, var(--primary) 25%, var(--border)); border-radius: 999px; background: var(--playful-tint); color: var(--primary); font-size: .85rem; font-weight: 500; box-shadow: 0 3px 0 color-mix(in oklab, var(--primary) 12%, transparent); }
+.meeting-intro-layout .portfolio-introduction > p.portfolio-personality { max-width: 100%; }
+.meeting-intro-layout .portfolio-introduction > div { text-align: center; }
+.portfolio-personality + div { margin-top: 1.5rem; }
+.spaceship-note { margin-top: .5rem; color: var(--muted-foreground); font-size: .8rem; text-align: center; }
+.portfolio-section-heading { align-items: center; }
+#work .portfolio-section-heading { flex-direction: column; gap: .8rem; }
+.portfolio-section-heading h2 { position: relative; }
+.portfolio-section-heading h2::after { content: ""; position: absolute; inset: auto 8% -.12em; height: .12em; border-radius: 50%; background: color-mix(in oklab, var(--primary) 20%, transparent); transform: scaleX(1) rotate(-1.5deg); transform-origin: left; }
+.reveal-ready .portfolio-section-heading:not(.is-in) h2::after { transform: scaleX(0) rotate(-1.5deg); }
+.reveal-ready .portfolio-section-heading h2::after { transition: transform 800ms var(--motion-playful) 180ms; }
+.project-window-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .8rem 1rem; border-bottom: 1px solid var(--showcase-outline); background: var(--playful-tint); color: var(--muted-foreground); font-family: var(--font-mono); font-size: .65rem; }
+.project-window-dots { display: flex; gap: .3rem; flex-shrink: 0; }
+.project-window-dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--primary); opacity: .45; }
+.project-window-dots i:nth-child(2) { opacity: .25; }
+.project-window-dots i:nth-child(3) { opacity: .15; }
+#work .portfolio-project-preview { box-shadow: var(--playful-shadow), var(--shadow-card); }
+#work .portfolio-supporting-project { box-shadow: 0 4px 0 color-mix(in oklab, var(--primary) 10%, var(--background)), var(--shadow-card); }
+.reveal-ready .portfolio-project:not(.is-in) .portfolio-project-preview { transform: translateY(12px) rotate(-1deg); }
+.reveal-ready .portfolio-project:nth-child(even):not(.is-in) .portfolio-project-preview { transform: translateY(12px) rotate(1deg); }
+.portfolio-project-preview { transition: transform 650ms var(--motion-playful), box-shadow 420ms var(--motion-ease), border-color var(--motion-quick) ease; }
+.portfolio-header nav[aria-label="Main"] > a { transition: color var(--motion-quick) ease, background-color var(--motion-quick) ease, transform 320ms var(--motion-playful); }
+#main .portfolio-motion-card { border-top: 2px solid color-mix(in oklab, var(--primary) 30%, var(--border)); }
+@media (hover: hover) and (pointer: fine) {
+  .portfolio-header nav[aria-label="Main"] > a:hover { transform: translateY(-2px) rotate(-2deg); }
+  #work .portfolio-project:hover .portfolio-project-preview { transform: translateY(-6px) rotate(-.5deg); box-shadow: 0 10px 0 color-mix(in oklab, var(--primary) 14%, var(--background)), var(--shadow-lift); }
+  #work .portfolio-project:nth-child(even):hover .portfolio-project-preview { transform: translateY(-6px) rotate(.5deg); }
+}
+@media (max-width: 639px) {
+  .portfolio-personality { font-size: .75rem; padding: .6rem .9rem; border-radius: 1rem; }
+  .portfolio-scroll-cue { max-width: 100%; text-align: center; letter-spacing: .03em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready .portfolio-section-heading h2::after { transition: none; transform: rotate(-1.5deg); }
+  .portfolio-project-preview, .portfolio-header nav[aria-label="Main"] > a { transition: none; }
+  #work .portfolio-project:hover .portfolio-project-preview, #work .portfolio-project:nth-child(even):hover .portfolio-project-preview,
+  .reveal-ready .portfolio-project:not(.is-in) .portfolio-project-preview, .reveal-ready .portfolio-project:nth-child(even):not(.is-in) .portfolio-project-preview,
+  .portfolio-header nav[aria-label="Main"] > a:hover { transform: none; }
 }
 
 /* Small, visitor-triggered surprises; no continuous background motion. */
@@ -1234,6 +1411,8 @@ a:focus-visible .name-hearts .welcome-heart { animation: heart-pop .95s ease-out
 .flower-hearts[data-paused="true"] .intro-flower * { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
+  #work, #experience, #about, #about > section, #ask, #contact,
+  body, .meeting-inspired-hero, .portfolio-footer { transition: none; animation: none; }
   .reveal-ready .portfolio-project-copy > *, .reveal-ready .portfolio-facts > div,
   .reveal-ready .portfolio-artwork-caption { opacity: 1; transform: none; transition: none; }
   .reveal-ready .portfolio-section-heading::after { transform: none; transition: none; }
