@@ -13,7 +13,7 @@ import magazine from "@/assets/project-screenshots/pink-margins.webp.asset.json"
 import query from "@/assets/project-screenshots/rose-query.webp.asset.json";
 
 export const projectImages: Record<string, { src: string; alt: string }> = {
-  "Petal Trace": { src: trace.url, alt: "Petal Trace live app showing coverage statistics and its requirements traceability board." },
+  "Petal Trace": { src: trace.url, alt: "Petal Trace live app showing 75% coverage, 38% verified and a release readiness dashboard reading Not ready, with outstanding risks, impact analysis and recommended actions." },
   "Rose Query": { src: query.url, alt: "Rose Query live SQL playground showing the database explorer, query editor and results." },
   "Petal Cases": { src: cases.url, alt: "Petal Cases live app showing a test collection and test case editor." },
   "Pink Loop e2e": { src: shop.url, alt: "The actual Pink Loop e2e GitHub repository containing the Playwright test suite." },

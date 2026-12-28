@@ -23,11 +23,12 @@ export const projectReviewDetails: Record<string, {
   validation: { requirement: string; mechanism: string; review: string; limit: string }[];
 }> = {
   "Petal Trace": {
-    capability: "Requirements analysis, relationship modelling and transparent quality reporting.",
-    boundary: "Implemented single-browser board; linked coverage and test outcomes remain separate. No shared account system or central database.",
+    capability: "Requirements analysis, relationship modelling, risk-based release reporting and transparent quality evidence.",
+    boundary: "Implemented single-browser board; coverage, test outcomes and release risk are separate measures, and approval is a recorded human decision. No shared account system or central database.",
     validation: [
       { requirement: "Keep requirements connected to test evidence", mechanism: "Requirements reference test IDs; defects reference tests, allowing traversal without duplicated records.", review: "Review a requirement with several tests and a test shared across requirements; inspect the defects reached through each link.", limit: "A relationship proves linkage, not that the requirement is satisfied." },
       { requirement: "Expose gaps without overstating quality", mechanism: "Coverage is derived from whether a requirement has a linked test; passing, failing and not-run remain independent test values.", review: "Compare an unlinked requirement with one linked to a failing or not-run test. Inspect coverage and outcome separately.", limit: "A fully linked board is not a release approval or a pass rate." },
+      { requirement: "Turn test evidence into a release decision", mechanism: "Fixed rules combine requirement priority, linked test results and unresolved defects into Critical, High, Medium, Low or Verified, then derive a release signal, impact analysis and recommended actions.", review: "In the demo, change TC-003 to Passed and close BUG-001; REQ-002 becomes Verified and the counts update. Run the twelve rule tests in readiness.test.js.", limit: "The signal advises only. A named person approves or holds, and the rules use fictional demo data." },
       { requirement: "Keep local edits recoverable", mechanism: "The board attempts browser storage on edits and provides JSON export; storage failure warns that changes are temporary.", review: "Inspect persistence, the export snapshot and the documented storage-failure path.", limit: "Export is portable evidence, not shared synchronisation or an implemented import workflow." },
     ],
   },
@@ -71,6 +72,7 @@ export const projectImplementationDetails: Record<string, { title: string; body:
   "Petal Trace": [
     { title: "Data model & relationship traversal", body: "Requirements store test-ID references rather than copies of test records. Tests can support several requirements, and each defect references one test. Reviewing a requirement therefore follows its linked test IDs to the associated defects; a shared test can expose the same defect risk on several requirements." },
     { title: "Derived coverage & independent test results", body: "Coverage is derived from whether a requirement has at least one linked test. A test’s passing, failing or not-run status is a separate value. This distinction keeps relationship completeness separate from execution evidence and prevents a fully linked board from being treated as a release approval." },
+    { title: "Release-risk rules & human decision", body: "readiness.js is a set of pure functions with no page or storage access. Untested, failed or blocked tests and unresolved defects rate Critical at High priority, High at Medium and Medium at Low; tests that have simply not been run rate one step lower. Impact analysis lists every requirement reached by a failed or blocked test or an unresolved defect. A recorded decision stores a fingerprint of the evidence, so a later change marks it out of date, and approving with open risks requires a written reason." },
     { title: "Edit → save → render flow", body: "Board dialogs update the JavaScript model, which derives coverage and defect risk, attempts to save the model to localStorage and rerenders the board. Search and coverage filters help inspect that state; they do not create new test evidence." },
     { title: "Persistence failure & export boundary", body: "The petal-trace-v1 browser-storage entry holds the local board. If storage fails, edits are temporary and the app warns the reviewer to export. JSON export produces a portable snapshot, but import, delete, shared storage and central recovery are not implemented." },
   ],
@@ -96,7 +98,7 @@ export const projectSystems: Record<string, ProjectSystem> = {
       boundary: "USER'S BROWSER · static HTML, CSS and JavaScript",
       nodes: [
         { title: "Board & dialogs", lines: ["Requirements, links, defects", "Search and coverage filters"], x: 45, y: 90 },
-        { title: "JavaScript model", lines: ["requirements / tests / defects", "Derived coverage and risk"], x: 330, y: 90 },
+        { title: "JavaScript model", lines: ["requirements / tests / defects", "Coverage and release-risk rules"], x: 330, y: 90 },
         { title: "Local persistence", lines: ["localStorage: petal-trace-v1", "JSON snapshot export"], x: 615, y: 90 },
         { title: "Requirement", lines: ["id, title, priority", "tests[] references test IDs"], x: 45, y: 295 },
         { title: "Test", lines: ["id, title, steps, status", "Shared by many requirements"], x: 330, y: 295 },
@@ -108,15 +110,16 @@ export const projectSystems: Record<string, ProjectSystem> = {
       ],
       flows: ["User edits a requirement or links a test through a dialog.", "The JavaScript model updates records, derives requirement coverage and finds defects through linked test IDs.", "The board rerenders after saving the model to localStorage; JSON export creates a portable file.", "Requirements and tests are many-to-many; a test can have multiple defects. Shared-test defects affect every linked requirement."],
     }],
-    journey: ["Create a requirement with acceptance criteria and priority.", "Link existing tests or add a test from the requirement.", "Record test results independently of coverage and attach defects to tests.", "Filter coverage gaps or open-defect risks, then export the board."],
+    journey: ["Create a requirement with acceptance criteria and priority.", "Link existing tests or add a test from the requirement.", "Record test results independently of coverage and attach defects to tests.", "Read the release readiness dashboard: outstanding risks, affected requirements and recommended actions.", "Filter coverage gaps or risks, record an approve-or-hold decision, then export the board."],
     decisions: [
       { title: "Keep relationships explicit", body: "Test IDs form the links instead of copying test records into each requirement. This lets one test support several requirements and propagates related defects consistently." },
       { title: "Separate coverage from results", body: "Coverage counts requirements with at least one test. Passing, failing and not-run results remain separate, preventing a coverage percentage from implying release readiness." },
+      { title: "Fixed rules advise; a person approves", body: "Release risk comes from a published matrix, so the same board always gives the same answer and each rating can be explained. The app never approves a release: a named reviewer records the decision, and accepting open risks needs a written reason." },
       { title: "Local-first simplicity", body: "Static files and browser storage make the demo easy to run without infrastructure. The trade-off is no cross-device sync, collaboration or central recovery." },
     ],
-    limitations: ["Browser data can be cleared; storage failure makes edits temporary and the app asks users to export.", "JSON export is supported, but import and delete workflows are not implemented.", "Fictional portal requirements are demo data, not evidence of a deployed customer portal."],
+    limitations: ["Browser data can be cleared; storage failure makes edits temporary and the app asks users to export.", "JSON export is supported, but import and delete workflows are not implemented.", "Fictional portal requirements are demo data, not evidence of a deployed customer portal.", "The recorded decision is a typed name saved in one browser, not a verified identity or shared audit trail.", "Automated tests cover the release rules; the older editing features rely on scripted checks."],
     nextSteps: ["Proposed: validated import and explicit backup recovery.", "Proposed: only add shared storage, identity and audit history if multi-user review becomes a requirement."],
-    sourceFiles: ["README.md", "app.js", "index.html"],
+    sourceFiles: ["README.md", "app.js", "readiness.js", "readiness.test.js", "index.html"],
   },
   "Rose Query": {
     diagrams: [{

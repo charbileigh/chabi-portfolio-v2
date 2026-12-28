@@ -239,7 +239,7 @@ export const guideTopics: GuideTopic[] = [
       "demo",
       "portfolio"
     ],
-    "answer": "Petal Trace links requirements, test cases and defects; Rose Query combines SQL practice, result-based checking and optional AI clues; Pink Loop e2e validates a complete shopping journey; Petal Cases creates reusable test cases; and Bunny Burrow provides an offline focus timer with session recovery."
+    "answer": "Petal Trace links requirements, test cases and defects and adds a rule-based release readiness view with a human approval decision; Rose Query combines SQL practice, result-based checking and optional AI clues; Pink Loop e2e validates a complete shopping journey; Petal Cases creates reusable test cases; and Bunny Burrow provides an offline focus timer with session recovery."
   },
   {
     "terms": [

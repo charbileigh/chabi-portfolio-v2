@@ -67,13 +67,13 @@ export type FeaturedProject = {
 export const petalTraceProject: FeaturedProject = {
   name: "Petal Trace",
   category: "Requirements & testing",
-  blurb: "A traceability board linking requirements, test cases and defects so coverage gaps are easier to see.",
+  blurb: "A traceability board linking requirements, test cases and defects, with a release readiness view that turns test evidence into risks and next actions.",
   cvSummary: "Requirements & test traceability",
   demo: "https://charbileigh.github.io/Petal-trace-traceability-board/",
   code: "https://github.com/charbileigh/Petal-trace-traceability-board",
   cover: "trace",
   caseStudyPath: "/projects/petal-trace",
-  tags: ["Traceability", "Coverage", "JavaScript"],
+  tags: ["Traceability", "Release readiness", "JavaScript"],
 };
 
 export const roseQueryProject: FeaturedProject = {
@@ -103,16 +103,18 @@ export type ProjectCaseStudy = {
 export const projectCaseStudies = {
   petalTrace: {
     projectName: "Petal Trace",
-    headline: "Making requirement coverage visible, from acceptance criteria to defects.",
-    problem: "Requirements, test cases and defects can become disconnected, making it difficult to see what still needs testing or which defects affect a requirement.",
-    contribution: "I built a browser-based board where requirements include acceptance criteria and priority, link to many test cases and surface defects through those tests. I also added search, coverage filters, browser persistence and JSON export.",
+    headline: "From requirement coverage to a release decision a person can defend.",
+    problem: "Requirements, test cases and defects can become disconnected, making it difficult to see what still needs testing or which defects affect a requirement. A coverage figure can also look reassuring while a covered requirement has a failed test and an open defect.",
+    contribution: "I built a browser-based board where requirements include acceptance criteria and priority, link to many test cases and surface defects through those tests. I also added search, coverage filters, browser persistence and JSON export. A release readiness dashboard then classifies each requirement’s risk from its priority, test results and unresolved defects, shows which requirements a defective test affects and lists recommended actions. The rules are fixed, and approval stays a recorded human decision.",
     tools: ["HTML", "CSS", "JavaScript", "Browser localStorage", "JSON"],
     evidence: [
       "Many-to-many links between requirements and test cases",
       "Coverage and open-defect summaries with explicit definitions",
-      "Documented scripted checks covering creation, linking, calculations, results, defects and filtering",
+      "Fixed release-risk rules with impact analysis and recommended actions, recalculated on every change",
+      "Twelve automated rule tests run on GitHub, plus a scripted browser check of the dashboard",
+      "A recorded approve-or-hold decision that needs a written reason to accept open risks and is flagged when evidence changes",
     ],
-    outcome: "The working demo gives a reviewer one place to find requirements without tests, inspect linked evidence and export a portable board snapshot. Coverage deliberately means having a linked test—not proof that the test passed.",
+    outcome: "The working demo gives a reviewer one place to find requirements without tests, inspect linked evidence and export a portable board snapshot. Its fictional portal shows 75% coverage, yet only 3 of 8 requirements are verified and the release reads “Not ready” with two critical risks. Coverage still means having a linked test—not proof that the test passed—and the dashboard advises; it never approves a release. The older editing features have no automated tests, and the data is demo data.",
   },
   roseQuery: {
     projectName: "Rose Query",
