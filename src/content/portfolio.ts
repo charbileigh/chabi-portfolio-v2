@@ -12,6 +12,8 @@ export const profile = {
   email: "chabi.seopa@gmail.com",
   linkedin: "https://linkedin.com/in/chabi-seopa",
   github: "https://github.com/charbileigh",
+  goodreads: "https://www.goodreads.com/user/show/34216723-chabi",
+  instagram: "https://www.instagram.com/chabi_francesca/",
 };
 
 export const portfolioNarrative = {

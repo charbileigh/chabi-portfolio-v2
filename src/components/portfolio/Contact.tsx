@@ -1,4 +1,4 @@
-import { ArrowUp, ArrowUpRight, Check, Copy, FileText, Github, Linkedin } from "lucide-react";
+import { ArrowUp, ArrowUpRight, BookOpen, Check, Copy, FileText, Github, Instagram, Linkedin } from "lucide-react";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -89,6 +89,14 @@ export function Contact() {
               <Link to="/cv" className="inline-flex items-center gap-1.5 hover:text-primary">
                 <FileText className="size-4" /> CV
               </Link>
+              <a href={profile.goodreads} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-primary">
+                <BookOpen className="size-4" /> Goodreads <ArrowUpRight className="size-3.5" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+              <a href={profile.instagram} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-primary">
+                <Instagram className="size-4" /> Instagram <ArrowUpRight className="size-3.5" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
             </div>
           </Reveal>
         </div>
