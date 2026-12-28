@@ -19,6 +19,7 @@ export const portfolioNarrative = {
   projectInvitation: "A little curiosity. A lot of working code.",
   spaceshipNote: "A small detour before the deep dive.",
   scrollInvitation: "Good things below. No space suit required.",
+  contactSignOff: "Earth to Chabi.",
   introduction: [
     "I’m a Technical Systems Analyst with over four years of experience working across software development, quality assurance and enterprise telecommunications and IoT platforms.",
     "I work with clients and engineering teams to understand business problems, design workflows, investigate data and validate integrations. I’m also expanding my work into AI agent configuration, integration and evaluation.",

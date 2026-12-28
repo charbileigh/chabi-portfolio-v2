@@ -1321,33 +1321,40 @@ a:focus-visible .name-hearts .welcome-heart { animation: heart-pop .95s ease-out
 .name-heart-burst .welcome-heart:nth-child(even) { animation-delay: .08s; }
 .portfolio-footer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-top: 24px; padding-bottom: 24px; }
 .portfolio-footer > a { justify-self: end; white-space: nowrap; }
-.footer-bunny-burrow { position: relative; height: 124px; width: 140px; }
-.bunny-hole-back { position: absolute; left: 15px; right: 15px; bottom: 16px; height: 22px; border-radius: 50%; background: radial-gradient(ellipse, color-mix(in oklch, var(--primary) 58%, var(--foreground)), var(--primary)); box-shadow: 0 3px 0 color-mix(in oklch, var(--primary) 15%, transparent); }
-.bunny-peek-window { position: absolute; left: 0; right: 0; top: 0; height: 101px; overflow: hidden; border-radius: 0 0 50% 50% / 0 0 10px 10px; }
-.footer-bunny { position: absolute; left: 4px; top: 1px; width: 132px; height: 132px; pointer-events: none; animation: bunny-burrow-peek 5.8s var(--motion-ease) infinite; transform-origin: 50% 90%; }
-.bunny-hole-rim { position: absolute; left: 15px; right: 15px; bottom: 15px; height: 13px; border-radius: 0 0 50% 50%; border-bottom: 3px solid color-mix(in oklch, var(--primary) 40%, var(--background)); pointer-events: none; }
-.bunny-peek-control { position: absolute; bottom: -5px; left: 58px; }
-.footer-bunny-burrow[data-paused="true"] .footer-bunny { animation: none; transform: translateY(0); }
-@keyframes bunny-burrow-peek {
-  0%, 8% { transform: translateY(105px); }
-  23% { transform: translateY(-3px) rotate(-3deg); }
-  30%, 62% { transform: translateY(0); }
-  70% { transform: translateY(-2px) rotate(3deg); }
-  82%, 100% { transform: translateY(105px); }
+.contact-orbit { width: clamp(160px, 19vw, 210px); flex-shrink: 0; color: var(--primary); --contact-cycle: 6s; }
+.contact-orbit svg { display: block; width: 100%; overflow: visible; }
+.contact-orbit-planet { fill: color-mix(in oklch, var(--primary) 7%, var(--background)); }
+.contact-orbit-track { fill: none; stroke: var(--primary); stroke-width: .8; opacity: .35; }
+.contact-orbit-spark { fill: color-mix(in oklch, var(--primary) 15%, var(--card)); stroke: var(--primary); stroke-width: 1.2; stroke-linejoin: round; opacity: .8; }
+.contact-orbit-dot, .contact-orbit-heart { fill: var(--primary); }
+.contact-orbit-envelope { fill: var(--card); stroke: var(--primary); stroke-width: 1.4; stroke-linejoin: round; }
+.contact-orbit-envelope-back, .contact-orbit-flap { fill: color-mix(in oklch, var(--primary) 15%, var(--card)); stroke: var(--primary); stroke-width: 1.4; stroke-linejoin: round; }
+.contact-orbit-paper { fill: var(--card); stroke: color-mix(in oklch, var(--primary) 50%, var(--card)); stroke-width: 1; }
+.contact-orbit-halo { fill: none; stroke: var(--primary); stroke-width: .8; opacity: .3; }
+.contact-orbit-fold { fill: none; stroke: var(--primary); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.contact-orbit-letter { transform-origin: 100px 80px; animation: contact-letter var(--contact-cycle) ease-in-out infinite; }
+.contact-orbit-flap { transform-origin: 100px 59px; animation: contact-flap var(--contact-cycle) cubic-bezier(.4, 0, .2, 1) infinite; }
+.contact-orbit-card { animation: contact-card var(--contact-cycle) cubic-bezier(.4, 0, .2, 1) infinite; }
+.contact-orbit-satellite { offset-path: path("M182 72 A82 29 0 1 1 18 72 A82 29 0 1 1 182 72"); offset-rotate: 0deg; animation: contact-satellite var(--contact-cycle) linear infinite; }
+.contact-orbit-caption { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 11px; letter-spacing: .02em; }
+.contact-orbit-control { color: var(--muted-foreground); }
+.contact-orbit[data-paused="true"] svg *, .contact-orbit[data-in-view="false"] svg * { animation-play-state: paused; }
+@keyframes contact-letter { 0%, 100% { transform: translateY(4px) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+@keyframes contact-flap { 0%, 12%, 88%, 100% { transform: scaleY(1); } 28%, 72% { transform: scaleY(-1); } }
+@keyframes contact-card { 0%, 24%, 92%, 100% { transform: translateY(25px); } 40%, 64% { transform: translateY(-14px); } }
+@keyframes contact-satellite { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .contact-orbit svg * { animation: none; }
+  .contact-orbit-card { transform: translateY(-14px); }
+  .contact-orbit-flap { transform: scaleY(-1); }
+  .contact-orbit-satellite { offset-distance: 18%; }
+  .contact-orbit-control { display: none; }
 }
 @media (max-width: 640px) {
   .portfolio-footer { gap: 16px; font-size: 11px; }
-  .footer-bunny-burrow { width: 112px; }
-  .footer-bunny { left: -10px; }
-  .bunny-hole-back, .bunny-hole-rim { left: 5px; right: 5px; }
-  .bunny-peek-control { left: 44px; }
 }
-.bunny-pupils { transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px)); transition: transform 90ms ease-out; }
 @media (prefers-reduced-motion: reduce) {
   .name-hearts:hover .welcome-heart, a:focus-visible .name-hearts .welcome-heart { animation: none; }
-  .footer-bunny { animation: none; transform: none; }
-  .bunny-pupils { transform: none; transition: none; }
-  .bunny-peek-control { display: none; }
 }
 
 /* Welcome flower */

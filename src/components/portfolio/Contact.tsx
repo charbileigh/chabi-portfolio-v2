@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { profile } from "@/content/portfolio";
 import { atAGlance } from "@/content/recruiter";
 import { Reveal } from "./Reveal";
-import { FooterBunny } from "./FooterBunny";
+import { ContactOrbit } from "./ContactOrbit";
 
 export function AtAGlance() {
   return (
@@ -59,7 +59,7 @@ export function Contact() {
             <p className="folio">
               <span className="text-primary">05</span> / Contact
             </p>
-              <FooterBunny />
+              <ContactOrbit />
             </div>
             <h2 id="contact-title" className="display mt-3 text-[clamp(3.4rem,7vw,6rem)]">
               Get in touch<span className="text-primary">.</span>

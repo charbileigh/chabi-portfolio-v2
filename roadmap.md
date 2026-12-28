@@ -1,4 +1,8 @@
 # Current tasks
+- [x] Replace the contact animation’s plus signs with five-point SVG stars; appearance, closed/open sequence, three screen sizes, pause and reduced motion pass.
+- [x] Prevent paper protruding below the envelope with an SVG mask; closed/open screenshots and running-preview checks pass at desktop, 608px and 390px; all 220 tests pass.
+- [x] Refine the contact SVG into a clearly animated opening letter with a continuous satellite orbit; opening/closed frames, 39-unit letter travel, true orbital movement, offscreen pause, desktop/608px/390px, Deep iris, pause/play and reduced motion pass; 220 tests pass.
+- [x] Replace the Contact bunny with a palette-aware floating letter and planetary orbit; desktop, 608px and 390px layouts, pause/play, Deep iris and reduced motion pass; build OK and all 220 tests pass.
 - [x] Add confirmed playful editorial framing, handwritten-style title accents, tactile project windows, gentle card tilt and witty navigation details; professional facts and palettes preserved.
 - [x] Desktop, 608px and 390px layouts, skills dropdowns, intact screenshots, centred UFO/mouse, dark shade and reduced-motion checks pass; build OK and all 220 tests pass.
 - [x] Keep the enlarged UFO centred between Skills at a glance and the first project; 1280px, current 608px and 390px layouts, pause/play and reduced motion pass.
