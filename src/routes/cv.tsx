@@ -160,7 +160,10 @@ function CvPage() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-2 text-xs text-muted-foreground">More at chabi.lol · github.com/charbileigh</p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                More at <a href="https://chabi.lol" className="text-primary link-underline">chabi.lol</a>
+                {" · "}<a href={profile.github} className="text-primary link-underline">github.com/charbileigh</a>
+              </p>
             </section>
           </aside>
         </div>
