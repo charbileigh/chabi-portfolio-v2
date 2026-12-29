@@ -1,5 +1,31 @@
 import { currentRole, professionalAiCaseStudy, previousRoles } from "@/content/portfolio";
+import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Reveal } from "./Reveal";
+
+function ProfessionalDetail({ title, number, children }: { title: string; number?: string; children: ReactNode }) {
+  return (
+    <Collapsible className="professional-case-disclosure">
+      <h4>
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" className="group h-auto min-h-12 w-full justify-between gap-3 whitespace-normal px-0 py-4 text-left text-sm font-medium hover:bg-transparent hover:text-primary">
+            <span className="flex min-w-0 items-center gap-3">
+              {number && <span className="professional-step" aria-hidden="true">{number}</span>}
+              <span>{title}</span>
+            </span>
+            <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180 motion-reduce:transition-none" />
+          </Button>
+        </CollapsibleTrigger>
+      </h4>
+      <CollapsibleContent>
+        <div className="pb-5 text-sm leading-relaxed text-muted-foreground">{children}</div>
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
 
 export function Experience() {
   return (
@@ -39,6 +65,59 @@ export function Experience() {
                   </div>
                 ))}
               </dl>
+              <article className="professional-case-study mt-8 overflow-hidden border bg-card">
+                <header className="professional-case-header border-b">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <p className="eyebrow text-primary">Professional case study</p>
+                    <span className="text-xs text-muted-foreground">Anonymised · Proof of concept</span>
+                  </div>
+                  <h3 className="mt-4 text-[clamp(1.5rem,2.4vw,2rem)] font-medium leading-tight tracking-[-0.035em]">{professionalAiCaseStudy.title}</h3>
+                </header>
+                <div className="professional-case-body">
+                  <ProfessionalDetail title="The problem" number="01">
+                    <p>{professionalAiCaseStudy.problem}</p>
+                  </ProfessionalDetail>
+                  <ProfessionalDetail title="What I configured and tested" number="02">
+                    <div className="professional-case-nested">
+                      {professionalAiCaseStudy.contributions.map((contribution, i) => (
+                        <ProfessionalDetail key={contribution} title={["Use case and requirements", "Agent configuration, skills and guardrails", "Response and permission checks", "Prototype collaboration and demonstration"][i] ?? "Contribution"}>
+                          <p>{contribution}</p>
+                        </ProfessionalDetail>
+                      ))}
+                    </div>
+                  </ProfessionalDetail>
+                  <ProfessionalDetail title="What the prototype showed" number="03">
+                    <p>{professionalAiCaseStudy.outcome}</p>
+                  </ProfessionalDetail>
+                  <ProfessionalDetail title="How I would check a response" number="04">
+                    <div className="space-y-4">
+                      <p className="text-xs">{professionalAiCaseStudy.example.label}</p>
+                      <blockquote className="border-l-2 border-primary/30 pl-4 text-foreground">“{professionalAiCaseStudy.example.request}”</blockquote>
+                      <dl className="space-y-3">
+                        {professionalAiCaseStudy.example.responses.map(response => <div key={response.title}>
+                          <dt className="font-medium text-foreground">{response.title}</dt>
+                          <dd className="mt-1">{response.body}</dd>
+                        </div>)}
+                      </dl>
+                      <div className="border-t pt-4">
+                        <h4 className="font-medium text-foreground">How I would measure the benefit</h4>
+                        <p className="mt-2">{professionalAiCaseStudy.evaluation}</p>
+                      </div>
+                    </div>
+                  </ProfessionalDetail>
+                  <ProfessionalDetail title="Potential Applications and Future Development" number="05">
+                    <p className="mb-4 text-xs leading-relaxed">{professionalAiCaseStudy.extensionsIntro}</p>
+                    <div className="professional-case-nested">
+                      {[...professionalAiCaseStudy.extensions, ...professionalAiCaseStudy.otherExtensions].map(extension => (
+                        <ProfessionalDetail key={extension.title} title={extension.title}>
+                          <p>{extension.body}</p>
+                        </ProfessionalDetail>
+                      ))}
+                    </div>
+                  </ProfessionalDetail>
+                </div>
+                <p className="professional-case-footer border-t text-xs leading-relaxed text-muted-foreground"><Link to="/projects/enterprise-ai" className="text-primary link-underline">Enterprise AI Navigator</Link>{professionalAiCaseStudy.boundary.slice("Enterprise AI Navigator".length)}</p>
+              </article>
             </Reveal>
 
             {previousRoles.map((role, roleIndex) => {
@@ -66,37 +145,6 @@ export function Experience() {
               );
             })}
           </ol>
-
-          <Reveal as="article" className="professional-case-study mt-12 overflow-hidden rounded-2xl border bg-card" >
-            <header className="border-b bg-secondary/30 p-6 md:p-8">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="eyebrow text-primary">Professional case study</p>
-                <span className="rounded-full border border-primary/20 bg-card px-3 py-1 text-xs text-muted-foreground">Anonymised · Proof of concept</span>
-              </div>
-              <h3 className="mt-4 max-w-[26ch] text-[clamp(1.65rem,2.8vw,2.15rem)] font-medium leading-tight tracking-[-0.035em]">{professionalAiCaseStudy.title}</h3>
-            </header>
-            <div className="p-6 md:p-8">
-              <section aria-label="The professional problem">
-                <h4 className="flex items-center gap-3 text-sm font-semibold"><span className="professional-step" aria-hidden="true">01</span>The problem</h4>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{professionalAiCaseStudy.problem}</p>
-              </section>
-              <section aria-label="Professional contributions" className="mt-7 border-t pt-6">
-                <h4 className="flex items-center gap-3 text-sm font-semibold"><span className="professional-step" aria-hidden="true">02</span>My contribution</h4>
-                <ol className="mt-4 grid gap-3 sm:grid-cols-2">
-                  {professionalAiCaseStudy.contributions.map((contribution, i) => <li key={contribution} className="portfolio-motion-card rounded-xl border bg-background/60 p-4">
-                    <span className="folio text-primary">{String(i + 1).padStart(2, "0")}</span>
-                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{contribution}</p>
-                  </li>)}
-                </ol>
-              </section>
-              <section aria-label="Professional outcome" className="mt-6 rounded-xl border border-primary/20 bg-secondary/40 p-5">
-                <h4 className="flex items-center gap-3 text-sm font-semibold"><span className="professional-step" aria-hidden="true">03</span>Outcome</h4>
-                <p className="mt-3 text-sm leading-relaxed">{professionalAiCaseStudy.outcome}</p>
-              </section>
-            </div>
-            <p className="border-t px-6 py-4 text-xs leading-relaxed text-muted-foreground md:px-8">{professionalAiCaseStudy.boundary}</p>
-          </Reveal>
-
         </div>
       </div>
     </section>
