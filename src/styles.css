@@ -1315,6 +1315,18 @@ body, .meeting-inspired-hero, .portfolio-footer {
 }
 
 /* Small, visitor-triggered surprises; no continuous background motion. */
+.intro-keyword {
+  color: var(--foreground);
+  font-weight: 500;
+  background: linear-gradient(transparent 54%, color-mix(in oklch, var(--primary) 18%, transparent) 54%);
+  border-radius: .2em;
+  box-decoration-break: clone;
+  transition: color 220ms ease, background-color 220ms ease;
+}
+.name-hearts:hover > .intro-keyword {
+  color: var(--primary);
+  background-color: color-mix(in oklch, var(--primary) 8%, transparent);
+}
 .name-heart-burst .welcome-heart { top: 50%; width: 15px; height: 15px; animation: none; }
 .name-hearts:hover .welcome-heart,
 a:focus-visible .name-hearts .welcome-heart { animation: heart-pop .95s ease-out 1 both; }

@@ -15,6 +15,8 @@ const facts = [
   { value: "MCom", label: "research in progress" },
 ];
 
+const introductionKeywords = /\b(Technical Systems Analyst|software development|quality assurance|working software features|designing workflows|validating integrations|SQL, Python or JavaScript|AI agent configuration|integration and evaluation)\b/g;
+
 export function Hero({ onReplay }: { onReplay: () => void }) {
   const [flowersPaused, setFlowersPaused] = useState(false);
   return (
@@ -30,7 +32,13 @@ export function Hero({ onReplay }: { onReplay: () => void }) {
           </h1>
           <p className="portfolio-arrival portfolio-personality">{portfolioNarrative.personality}</p>
           <div className="portfolio-arrival mt-6 max-w-[54ch] space-y-4 text-[1.08rem] leading-relaxed text-foreground/80">
-            {portfolioNarrative.introduction.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            {portfolioNarrative.introduction.map(paragraph => (
+              <p key={paragraph}>
+                {paragraph.split(introductionKeywords).map((part, index) => index % 2 === 1 ? (
+                  <NameHearts key={index}><mark className="intro-keyword">{part}</mark></NameHearts>
+                ) : part)}
+              </p>
+            ))}
           </div>
           <div className="portfolio-arrival mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button asChild variant="hero" size="lg">
