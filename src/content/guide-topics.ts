@@ -121,7 +121,7 @@ export const guideTopics: GuideTopic[] = [
       "ai product",
       "ai"
     ],
-    "answer": "I help clients identify AI use cases and define what their platform needs. I coordinate proofs of concept and work with developers on platform-specific agents."
+    "answer": "My AI Product Delivery work includes collaborating with developers to translate requirements into AI proofs of concept. I configure AI agents, develop reusable skills, define guardrails and access restrictions, evaluate responses for accuracy and relevance, and demonstrate AI-assisted workflows to users. My anonymised professional example is Enterprise AI Configuration for Platform Navigation and Information Retrieval. I share only general contributions, not client identities, internal platform details or confidential applications."
   },
   {
     "terms": [

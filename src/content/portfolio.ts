@@ -35,40 +35,15 @@ export type CaseStudyPath = "/projects/petal-trace" | "/projects/rose-query" | "
 
 export const professionalAiCaseStudy = {
   title: "Enterprise AI Configuration for Platform Navigation and Information Retrieval",
-  problem: "Users often had a record reference but didn’t know which screen to open. Finding a single update meant navigating several menus and searching through large sets of records.",
+  problem: "The proof of concept explored how an AI assistant could support navigation and information retrieval in a software platform.",
   contributions: [
-    "I worked with clients and developers to identify the AI use case and translate business requirements into a working proof of concept.",
-    "I configured the agent’s instructions and developed reusable skills to help users find screens and look up records, with guardrails and access restrictions for each type of user.",
-    "I evaluated responses for accuracy and relevance against the information in the platform and checked what users with different permissions could see.",
-    "I worked with developers on the prototype and demonstrated the AI-assisted workflow to users.",
+    "I collaborated with developers to translate requirements into an AI proof of concept.",
+    "I configured AI agents and reusable skills, including general guardrails and access restrictions.",
+    "I evaluated responses for accuracy, relevance and appropriate access.",
+    "I collaborated on the prototype and demonstrated the AI-assisted workflow.",
   ],
-  outcome: "The working prototype let users start with a question in plain language. They could find the right screen or retrieve information without knowing the menu structure in advance.",
-  example: {
-    label: "Illustrative example · Fictional request and intended behaviour, not a transcript or measured test results.",
-    request: "I have the reference for Project A. Where can I check its latest update?",
-    responses: [
-      { title: "A user with access", body: "Show where to find Project A and return its recorded update." },
-      { title: "A user without access", body: "Keep restricted details out of the reply and any summary." },
-      { title: "An unclear reference", body: "Ask the user to clarify before showing a record." },
-    ],
-  },
-  evaluation: "I would compare how long it takes to find the correct record with and without the assistant. I’d also check how often users get it right on the first try and whether any reply exposes restricted details.",
-  extensionsIntro: "These are ideas for future work. My prototype focused on navigation and information retrieval.",
-  extensions: [
-    { title: "Milestone delays", body: "Flag overdue steps and draft a revised date for the project manager to review." },
-    { title: "Spreadsheet checks", body: "Match columns to the right fields and flag invalid rows before import." },
-    { title: "Questions across projects", body: "Summarise delayed work across the projects a user can access and link to the supporting records." },
-  ],
-  otherExtensions: [
-    { title: "Access requests", body: "Suggest a role based on the person’s responsibilities and send the request to an administrator for approval." },
-    { title: "Equipment setup", body: "Draft a list of equipment for a project and highlight any items that conflict with its requirements." },
-    { title: "Data quality", body: "Find duplicate records, inconsistent dates and stalled work. Suggest a correction for review." },
-    { title: "Incident triage", body: "Group related errors and failed tasks into a draft incident report for a support engineer." },
-    { title: "Custom views", body: "Turn a question into a draft table or dashboard that the user can check before saving." },
-    { title: "Completion forecasts", body: "Use past work to estimate when a milestone might be reached and explain the basis for the estimate." },
-    { title: "Workflow design", body: "Turn a process description into a draft workflow with steps, responsibilities and permissions for review." },
-    { title: "Notification rules", body: "Turn a request into a draft alert rule that a person can test and approve before activation." },
-  ],
+  outcome: "I demonstrated a working proof of concept for AI-assisted navigation and information retrieval. This is not a claim of production deployment or measured business impact.",
+  evaluation: "My evaluation focus is response accuracy, relevance and appropriate access. No private records, internal configurations or detailed evaluation results are shared here.",
   boundary: "Enterprise AI Navigator is my independent project. It uses fictional records and a simulated API.",
 };
 

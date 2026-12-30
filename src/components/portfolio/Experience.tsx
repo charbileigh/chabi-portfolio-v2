@@ -94,30 +94,7 @@ export function Experience() {
                     <p>{professionalAiCaseStudy.outcome}</p>
                   </ProfessionalDetail>
                   <ProfessionalDetail title="How I would check a response" number="04">
-                    <div className="space-y-4">
-                      <p className="text-xs">{professionalAiCaseStudy.example.label}</p>
-                      <blockquote className="border-l-2 border-primary/30 pl-4 text-foreground">“{professionalAiCaseStudy.example.request}”</blockquote>
-                      <dl className="space-y-3">
-                        {professionalAiCaseStudy.example.responses.map(response => <div key={response.title}>
-                          <dt className="font-medium text-foreground">{response.title}</dt>
-                          <dd className="mt-1">{response.body}</dd>
-                        </div>)}
-                      </dl>
-                      <div className="border-t pt-4">
-                        <h4 className="font-medium text-foreground">How I would measure the benefit</h4>
-                        <p className="mt-2">{professionalAiCaseStudy.evaluation}</p>
-                      </div>
-                    </div>
-                  </ProfessionalDetail>
-                  <ProfessionalDetail title="Potential Applications and Future Development" number="05">
-                    <p className="mb-4 text-xs leading-relaxed">{professionalAiCaseStudy.extensionsIntro}</p>
-                    <div className="professional-case-nested">
-                      {[...professionalAiCaseStudy.extensions, ...professionalAiCaseStudy.otherExtensions].map(extension => (
-                        <ProfessionalDetail key={extension.title} title={extension.title}>
-                          <p>{extension.body}</p>
-                        </ProfessionalDetail>
-                      ))}
-                    </div>
+                    <p>{professionalAiCaseStudy.evaluation}</p>
                   </ProfessionalDetail>
                 </div>
                 <p className="professional-case-footer border-t text-xs leading-relaxed text-muted-foreground"><Link to="/projects/enterprise-ai" className="text-primary link-underline">Enterprise AI Navigator</Link>{professionalAiCaseStudy.boundary.slice("Enterprise AI Navigator".length)}</p>
