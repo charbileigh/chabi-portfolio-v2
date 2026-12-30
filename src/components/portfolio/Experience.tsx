@@ -78,13 +78,17 @@ export function Experience() {
                     <p>{professionalAiCaseStudy.problem}</p>
                   </ProfessionalDetail>
                   <ProfessionalDetail title="What I configured and tested" number="02">
-                    <div className="professional-case-nested">
+                    <ol className="space-y-4">
                       {professionalAiCaseStudy.contributions.map((contribution, i) => (
-                        <ProfessionalDetail key={contribution} title={["Use case and requirements", "Agent configuration, skills and guardrails", "Response and permission checks", "Prototype collaboration and demonstration"][i] ?? "Contribution"}>
-                          <p>{contribution}</p>
-                        </ProfessionalDetail>
+                        <li key={contribution} className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-3">
+                          <span className="professional-step" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                          <div>
+                            <h5 className="font-medium text-foreground">{["Use case and requirements", "Agent configuration, skills and guardrails", "Response and permission checks", "Prototype collaboration and demonstration"][i] ?? "Contribution"}</h5>
+                            <p className="mt-1">{contribution}</p>
+                          </div>
+                        </li>
                       ))}
-                    </div>
+                    </ol>
                   </ProfessionalDetail>
                   <ProfessionalDetail title="What the prototype showed" number="03">
                     <p>{professionalAiCaseStudy.outcome}</p>

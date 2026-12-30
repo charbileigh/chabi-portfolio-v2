@@ -23,9 +23,9 @@ export const portfolioNarrative = {
   scrollInvitation: "Good things below. No space suit required.",
   contactSignOff: "Earth to Chabi.",
   introduction: [
-    "I’m a Technical Systems Analyst with over four years of experience in software development and quality assurance across enterprise telecommunications and IoT platforms.",
-    "I work with clients and engineering teams to understand business problems and turn requirements into working software features. My work includes designing workflows, investigating data, validating integrations and extending platform functionality through configuration and custom SQL, Python or JavaScript logic. I take features from solution design through implementation, testing, user demonstrations, deployment and ongoing maintenance.",
-    "I’m also expanding my work into AI agent configuration, integration and evaluation.",
+    "I’m a Technical Systems Analyst with over four years of experience across software development, quality assurance and enterprise telecommunications and IoT platforms.",
+    "I work with clients and engineering teams to design workflows, validate integrations and deliver bespoke software features from requirements through deployment and maintenance.",
+    "My work also extends to enterprise AI delivery, where I configure AI agents, develop reusable skills and evaluate AI-assisted workflows.",
   ],
   supporting: "Practical testing and product-development projects, with source code and live demos where available.",
   background: "My long-term goal is to pursue a career in forward deployed AI engineering and solutions architecture. I want to work directly with clients to understand their organisational challenges, drawing on my experience in systems analysis, software engineering and data to design, build and integrate AI solutions into existing enterprise systems and evaluate their impact.",

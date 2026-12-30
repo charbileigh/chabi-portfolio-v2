@@ -39,6 +39,6 @@ export const publications = [
 export const atAGlance = [
   { label: "Experience", value: "4+ years across development, QA, configuration, support and analysis" },
   { label: "Domains", value: "Telecoms, IoT/M2M and AI product delivery" },
-  { label: "Core strengths", value: "Requirements, SQL & API investigation, test design, release quality" },
+  { label: "Core strengths", value: "Systems analysis, solution design, workflow configuration, SQL and API validation, AI agent configuration and evaluation." },
   { label: "Based in", value: "Johannesburg, South Africa" },
 ];

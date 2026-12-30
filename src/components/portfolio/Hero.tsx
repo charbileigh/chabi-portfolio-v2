@@ -15,7 +15,7 @@ const facts = [
   { value: "MCom", label: "research in progress" },
 ];
 
-const introductionKeywords = /\b(Technical Systems Analyst|software development|quality assurance|working software features|designing workflows|validating integrations|SQL, Python or JavaScript|AI agent configuration|integration and evaluation)\b/g;
+const introductionKeywords = /\b(Technical Systems Analyst|software development|quality assurance|enterprise AI delivery|AI agents)\b/g;
 
 export function Hero({ onReplay }: { onReplay: () => void }) {
   const [flowersPaused, setFlowersPaused] = useState(false);
