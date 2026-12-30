@@ -238,7 +238,7 @@ export const toolbox: { group: string; items: string[] }[] = [
   },
   {
     group: "Development & data",
-    items: ["SQL", "PostgreSQL", "MariaDB", "Python", "JavaScript", "Bash", "REST APIs", "DevExpress", "Git", "UML / BPMN", "Agile Scrum"],
+    items: ["SQL", "PostgreSQL", "Python", "JavaScript", "Bash", "REST APIs", "DevExpress", "Git", "UML / BPMN", "Agile Scrum"],
   },
   {
     group: "Quality & support",
@@ -296,7 +296,7 @@ export const expertise: { area: string; items: string[] }[] = [
 export const expertiseAndTools = [
   { area: "Systems analysis & solution design", items: expertise[0]?.items ?? [], tools: ["Process mapping", "Data flows", "Acceptance criteria", "UML / BPMN"] },
   { area: "Platform & process design", items: expertise[1]?.items ?? [], tools: ["DevExpress", "Agile Scrum"] },
-  { area: "Data & integration", items: expertise[2]?.items ?? [], tools: ["SQL", "PostgreSQL", "MariaDB", "Python", "JavaScript", "Bash", "Git"] },
+  { area: "Data & integration", items: expertise[2]?.items ?? [], tools: ["SQL", "PostgreSQL", "Python", "JavaScript", "Bash", "Git"] },
   { area: "Quality & delivery", items: expertise[3]?.items ?? [], tools: ["Robot Framework", "Integration testing", "Regression testing", "Log investigation", "Incident triage"] },
   { area: "AI delivery", items: toolbox.find(group => group.group === "AI delivery")?.items ?? [], tools: [] },
 ];
@@ -338,7 +338,7 @@ export const previousRoles = [
     period: "Jan 2023 – Mar 2026",
     body: "I supported telecoms and IoT platforms through investigation, solution validation, deployment and operational maintenance.",
     highlights: [
-      "Used SQL, PostgreSQL and MariaDB to validate data, investigate backend behaviour and run data-quality and migration checks.",
+      "Used SQL and PostgreSQL to validate data, investigate backend behaviour and run data-quality and migration checks.",
       "Validated REST API integrations and end-to-end behaviour across connected applications and platform components.",
       "Wrote test cases from business and functional requirements; ran functional, integration, regression, system and acceptance testing.",
       "Built Robot Framework suites and Python and Bash scripts to automate repeatable checks, improve coverage and cut manual effort.",

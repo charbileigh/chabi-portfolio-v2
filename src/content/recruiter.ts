@@ -3,7 +3,7 @@ export const cvExperience = {
   projects: ["Integration development", "AI orchestration", "Tool calling", "AI evaluation and monitoring", "Application architecture", "AI-enabled application development"],
 };
 
-export const cvTechnicalSkills = ["SQL", "PostgreSQL", "MariaDB", "Python", "JavaScript", "Bash", "REST APIs", "Robot Framework", "Git", "UML / BPMN"];
+export const cvTechnicalSkills = ["SQL", "PostgreSQL", "Python", "JavaScript", "Bash", "REST APIs", "Robot Framework", "Git", "UML / BPMN"];
 
 export const education = [
   {

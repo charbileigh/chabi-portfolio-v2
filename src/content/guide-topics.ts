@@ -194,7 +194,7 @@ export const guideTopics: GuideTopic[] = [
       "api",
       "tech stack"
     ],
-    "answer": "I work with SQL, PostgreSQL, MariaDB, Python, JavaScript, Bash, REST APIs, DevExpress and Robot Framework."
+    "answer": "I work with SQL, PostgreSQL, Python, JavaScript, Bash, REST APIs, DevExpress and Robot Framework."
   },
   {
     "terms": [
