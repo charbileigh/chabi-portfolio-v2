@@ -65,6 +65,7 @@ export type FeaturedProject = {
   name: string;
   category: string;
   blurb: string;
+  demoEvidence?: string;
   cvSummary: string;
   demo: string;
   code: string;
@@ -75,8 +76,9 @@ export type FeaturedProject = {
 
 export const petalTraceProject: FeaturedProject = {
   name: "Petal Trace",
-  category: "Requirements & testing",
-  blurb: "A traceability board linking requirements, test cases and defects, with a release readiness view that turns test evidence into risks and next actions.",
+  category: "Systems Analysis & Release Readiness",
+  blurb: "A release readiness and traceability tool that helps teams identify testing gaps, assess defect impact and make informed software release decisions.",
+  demoEvidence: "Demo data: Despite 75% requirements coverage, only 3 of 8 requirements are verified. Petal Trace identifies two critical risks and explains why the release is not ready.",
   cvSummary: "Requirements & test traceability",
   demo: "https://charbileigh.github.io/Petal-trace-traceability-board/",
   code: "https://github.com/charbileigh/Petal-trace-traceability-board",

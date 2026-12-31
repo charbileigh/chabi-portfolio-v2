@@ -116,6 +116,7 @@ export function Work() {
                 <p className="eyebrow">{p.category}</p>
                 <h3 className="mt-2 text-[clamp(2rem,3vw,2.7rem)] leading-tight tracking-[-0.045em]">{p.name}</h3>
                 <p className="mt-2 max-w-[52ch] leading-relaxed text-muted-foreground">{p.blurb}</p>
+                {p.demoEvidence && <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-muted-foreground">{p.demoEvidence}</p>}
                 <ul className="mt-4 flex flex-wrap gap-2" aria-label="Topics">
                   {p.tags.map((t) => (
                     <li key={t} className="rounded-full bg-secondary px-3 py-1 font-sans text-[0.7rem] text-muted-foreground">
