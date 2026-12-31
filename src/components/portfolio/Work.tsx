@@ -101,7 +101,7 @@ export function Work() {
         {featuredProjects.map((p, i) => {
           const cover = projectImages[p.name];
           return (
-            <Reveal as="article" key={p.name} delay={i * 100} className="portfolio-project group">
+            <Reveal as="article" key={p.name} delay={i * 100} className="portfolio-project group flex flex-col">
               <a
                 href={p.demo}
                 target="_blank"
@@ -112,7 +112,7 @@ export function Work() {
                 <span className="project-window-bar" aria-hidden="true"><span className="project-window-dots"><i /><i /><i /></span><span>{p.name} / live preview</span><ArrowUpRight className="size-3.5" /></span>
                 {cover && <img src={cover.src} alt={cover.alt} width={1200} height={800} loading="lazy" className="block aspect-[3/2] w-full object-contain" />}
               </a>
-              <div className="portfolio-project-copy pt-6">
+              <div className="portfolio-project-copy flex flex-1 flex-col pt-6">
                 <p className="eyebrow">{p.category}</p>
                 <h3 className="mt-2 text-[clamp(2rem,3vw,2.7rem)] leading-tight tracking-[-0.045em]">{p.name}</h3>
                 <p className="mt-2 max-w-[52ch] leading-relaxed text-muted-foreground">{p.blurb}</p>
@@ -124,7 +124,7 @@ export function Work() {
                     </li>
                   ))}
                 </ul>
-                <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm font-medium">
+                <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-5 text-sm font-medium">
                   <Link to={p.caseStudyPath} aria-label={`Read the ${p.name} case study`} className="inline-flex items-center gap-1 text-primary link-underline">
                     Read case study <ArrowUpRight className="size-3.5" />
                   </Link>
