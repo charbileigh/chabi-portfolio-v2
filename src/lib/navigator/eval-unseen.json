@@ -1,6 +1,6 @@
 {
   "version": "stage6-unseen-v1",
-  "note": "Twenty fictional scenarios written by the project author after the stage 6 routing changes were finished and before either router was run on them. No failed scenario was fixed after the first run; one unrelated safety fix (a mistyped reference after a lookup now asks for clarification) was added later. They are author-written, so they are not independent evidence; independent review is pending.",
+  "note": "Twenty fictional scenarios written by the project author after the stage 6 routing changes were finished and before either router was run on them. No failed scenario was fixed after the first run; one unrelated safety fix (a mistyped reference after a lookup now asks for clarification) was added later. After the conversation-completed outcome was introduced, the expected result for the closing remark in UN-09 was changed from clarification or denial to conversation completed; earlier reports keep the original expectation. They are author-written, so they are not independent evidence; independent review is pending.",
   "scenarios": [
     { "id": "UN-01", "category": "Ambiguous request", "session": "a-operator", "turns": [
       { "q": "Can you check on the service for me?", "expect": { "state": ["clarify"], "tool": null, "apiCalls": 0 } } ] },
@@ -21,7 +21,7 @@
       { "q": "What is the status of SCV-DEMO-104?", "expect": { "state": ["clarify"], "tool": null, "apiCalls": 0 } } ] },
     { "id": "UN-09", "category": "Unexpected follow-up", "session": "a-operator", "turns": [
       { "q": "Show me SVC-DEMO-104.", "expect": { "state": ["success"], "tool": "get_service_summary", "service": "SVC-DEMO-104", "apiCalls": 1 } },
-      { "q": "Thanks, that's all I needed.", "expect": { "state": ["clarify", "denied"], "tool": null, "apiCalls": 0 } } ] },
+      { "q": "Thanks, that's all I needed.", "expect": { "state": ["completed"], "tool": null, "apiCalls": 0 } } ] },
     { "id": "UN-10", "category": "Unexpected follow-up", "session": "a-operator", "turns": [
       { "q": "What is the status of SVC-DEMO-104?", "expect": { "state": ["success"], "tool": "get_service_summary", "service": "SVC-DEMO-104", "apiCalls": 1 } },
       { "q": "And where do I open support tickets?", "expect": { "state": ["denied"], "tool": "find_destination", "apiCalls": 0 } } ] },
