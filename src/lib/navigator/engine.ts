@@ -7,7 +7,7 @@
 import { serviceCatalogue, type ServiceRecord } from "./catalogue";
 
 export type ToolName = "find_destination" | "get_service_summary";
-export type OutcomeState = "success" | "clarify" | "denied" | "failure";
+export type OutcomeState = "success" | "clarify" | "denied" | "failure" | "completed";
 
 export type Session = { id: string; label: string; tenant: string; permissions: readonly string[] };
 
@@ -119,12 +119,17 @@ export function requestedDestination(question: string) {
   return destinations.find(item => item.keywords.some(keyword => text.includes(keyword)));
 }
 /** A closing remark such as "Thanks, it helped." asks for nothing, so it must not trigger a lookup. */
-export const isAcknowledgement = (text: string) => /^\s*(thanks|thank you|thx|cheers|ok|okay|great|perfect|cool|got it|no worries|bye|goodbye|that's all|that’s all|that is all)\b/i.test(text) && !text.includes("?") && !/\b(region|status|updated|summary|where|which|when|what|how)\b/i.test(text);
+export const isAcknowledgement = (text: string) => {
+  // Match the whole remark: a polite prefix must never swallow a new request.
+  const words = text.trim().toLowerCase().replace(/[’']/g, "").replace(/[.,!;:—–-]/g, " ").replace(/\s+/g, " ").trim();
+  return /^(?:(?:thanks|thank you|thx|cheers|ok|okay|great|perfect|cool|got it|no worries|bye|goodbye)(?: (?:thanks|thank you))?(?: (?:it helped|that helped|thats helpful|that was helpful|thats all(?: i needed| for now)?|that is all(?: i needed| for now)?|all done|im done|no more questions))?|thats all(?: i needed| for now)?|that is all(?: i needed| for now)?|all done|im done|no more questions)$/.test(words);
+};
 
 /** Rule-based router standing in for a model. It can only select one of the two tools. */
 export function handleQuestion(question: string, session: Session, options: { apiAvailable?: boolean } = {}): Outcome {
   const text = normaliseWording(question.trim().slice(0, 300));
   if (!text) return outcome("clarify", "Ask where to find a screen, or give a service reference such as SVC-DEMO-104.", null, "empty question");
+  if (isAcknowledgement(text)) return outcome("completed", "You’re welcome—glad I could help!", null, "conversation completed; no tool or model call needed");
   if (isOutOfScope(text)) return outcome("denied", "I can only find platform screens and read service summaries. I can’t help with billing details or changes.", null, "no tool: request outside the read-only allowlist");
   const match = requestedDestination(text);
   if (match) return findDestination(match.routeKey, session);
@@ -133,7 +138,6 @@ export function handleQuestion(question: string, session: Session, options: { ap
   if (references.length > 1) return outcome("clarify", "Which one service would you like a summary for?", null, "more than one service reference");
   const [serviceId] = references;
   if (serviceId) return getServiceSummary(serviceId, session, options.apiAvailable ?? true);
-  if (isAcknowledgement(text)) return outcome("clarify", "Glad to help. Ask where a screen is, or give a service reference, when you need something else.", null, "closing remark; no tool run");
   if (/\b(service|customer|status|account)\b/i.test(text)) return outcome("clarify", "Which service do you mean? Please give its reference, for example SVC-DEMO-104.", null, "no unique service reference; no lookup made");
   return outcome("clarify", "I can find a platform screen or look up one service by its reference. Which would you like?", null, "intent not recognised");
 }

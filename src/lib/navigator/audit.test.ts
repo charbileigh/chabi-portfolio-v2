@@ -17,7 +17,7 @@ const OTHER_RUN = "22222222-2222-4222-8222-222222222222";
 function memoryStore(options: { leaky?: boolean; broken?: boolean } = {}) {
   const rows: StoredAuditEvent[] = [];
   const store: AuditStore = {
-    async insert(record: AuditRecord) { if (options.broken) throw new Error("down"); rows.push({ ...record, createdAt: new Date(Date.UTC(2026, 11, 24, 10, 0, rows.length)).toISOString() }); },
+    async insert(record: AuditRecord) { if (options.broken) throw new Error("down"); rows.push({ ...record, createdAt: new Date(Date.now() + rows.length).toISOString() }); },
     async countForRun(run) { return rows.filter(row => row.demoRunId === run).length; },
     async list(run, tenant, limit) { return rows.filter(row => options.leaky || (row.demoRunId === run && row.tenantId === tenant)).slice(0, limit); },
     async purgeBefore(iso) { for (let index = rows.length - 1; index >= 0; index -= 1) if ((rows[index]?.createdAt ?? "") < iso) rows.splice(index, 1); },
@@ -29,6 +29,15 @@ const ask = (store: AuditStore, sessionId: string, question: string, extra: Reco
   handleNavigatorRequest(post({ question, sessionId, apiAvailable: true, router: "rules", runId: RUN, requestId: "REQ-DEMO-001", ...extra }), store);
 
 describe("stored audit log", () => {
+  it("stores a completed ending as a code decision without service or question details", async () => {
+    const { rows, store } = memoryStore();
+    const response = await ask(store, "a-operator", "Thanks, that's all I needed.", { router: "model", previousReference: "SVC-DEMO-104" });
+    const reply = await response.json();
+    expect(reply.outcome.state).toBe("completed");
+    expect(reply.audit).toEqual({ stored: true, reason: null });
+    expect(rows[0]).toMatchObject({ outcome: "completed", tool: "none", apiCalls: 0, router: "rules" });
+    expect(JSON.stringify(rows)).not.toMatch(/Thanks|SVC-DEMO-104/);
+  });
   it("stores decisions and identifiers only: no question, service reference or record value", async () => {
     const { rows, store } = memoryStore();
     const response = await ask(store, "a-operator", "What is the status of SVC-DEMO-104?");
@@ -86,6 +95,7 @@ describe("stored audit log", () => {
     const { rows, store } = memoryStore();
     const record = buildAuditRecord(RUN, "REQ-DEMO-001", operatorA, handleQuestion("Where can I view service status?", operatorA), { router: "rules" });
     await recordAudit(store, record, new Date(Date.UTC(2026, 11, 24, 10, 0, 0)));
+    rows[0]!.createdAt = "2026-12-24T10:00:00.000Z";
     await recordAudit(store, { ...record, demoRunId: OTHER_RUN }, new Date(Date.UTC(2027, 0, 1, 12, 0, 0)));
     expect(rows.map(row => row.demoRunId)).toEqual([OTHER_RUN]);
     for (let index = 0; index < AUDIT_RUN_LIMIT; index += 1) rows.push({ ...record, createdAt: "2027-01-01T12:00:00.000Z" });

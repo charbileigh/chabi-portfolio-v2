@@ -13,7 +13,7 @@ import { NavigatorPage } from "./NavigatorPage";
 import { NavigatorAccountPanel, useNavigatorAccount } from "./NavigatorAccount";
 import { navigatorGuidedSteps } from "@/content/enterprise-ai";
 
-const stateLabels: Record<Outcome["state"], string> = { success: "Success", clarify: "Clarification required", denied: "Access denied / unavailable record", failure: "Temporary failure" };
+const stateLabels: Record<Outcome["state"], string> = { success: "Success", clarify: "Clarification required", denied: "Access denied / unavailable record", failure: "Temporary failure", completed: "Conversation completed" };
 
 type Router = "rules" | "model";
 type Identity = "simulated" | "account";
@@ -113,7 +113,7 @@ export function NavigatorDemo() {
     const baseline = conversationBaseline(text, session, reference.current, !timeout);
     const base = { requestId, question: text, sessionId: session.id };
     const asScope = scope;
-    if (router === "rules" || !text.trim() || serviceReferences(text).length > 1 || (reference.current.needsChoice && isServiceFollowUp(text))) {
+    if (baseline.state === "completed" || router === "rules" || !text.trim() || serviceReferences(text).length > 1 || (reference.current.needsChoice && isServiceFollowUp(text))) {
       const state = reference.current;
       const body = { question: text.trim().slice(0, 300), apiAvailable: !timeout, router: "rules" as const, needsChoice: state.needsChoice, requestId, ...(state.resolved ? { previousReference: state.resolved } : {}) };
       if (identity === "account" && text.trim()) {
@@ -253,7 +253,7 @@ export function NavigatorDemo() {
             {turns.length > 0 && <Button type="button" variant="outline" className="min-h-11" onClick={() => reset(true)}>New conversation</Button>}
           </div>
           <div role="log" aria-live="polite" aria-label="Conversation" className="mt-5">
-            {turns.length === 0 && !pending && <div className="navigator-empty rounded-2xl border border-dashed border-primary/25 bg-secondary/20 px-5 py-12 text-center"><span className="mx-auto grid size-12 place-items-center rounded-2xl border border-primary/15 bg-card text-primary"><MessageSquare className="size-5" aria-hidden="true" /></span><p className="mt-4 text-lg font-medium">A clearer path to the answer</p><p className="mx-auto mt-2 max-w-[32ch] text-sm leading-relaxed text-muted-foreground">Ask a question or choose a scenario to see one of four typed outcomes.</p></div>}
+            {turns.length === 0 && !pending && <div className="navigator-empty rounded-2xl border border-dashed border-primary/25 bg-secondary/20 px-5 py-12 text-center"><span className="mx-auto grid size-12 place-items-center rounded-2xl border border-primary/15 bg-card text-primary"><MessageSquare className="size-5" aria-hidden="true" /></span><p className="mt-4 text-lg font-medium">A clearer path to the answer</p><p className="mx-auto mt-2 max-w-[32ch] text-sm leading-relaxed text-muted-foreground">Ask a question or choose a scenario to see one of five typed outcomes.</p></div>}
             <ol className="space-y-6">{turns.map((turn, index) => { const last = index === turns.length - 1; return <li key={turn.requestId} className="space-y-3">
               <p className="ml-auto w-fit max-w-[85%] break-words rounded-lg bg-secondary px-4 py-3 text-sm leading-relaxed"><span className="sr-only">You asked: </span>{turn.question || "(empty question)"}</p>
               <div className="space-y-3 rounded-lg border p-4">

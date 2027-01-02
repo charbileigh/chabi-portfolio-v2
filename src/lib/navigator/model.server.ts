@@ -1,7 +1,7 @@
 import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 import { z } from "zod";
 
-import { canonicalReferences, demoSessions, handleQuestion, type Outcome, type Session } from "./engine";
+import { canonicalReferences, demoSessions, handleQuestion, isAcknowledgement, type Outcome, type Session } from "./engine";
 import { buildAuditRecord, recordAudit, type AuditStore, type AuditWrite } from "./audit";
 import { databaseAuditStore } from "./audit.server";
 import { conversationBaseline, isServiceFollowUp, prepareReference, questionWithReference, serviceReferences } from "./conversation";
@@ -33,7 +33,7 @@ export type AnswerInfo = {
 };
 
 export type NavigatorReply = {
-  router: "model" | "rules-fallback";
+  router: "model" | "rules-fallback" | "rules";
   model: string;
   promptVersion: string;
   /** Raw model output, shown to reviewers only. Null when the model did not answer. */
@@ -101,6 +101,7 @@ export async function groundedAnswer(question: string, outcome: Outcome): Promis
 
 /** Full model-stage pipeline. If the model call fails or is filtered, the rule-based router answers instead. */
 export async function routeWithModel(question: string, session: Session, options: { apiAvailable: boolean; context?: RouterContext }): Promise<NavigatorReply> {
+  if (isAcknowledgement(question)) return { router: "rules", model: ROUTER_MODEL, promptVersion: PROMPT_VERSION, proposal: null, validation: { ok: true, reason: null }, outcome: handleQuestion(question, session), answer: templateAnswer("conversation completed by code; no model call") };
   const memory = prepareReference({ resolved: options.context?.previousReference ?? null, needsChoice: false }, question);
   if (memory.needsChoice) {
     const outcome = conversationBaseline(question, session, memory, options.apiAvailable);
@@ -132,7 +133,7 @@ export type AuditRouting = { router: "rules" | "model" | "rules-fallback"; promp
 export async function runNavigator(input: NavigatorInput, session: Session): Promise<{ reply: NavigatorReply | RulesReply; routing: AuditRouting }> {
   const memory = prepareReference({ resolved: input.previousReference?.toUpperCase() ?? null, needsChoice: input.needsChoice ?? false }, input.question);
   const reference = memory.resolved;
-  if (input.router === "rules" || (memory.needsChoice && (!serviceReferences(input.question).length && isServiceFollowUp(input.question)))) {
+  if (isAcknowledgement(input.question) || input.router === "rules" || (memory.needsChoice && (!serviceReferences(input.question).length && isServiceFollowUp(input.question)))) {
     const outcome = conversationBaseline(input.question, session, memory, input.apiAvailable);
     return { reply: { router: "rules", outcome }, routing: { router: "rules" } };
   }

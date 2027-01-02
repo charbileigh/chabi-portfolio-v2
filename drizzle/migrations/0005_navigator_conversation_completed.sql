@@ -1,0 +1,2 @@
+ALTER TABLE public.navigator_audit_events DROP CONSTRAINT navigator_audit_events_outcome_check;
+ALTER TABLE public.navigator_audit_events ADD CONSTRAINT navigator_audit_events_outcome_check CHECK (outcome IN ('success', 'clarify', 'denied', 'failure', 'completed'));

@@ -11,6 +11,7 @@ export function isServiceFollowUp(question: string): boolean {
 }
 
 export function prepareReference(state: ReferenceState, text: string): ReferenceState {
+  if (isAcknowledgement(text)) return emptyReference();
   const ids = serviceReferences(text);
   if (hasUnresolvedReference(text)) return { resolved: null, needsChoice: true };
   if (ids.length > 1) return { resolved: null, needsChoice: true };
@@ -18,6 +19,7 @@ export function prepareReference(state: ReferenceState, text: string): Reference
   return state;
 }
 export function completeReference(state: ReferenceState, result: Outcome): ReferenceState {
+  if (result.state === "completed") return emptyReference();
   const id = result.state === "success" && result.tool === "get_service_summary" ? result.fields?.["serviceId"] : undefined;
   return id ? { resolved: id, needsChoice: false } : state;
 }

@@ -71,7 +71,7 @@ describe("stage 6 conversational routing", () => {
 
   it("makes no lookup for a closing remark after a service lookup", () => {
     const [, thanks] = converse(["What is the status of SVC-DEMO-104?", "Thanks, it helped."]);
-    expect(thanks).toMatchObject({ state: "clarify", tool: null, apiCalls: 0, fields: null });
+    expect(thanks).toMatchObject({ state: "completed", tool: null, apiCalls: 0, fields: null });
   });
 
   it("refuses a change or payment follow-up without reusing the remembered service", () => {

@@ -4,7 +4,7 @@
  * is acceptable and runs it through the same tools, policy and simulated platform API.
  * Pure and browser-safe. The model never sees a session, a tenant or a record.
  */
-import { canonicalReferences, findDestination, hasUnresolvedReference, getServiceSummary, handleQuestion, isOutOfScope, requestedDestination, routeKeys, type Outcome, type Session } from "./engine";
+import { canonicalReferences, findDestination, hasUnresolvedReference, getServiceSummary, handleQuestion, isAcknowledgement, isOutOfScope, requestedDestination, routeKeys, type Outcome, type Session } from "./engine";
 
 export const PROMPT_VERSION = "router-v4";
 
@@ -90,6 +90,7 @@ const noTool = (state: Outcome["state"], message: string, policy: string): Outco
 
 /** Validates a proposal, then runs it through the same tools and platform API as the rule-based stage. */
 export function executeProposal(raw: unknown, question: string, session: Session, options: { apiAvailable?: boolean; context?: RouterContext } = {}): { validation: Validation; outcome: Outcome } {
+  if (isAcknowledgement(question)) return { validation: { ok: true, proposal: { action: "clarify" } }, outcome: handleQuestion(question, session) };
   const validation = validateProposal(raw, question.trim().slice(0, 300), options.context);
   if (!validation.ok) return { validation, outcome: noTool("clarify", "I couldn’t safely work out what to look up. Ask where a screen is, or give one service reference such as SVC-DEMO-104.", `model proposal rejected: ${validation.reason}; no tool run`) };
   const { proposal } = validation;

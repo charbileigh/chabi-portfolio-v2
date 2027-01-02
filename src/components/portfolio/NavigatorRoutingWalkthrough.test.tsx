@@ -35,7 +35,7 @@ describe("Navigator before-and-after walkthrough", () => {
     fireEvent.click(next);
     expect(next).not.toBeDisabled();
     expect(within(screen.getByRole("article", { name: "Before the fix" })).getByText("Service lookups: 1")).toBeVisible();
-    expect(screen.getByTestId("walkthrough-after")).toHaveTextContent("Glad to help");
+    expect(screen.getByTestId("walkthrough-after")).toHaveTextContent("You’re welcome—glad I could help!");
     expect(within(screen.getByRole("article", { name: "After the fix" })).getByText("Service lookups: 0")).toBeVisible();
     fireEvent.click(next);
     expect(screen.getByTestId("walkthrough-after")).toHaveTextContent("complete service reference");

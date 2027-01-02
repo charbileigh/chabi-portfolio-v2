@@ -29,6 +29,20 @@
       "when": 1798191648564,
       "tag": "0003_navigator_usability_study",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798540112377,
+      "tag": "0004_navigator_study_retry_and_fallback_counts",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798874747472,
+      "tag": "0005_navigator_conversation_completed",
+      "breakpoints": true
     }
   ]
 }
