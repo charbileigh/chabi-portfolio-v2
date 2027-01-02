@@ -7,6 +7,7 @@ import type { AnswerInfo, NavigatorReply } from "@/lib/navigator/model.server";
 import { AUDIT_READ, AUDIT_RETENTION_DAYS, type StoredAuditEvent } from "@/lib/navigator/audit";
 import { completeReference, conversationBaseline, emptyReference, isServiceFollowUp, prepareReference, serviceReferences } from "@/lib/navigator/conversation";
 import { compareOutcomes, type Comparison } from "@/lib/navigator/compare";
+import { firstAttempt, isLookupFailure, LOOKUP_FAILURE_TITLE, MAX_LOOKUP_RETRIES, nextRetry, retriesLeft, supportSummary, type LookupAttempt } from "@/lib/navigator/recovery";
 import evaluation from "@/content/navigator-eval.json";
 import { sessionForMembership } from "@/lib/navigator/operator";
 import { NavigatorPage } from "./NavigatorPage";
@@ -21,7 +22,9 @@ type Identity = "simulated" | "account";
 const UNAVAILABLE: Outcome = { state: "failure", message: "The request could not be completed, so nothing was looked up. Check that you are still signed in and try again.", tool: null, policy: "no server reply; no tool run", apiCalls: 0, fields: null, destination: null };
 type Run = {
   requestId: string; question: string; sessionId: string; result: Outcome;
-  routing: { router: "rules" | "model" | "rules-fallback"; promptVersion?: string; answer?: string };
+  /** Which attempt this is. A retry is its own request and names the original it repeats. */
+  attempt: LookupAttempt; at: string; stored: boolean | null;
+  routing: { router: "rules" | "model" | "rules-fallback"; promptVersion?: string; answer?: string; retryOf?: string };
   model?: { name: string; proposal: string | null; accepted: boolean; reason: string | null; comparison: Comparison; answer: AnswerInfo; previousReference?: string };
 };
 const routerLabels: Record<Run["routing"]["router"], string> = { rules: "Rule-based router (no AI model)", model: "AI model proposal, then validation", "rules-fallback": "Rule-based fallback (the AI model was unavailable)" };
@@ -53,11 +56,11 @@ export function NavigatorDemo() {
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
   /** One place for both transports: the public demo endpoint, or the sign-in-protected server function. */
-  async function send(body: { question: string; apiAvailable: boolean; router: Router; needsChoice?: boolean; previousReference?: string; requestId: string }): Promise<(Partial<NavigatorReply> & { outcome?: Outcome; audit?: { stored: boolean; reason: string | null } }) | null> {
+  async function send(body: { question: string; apiAvailable: boolean; router: Router; needsChoice?: boolean; previousReference?: string; requestId: string; retryOf?: string }): Promise<(Partial<NavigatorReply> & { outcome?: Outcome; audit?: { stored: boolean; reason: string | null } }) | null> {
     try {
       if (identity === "account") return (await account.ask(body)) as NavigatorReply | null;
       const { router: via, needsChoice, ...rest } = body;
-      const response = await fetch("/api/public/navigator", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: rest.question, sessionId, apiAvailable: rest.apiAvailable, ...(via === "rules" ? { router: "rules", needsChoice: needsChoice ?? false } : {}), runId: demoRun(), requestId: rest.requestId, ...(rest.previousReference ? { previousReference: rest.previousReference } : {}) }) });
+      const response = await fetch("/api/public/navigator", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: rest.question, sessionId, apiAvailable: rest.apiAvailable, ...(via === "rules" ? { router: "rules", needsChoice: needsChoice ?? false } : {}), runId: demoRun(), requestId: rest.requestId, ...(rest.retryOf ? { retryOf: rest.retryOf } : {}), ...(rest.previousReference ? { previousReference: rest.previousReference } : {}) }) });
       return response.ok ? await response.json() : null;
     } catch { return null; }
   }
@@ -100,22 +103,30 @@ export function NavigatorDemo() {
     setLastWrite(audit?.stored ? `${requestId} was written to the stored audit log.` : `${requestId} was not stored: ${audit?.reason ?? "the audit store could not be reached"}.`);
     if (forScope === scopeRef.current) void loadLog();
   };
-  function reset(clearInput = false) { latest.current += 1; setPending(false); setTurns([]); reference.current = emptyReference(); if (clearInput) setQuestion(""); }
+  /** Support summary panel for the latest failed lookup, and whether it was copied. */
+  const [support, setSupport] = useState<{ open: boolean; copied: "" | "yes" | "no" }>({ open: false, copied: "" });
+  function reset(clearInput = false) { latest.current += 1; setPending(false); setTurns([]); setSupport({ open: false, copied: "" }); reference.current = emptyReference(); if (clearInput) setQuestion(""); }
   const add = (turn: Run) => { reference.current = completeReference(reference.current, turn.result); setTurns(previous => [...previous, turn]); };
-  async function ask(text: string) {
+  /** `retryFrom` reruns a saved question after a failed lookup. It is sent as a new request, so the server checks access again and logs it separately. */
+  async function ask(text: string, retryFrom?: LookupAttempt) {
     if (!session) return;
     const next = count + 1;
+    const requestId = `REQ-DEMO-${String(next).padStart(3, "0")}`;
+    const attempt = retryFrom ? nextRetry(retryFrom, requestId) : firstAttempt(requestId);
+    if (!attempt) return;
     setCount(next);
     setQuestion(text);
-    const requestId = `REQ-DEMO-${String(next).padStart(3, "0")}`;
+    setSupport({ open: false, copied: "" });
+    const retry = attempt.retryOf ? { retryOf: attempt.retryOf } : {};
     const token = ++latest.current;
     reference.current = prepareReference(reference.current, text);
     const baseline = conversationBaseline(text, session, reference.current, !timeout);
-    const base = { requestId, question: text, sessionId: session.id };
+    const base = { requestId, question: text, sessionId: session.id, attempt, at: new Date().toISOString() };
+    const markStored = (stored: boolean | null) => setTurns(previous => previous.map(turn => turn.requestId === requestId ? { ...turn, stored } : turn));
     const asScope = scope;
     if (baseline.state === "completed" || router === "rules" || !text.trim() || serviceReferences(text).length > 1 || (reference.current.needsChoice && isServiceFollowUp(text))) {
       const state = reference.current;
-      const body = { question: text.trim().slice(0, 300), apiAvailable: !timeout, router: "rules" as const, needsChoice: state.needsChoice, requestId, ...(state.resolved ? { previousReference: state.resolved } : {}) };
+      const body = { question: text.trim().slice(0, 300), apiAvailable: !timeout, router: "rules" as const, needsChoice: state.needsChoice, requestId, ...retry, ...(state.resolved ? { previousReference: state.resolved } : {}) };
       if (identity === "account" && text.trim()) {
         /** A real account is answered by the server only, from its stored organisation and role. */
         setPending(true);
@@ -123,24 +134,30 @@ export function NavigatorDemo() {
         wrote(requestId, reply?.audit, asScope);
         if (token !== latest.current) return;
         setPending(false);
-        add({ ...base, result: reply?.outcome ?? UNAVAILABLE, routing: { router: "rules" } });
+        add({ ...base, stored: reply?.audit?.stored ?? null, result: reply?.outcome ?? UNAVAILABLE, routing: { router: "rules", ...retry } });
         return;
       }
-      setPending(false); add({ ...base, result: baseline, routing: { router: "rules" } });
+      setPending(false); add({ ...base, stored: null, result: baseline, routing: { router: "rules", ...retry } });
       if (!text.trim()) return;
       /** The server re-runs the same rules and records its own decision; it never stores a result reported by the browser. */
-      wrote(requestId, (await send(body))?.audit, asScope);
+      const audit = (await send(body))?.audit;
+      wrote(requestId, audit, asScope);
+      if (token === latest.current) markStored(audit?.stored ?? false);
       return;
     }
     /** Only an unambiguous, successfully resolved lookup can supply routing context. */
     const previousReference = !serviceReferences(text).length && isServiceFollowUp(text) ? reference.current.resolved : null;
     setPending(true);
-    const reply = (await send({ question: text.trim().slice(0, 300), apiAvailable: !timeout, router: "model", requestId, ...(previousReference ? { previousReference } : {}) })) as NavigatorReply | null;
+    const reply = (await send({ question: text.trim().slice(0, 300), apiAvailable: !timeout, router: "model", requestId, ...retry, ...(previousReference ? { previousReference } : {}) })) as NavigatorReply | null;
     wrote(requestId, reply?.audit, asScope);
     if (token !== latest.current) return;
     setPending(false);
-    if (!reply || reply.router === "rules-fallback") { add({ ...base, result: reply?.outcome ?? (identity === "account" ? UNAVAILABLE : baseline), routing: { router: "rules-fallback", answer: "template" } }); return; }
-    add({ ...base, result: reply.outcome, routing: { router: "model", promptVersion: reply.promptVersion, answer: reply.answer.source === "model" ? `model:${reply.answer.promptVersion}` : "template" }, model: { name: reply.model, proposal: reply.proposal, accepted: reply.validation.ok, reason: reply.validation.reason, comparison: compareOutcomes(baseline, reply.outcome), answer: reply.answer, ...(previousReference ? { previousReference } : {}) } });
+    if (!reply || reply.router === "rules-fallback") { add({ ...base, stored: reply?.audit?.stored ?? null, result: reply?.outcome ?? (identity === "account" ? UNAVAILABLE : baseline), routing: { router: "rules-fallback", answer: "template", ...retry } }); return; }
+    add({ ...base, stored: reply.audit?.stored ?? null, result: reply.outcome, routing: { router: "model", promptVersion: reply.promptVersion, answer: reply.answer.source === "model" ? `model:${reply.answer.promptVersion}` : "template", ...retry }, model: { name: reply.model, proposal: reply.proposal, accepted: reply.validation.ok, reason: reply.validation.reason, comparison: compareOutcomes(baseline, reply.outcome), answer: reply.answer, ...(previousReference ? { previousReference } : {}) } });
+  }
+  async function copySupport(text: string) {
+    try { await navigator.clipboard.writeText(text); setSupport({ open: true, copied: "yes" }); }
+    catch { setSupport({ open: true, copied: "no" }); }
   }
   function submit(event: FormEvent) { event.preventDefault(); void ask(question); }
   function prepareGuide(index: number) {
@@ -257,11 +274,26 @@ export function NavigatorDemo() {
             <ol className="space-y-6">{turns.map((turn, index) => { const last = index === turns.length - 1; return <li key={turn.requestId} className="space-y-3">
               <p className="ml-auto w-fit max-w-[85%] break-words rounded-lg bg-secondary px-4 py-3 text-sm leading-relaxed"><span className="sr-only">You asked: </span>{turn.question || "(empty question)"}</p>
               <div className="space-y-3 rounded-lg border p-4">
-                <p className="inline-block rounded-full border bg-secondary px-3 py-1 text-xs font-medium" {...(last ? { "data-testid": "demo-state" } : {})}>{stateLabels[turn.result.state]}</p>
+                <p className="inline-block rounded-full border bg-secondary px-3 py-1 text-xs font-medium" {...(last ? { "data-testid": "demo-state" } : {})}>{isLookupFailure(turn.result) ? LOOKUP_FAILURE_TITLE : stateLabels[turn.result.state]}</p>
                 <p className="leading-relaxed" {...(last ? { "data-testid": "demo-message" } : {})}>{turn.result.message}</p>
                 {turn.result.destination && <p className="rounded-lg border p-3 text-sm leading-relaxed">Approved destination: <span className="font-medium">{turn.result.destination.label}</span> <span className="text-muted-foreground">(fictional screen—there is nothing to open in this demo)</span></p>}
                 {turn.result.fields && <dl className="rounded-lg border bg-secondary/30 p-3">{Object.entries(turn.result.fields).map(([key, value]) => <div key={key} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-3 py-1 text-sm"><dt className="text-muted-foreground">{({ serviceId: "Service ID", status: "Status", region: "Region", updatedAt: "Last updated" } as Record<string, string>)[key] ?? key}</dt><dd className="break-words font-medium">{value}</dd></div>)}</dl>}
-                <p className="text-xs text-muted-foreground">{turn.requestId} · {turn.model?.answer.source === "model" ? "Model-selected format, facts inserted by code" : "Fixed template wording"}</p>
+                {last && isLookupFailure(turn.result) && (() => { const left = retriesLeft(turn.attempt); const summary = supportSummary({ attempt: turn.attempt, askedAs: runSession?.label ?? session?.label ?? "unknown", router: routerLabels[turn.routing.router], occurredAt: turn.at, stored: turn.stored }); return <div className="space-y-3 border-t pt-3" data-testid="demo-recovery">
+                  <div className="flex flex-wrap gap-3">
+                    <Button type="button" className="min-h-11" disabled={pending || left === 0} onClick={() => void ask(turn.question, turn.attempt)}>Retry lookup</Button>
+                    <Button type="button" variant="outline" className="min-h-11" aria-expanded={support.open} aria-controls="demo-support-summary" onClick={() => setSupport(current => ({ open: !current.open, copied: "" }))}>Get support</Button>
+                  </div>
+                  <p className="text-sm leading-relaxed text-muted-foreground" data-testid="demo-recovery-note">{left === 0 ? `Retry limit reached: ${MAX_LOOKUP_RETRIES} retries were tried. Use Get support to pass this on.` : `A retry sends your saved question again as a new request, so your access is checked again and it is logged separately. ${left} of ${MAX_LOOKUP_RETRIES} ${left === 1 ? "retry" : "retries"} left.`}{left > 0 && timeout ? " The simulated timeout is still switched on, so a retry will fail again; switch it off to see a recovery." : ""}</p>
+                  {support.open && <div id="demo-support-summary" className="space-y-3 rounded-lg border bg-secondary/30 p-3">
+                    <p className="text-sm font-medium">Support summary</p>
+                    <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed" data-testid="demo-support-text">{summary}</pre>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button type="button" variant="outline" className="min-h-11" onClick={() => void copySupport(summary)}>Copy summary</Button>
+                      <p role="status" className="text-sm text-muted-foreground">{support.copied === "yes" ? "Copied to your clipboard." : support.copied === "no" ? "Copying was blocked by your browser. Select the text above to copy it." : ""}</p>
+                    </div>
+                  </div>}
+                </div>; })()}
+                <p className="text-xs text-muted-foreground">{turn.requestId}{turn.attempt.retryOf ? ` · Retry ${turn.attempt.attempt} of ${turn.attempt.retryOf}` : ""} · {turn.model?.answer.source === "model" ? "Model-selected format, facts inserted by code" : "Fixed template wording"}</p>
               </div>
             </li>; })}</ol>
             {pending && <p className="mt-5 leading-relaxed text-muted-foreground">{router === "model" ? "Asking the AI model…" : "Checking your access on the server…"}</p>}
@@ -311,7 +343,7 @@ export function NavigatorDemo() {
         {log.status === "ready" && log.events.length > 0 && <div className="mt-4 overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" tabIndex={0} role="group" aria-label="Stored audit entries, scrolls sideways on small screens"><table className="w-full min-w-[40rem] text-left text-xs">
           <caption className="pb-2 text-left text-sm text-muted-foreground">{log.events.length} {log.events.length === 1 ? "entry" : "entries"} for {session?.tenant}, newest first</caption>
           <thead><tr className="border-b"><th scope="col" className="py-2 pr-3 font-medium">Time (UTC)</th><th scope="col" className="py-2 pr-3 font-medium">Request</th><th scope="col" className="py-2 pr-3 font-medium">User</th><th scope="col" className="py-2 pr-3 font-medium">Router</th><th scope="col" className="py-2 pr-3 font-medium">Tool</th><th scope="col" className="py-2 pr-3 font-medium">Outcome</th><th scope="col" className="py-2 font-medium">Access decision</th></tr></thead>
-          <tbody>{log.events.map(event => <tr key={`${event.createdAt}-${event.requestId}`} className="border-b align-top"><td className="py-2 pr-3 font-mono">{event.createdAt.slice(11, 19)}</td><th scope="row" className="py-2 pr-3 font-mono font-normal">{event.requestId}</th><td className="py-2 pr-3 font-mono">{event.sessionId}{member && event.sessionId.endsWith(`:${member.code}`) ? " (you)" : ""}</td><td className="py-2 pr-3">{event.router}</td><td className="py-2 pr-3 font-mono">{event.tool}</td><td className="py-2 pr-3">{event.outcome}</td><td className="py-2 break-words">{event.policy}</td></tr>)}</tbody>
+          <tbody>{log.events.map(event => <tr key={`${event.createdAt}-${event.requestId}`} className="border-b align-top"><td className="py-2 pr-3 font-mono">{event.createdAt.slice(11, 19)}</td><th scope="row" className="py-2 pr-3 font-mono font-normal">{event.requestId}{event.retryOf ? <span className="block font-sans text-muted-foreground">retry of {event.retryOf}</span> : null}</th><td className="py-2 pr-3 font-mono">{event.sessionId}{member && event.sessionId.endsWith(`:${member.code}`) ? " (you)" : ""}</td><td className="py-2 pr-3">{event.router}</td><td className="py-2 pr-3 font-mono">{event.tool}</td><td className="py-2 pr-3">{event.outcome}</td><td className="py-2 break-words">{event.policy}</td></tr>)}</tbody>
         </table></div>}
       </section>
 

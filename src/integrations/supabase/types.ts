@@ -26,6 +26,7 @@ export type Database = {
           policy: string
           prompt_version: string | null
           request_id: string
+          retry_of: string | null
           router: string
           session_id: string
           tenant_id: string
@@ -44,6 +45,7 @@ export type Database = {
           policy: string
           prompt_version?: string | null
           request_id: string
+          retry_of?: string | null
           router: string
           session_id: string
           tenant_id: string
@@ -61,6 +63,7 @@ export type Database = {
           policy?: string
           prompt_version?: string | null
           request_id?: string
+          retry_of?: string | null
           router?: string
           session_id?: string
           tenant_id?: string
@@ -162,14 +165,19 @@ export type Database = {
           corrections: number
           created_at: string
           elapsed_ms: number
+          empty_searches: number
+          fallbacks: number
+          follow_ups: number
           gave_up: boolean
           id: string
           model_calls: number
           participant: string
           position: number
           queries: number
+          rephrases: number
           success: boolean
           task_id: string
+          wrong_opens: number
         }
         ComputedFields: never
         Insert: {
@@ -178,14 +186,19 @@ export type Database = {
           corrections: number
           created_at?: string
           elapsed_ms: number
+          empty_searches?: number
+          fallbacks?: number
+          follow_ups?: number
           gave_up?: boolean
           id?: string
           model_calls?: number
           participant: string
           position: number
           queries: number
+          rephrases?: number
           success: boolean
           task_id: string
+          wrong_opens?: number
         }
         Update: {
           approach?: string
@@ -193,14 +206,19 @@ export type Database = {
           corrections?: number
           created_at?: string
           elapsed_ms?: number
+          empty_searches?: number
+          fallbacks?: number
+          follow_ups?: number
           gave_up?: boolean
           id?: string
           model_calls?: number
           participant?: string
           position?: number
           queries?: number
+          rephrases?: number
           success?: boolean
           task_id?: string
+          wrong_opens?: number
         }
         Relationships: [
           {

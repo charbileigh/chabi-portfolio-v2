@@ -21,6 +21,8 @@ const requestSchema = z.object({
   /** Random handle for one demo run. It only groups stored audit events; it grants no access to data. */
   runId: z.string().uuid().optional(),
   requestId: z.string().regex(/^REQ-DEMO-\d{3,6}$/).optional(),
+  /** Set on a retry of a failed lookup: the original request's ID. It only links audit entries; the retry is decided from scratch. */
+  retryOf: z.string().regex(/^REQ-DEMO-\d{3,6}$/).optional(),
 });
 
 /** How the final reply text was produced. Only successful service lookups can use model text. */
@@ -148,12 +150,12 @@ export async function handleNavigatorRequest(request: Request, store: AuditStore
   try { body = await request.json(); } catch { return json(400, { error: "Invalid request." }); }
   const parsed = requestSchema.safeParse(body);
   if (!parsed.success) return json(400, { error: "Ask a question of up to 300 characters." });
-  const { question, sessionId, apiAvailable, previousReference, router, needsChoice, runId, requestId } = parsed.data;
+  const { question, sessionId, apiAvailable, previousReference, router, needsChoice, runId, requestId, retryOf } = parsed.data;
   const session = demoSessions.find(item => item.id === sessionId);
   if (!session) return json(400, { error: "Unknown demo session." });
 
   const started = performance.now();
   const { reply, routing } = await runNavigator({ question, apiAvailable, ...(router ? { router } : {}), ...(previousReference ? { previousReference } : {}), ...(needsChoice ? { needsChoice } : {}) }, session);
-  if (runId && requestId) reply.audit = await recordAudit(store, { ...buildAuditRecord(runId, requestId, session, reply.outcome, routing), elapsedMs: Math.max(0, performance.now() - started) });
+  if (runId && requestId) reply.audit = await recordAudit(store, { ...buildAuditRecord(runId, requestId, session, reply.outcome, routing, null, retryOf ?? null), elapsedMs: Math.max(0, performance.now() - started) });
   return json(200, reply);
 }

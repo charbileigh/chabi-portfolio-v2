@@ -34,5 +34,7 @@ export const operatorAskSchema = z.object({
   needsChoice: z.boolean().optional(),
   previousReference: z.string().regex(/^SVC-DEMO-\d{1,6}$/i).optional(),
   requestId: z.string().regex(/^REQ-DEMO-\d{3,6}$/),
+  /** Set on a retry of a failed lookup: the original request's ID. */
+  retryOf: z.string().regex(/^REQ-DEMO-\d{3,6}$/).optional(),
 });
 export type OperatorAsk = z.infer<typeof operatorAskSchema>;

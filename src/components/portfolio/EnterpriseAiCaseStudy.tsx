@@ -151,6 +151,7 @@ export function EnterpriseAiCaseStudy() {
               <Notes items={[
                 { title: "More forgiving wording", body: "Common misspellings, loosely typed references such as ‘svc demo 104’ and phrases such as ‘how do I get to’ are understood. A mistyped service reference is never guessed." },
                 { title: "No wasted lookups", body: "A closing remark such as ‘Thanks, it helped.’ or a request to change something no longer reuses the remembered service, so no platform call is made." },
+                { title: "Recovery when a lookup fails", body: "If the platform does not answer in time, the assistant keeps the question and offers Retry lookup and Get support. Each retry is checked for access again and logged as its own request; the support summary holds the request ID and the failure reason only." },
                 { title: "Detailed comparison", body: "The rules and the AI are compared on the tool, screen, service, number of platform calls and outcome. Differences are shown even when both replies succeed, in the demo and in the evaluation report." },
                 { title: "Monitoring page", body: "Average and 95th-percentile response times, fallbacks, tool-selection accuracy and failures, calculated from the evaluation run. Cost is shown as pending." },
               ]} />

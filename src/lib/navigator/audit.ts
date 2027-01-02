@@ -18,6 +18,8 @@ export type AuditRecord = {
   userId: string | null;
   /** Server decision time only; older events have no measurement. */
   elapsedMs?: number | null;
+  /** Request ID of the original failed lookup when this request is a retry. A label for tracing only; it grants nothing. */
+  retryOf?: string | null;
 };
 export type StoredAuditEvent = Omit<AuditRecord, "userId"> & { createdAt: string };
 export type AuditWrite = { stored: boolean; reason: string | null };
@@ -35,11 +37,11 @@ export const storedPolicy = (policy: string) =>
   (/^model proposal rejected: unexpected argument/.test(policy) ? "model proposal rejected: unexpected argument; no tool run" : policy).slice(0, 200);
 
 /** Tenant and user come from the server-side session only; nothing the caller typed can set them. */
-export function buildAuditRecord(demoRunId: string, requestId: string, session: Session, result: Outcome, routing: { router: AuditRouter; promptVersion?: string; answer?: string }, userId: string | null = null): AuditRecord {
+export function buildAuditRecord(demoRunId: string, requestId: string, session: Session, result: Outcome, routing: { router: AuditRouter; promptVersion?: string; answer?: string }, userId: string | null = null, retryOf: string | null = null): AuditRecord {
   return {
     demoRunId, requestId, tenantId: session.tenant, sessionId: session.id, router: routing.router,
     tool: result.tool ?? "none", outcome: result.state, policy: storedPolicy(result.policy), apiCalls: result.apiCalls,
-    promptVersion: routing.promptVersion ?? null, answer: routing.answer ?? null, userId,
+    promptVersion: routing.promptVersion ?? null, answer: routing.answer ?? null, userId, retryOf,
   };
 }
 

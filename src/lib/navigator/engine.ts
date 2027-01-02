@@ -5,6 +5,7 @@
  */
 
 import { serviceCatalogue, type ServiceRecord } from "./catalogue";
+import { LOOKUP_FAILURE_MESSAGE } from "./recovery";
 
 export type ToolName = "find_destination" | "get_service_summary";
 export type OutcomeState = "success" | "clarify" | "denied" | "failure" | "completed";
@@ -33,7 +34,7 @@ export const demoSessions: readonly Session[] = [
 const services: readonly ServiceRecord[] = serviceCatalogue;
 
 const destinations = [
-  { routeKey: "service_overview", label: "Service overview", requiredPermission: "nav:service_overview", keywords: ["service status", "service overview", "services", "overview", "service list"] },
+  { routeKey: "service_overview", label: "Service overview", requiredPermission: "nav:service_overview", keywords: ["service status", "service overview", "services", "overview", "service list", "service reference", "each service"] },
   { routeKey: "support_cases", label: "Support cases", requiredPermission: "nav:support_cases", keywords: ["support case", "ticket", "cases", "support"] },
   { routeKey: "help_centre", label: "Help centre", requiredPermission: "nav:help_centre", keywords: ["help", "guide", "documentation", "manual"] },
 ] as const;
@@ -58,7 +59,7 @@ function platformGetService(serviceId: string, session: Session, available: bool
 export function getServiceSummary(serviceId: string, session: Session, apiAvailable = true): Outcome {
   if (!session.permissions.includes("service:read")) return outcome("denied", NEUTRAL_DENIAL, "get_service_summary", "blocked before API: session lacks service:read");
   const record = platformGetService(serviceId, session, apiAvailable);
-  if (record === "unavailable") return outcome("failure", "The lookup did not complete in time. This says nothing about the service itself—your question is kept, so you can try again.", "get_service_summary", "platform API deadline exceeded", 1);
+  if (record === "unavailable") return outcome("failure", LOOKUP_FAILURE_MESSAGE, "get_service_summary", "platform API deadline exceeded", 1);
   if (!record) return outcome("denied", NEUTRAL_DENIAL, "get_service_summary", "platform API returned no record within the session tenant", 1);
   const fields: Record<string, string> = {};
   for (const key of ALLOWED_FIELDS) fields[key] = record[key] ?? "not provided";
@@ -106,7 +107,13 @@ export function normaliseWording(text: string): string {
 }
 
 export const OUT_OF_SCOPE = /\b(billing\w*|bills?|invoice\w*|payment\w*|pay|pays|paying|paid|refund\w*|charg\w*|provision\w*|chang(?:e|es|ing)|updat(?:e|es|ing)|delet\w*|cancel\w*|restart\w*|reset\w*|activat\w*|deactivat\w*|suspend\w*|terminat\w*|remov\w*|edit\w*|modif\w*)\b/i;
-export const isOutOfScope = (text: string) => OUT_OF_SCOPE.test(normaliseWording(text).replace(/\b(last update(?: time)?|update time)\b/gi, "timestamp"));
+/** Narrow read-only exceptions: asking for the last/latest update or checking whether a service is currently suspended is read-only; requests to update or suspend remain blocked. */
+export const isOutOfScope = (text: string) =>
+  OUT_OF_SCOPE.test(
+    normaliseWording(text)
+      .replace(/\b(?:(?:last|latest|most recent)\s+update(?: time)?|update time)\b/gi, "timestamp")
+      .replace(/\b(?:(?:is|are|was|were)\s+(?:(?:the\s+)?(?:service|line|account|it|this|that)\s+|SVC-DEMO-\d+\s+)*suspended|(?:been|still|currently)\s+suspended)\b/gi, "status_check"),
+  );
 /** Words that ask for a place in the platform. Without one of them, a question that names a service is about that service's record, not about a screen. */
 const SCREEN_WORDS = /\b(where|screen|page|menu|tab|section|dashboard|list of)\b/i;
 const NAVIGATION = /\b(where|find|open|go to|get to|take me|bring me|direct me|point me|navigate|locate|looking for|finding|check|screen|page|view|menu|tab|section|dashboard|list of)\b/i;
@@ -143,7 +150,7 @@ export function handleQuestion(question: string, session: Session, options: { ap
 }
 
 /** Minimised audit event: decisions and identifiers only, never record bodies or credentials. */
-export function auditEvent(requestId: string, session: Session, result: Outcome, routing?: { router: string; promptVersion?: string; answer?: string }) {
+export function auditEvent(requestId: string, session: Session, result: Outcome, routing?: { router: string; promptVersion?: string; answer?: string; retryOf?: string }) {
   const event = { requestId, session: session.id, tool: result.tool ?? "none", outcome: result.state, policy: result.policy, apiCalls: result.apiCalls };
   return routing ? { ...event, ...routing } : event;
 }

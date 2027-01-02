@@ -27,7 +27,7 @@ describe("Guided AI demo", () => {
     fireEvent.click(screen.getByRole("button", { name: "Start guided AI demo" }));
     expect(screen.getByRole("radio", { name: "AI model proposes the tool call and selects the answer format" })).toBeChecked();
     expect(screen.getByRole("button", { name: "Next step" })).toBeDisabled();
-    const states = ["Success", "Success", "Access denied / unavailable record", "Temporary failure"];
+    const states = ["Success", "Success", "Access denied / unavailable record", "Service lookup temporarily unavailable"];
     for (const state of states) {
       fireEvent.click(screen.getByRole("button", { name: "Run guided question" }));
       await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent(state));
@@ -275,5 +275,102 @@ describe("Navigator demo with a real account", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent("Temporary failure"));
     expect(screen.getByTestId("demo-message")).not.toHaveTextContent("Active");
+  });
+});
+
+describe("Navigator demo lookup failure recovery", () => {
+  const QUESTION = "What is the status of SVC-DEMO-104?";
+  const stub = () => {
+    const fetchMock = vi.fn(async (url: unknown, _init: RequestInit) => new Response(JSON.stringify(url === "/api/public/navigator-audit" ? { events: [] } : { router: "rules", outcome: {}, audit: { stored: true, reason: null } })));
+    vi.stubGlobal("fetch", fetchMock);
+    return () => fetchMock.mock.calls.filter(([url]) => url === "/api/public/navigator").map(([, init]) => JSON.parse(String(init.body)));
+  };
+  const fail = () => {
+    fireEvent.click(screen.getByLabelText("Simulate a platform API timeout"));
+    fireEvent.change(screen.getByLabelText("Your question"), { target: { value: QUESTION } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+  };
+
+  it("keeps the question, retries it as a new request without retyping and shows the recovered answer", async () => {
+    const asks = stub();
+    render(<NavigatorDemo />);
+    fail();
+    expect(screen.getByTestId("demo-state")).toHaveTextContent("Service lookup temporarily unavailable");
+    expect(screen.getByTestId("demo-message")).toHaveTextContent("Your original question has been saved for this conversation.");
+    expect(screen.getByTestId("demo-recovery-note")).toHaveTextContent("switch it off to see a recovery");
+    fireEvent.click(screen.getByLabelText("Simulate a platform API timeout"));
+    fireEvent.change(screen.getByLabelText("Your question"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: "Retry lookup" }));
+    expect(screen.getByTestId("demo-state")).toHaveTextContent("Success");
+    expect(screen.getByTestId("demo-message")).toHaveTextContent("SVC-DEMO-104 is Active");
+    expect(screen.getByText(/REQ-DEMO-002 · Retry 1 of REQ-DEMO-001/)).toBeVisible();
+    expect(screen.queryByTestId("demo-recovery")).not.toBeInTheDocument();
+    await waitFor(() => expect(asks()).toHaveLength(2));
+    expect(asks()[0]).not.toHaveProperty("retryOf");
+    expect(asks()[1]).toMatchObject({ question: QUESTION, requestId: "REQ-DEMO-002", retryOf: "REQ-DEMO-001", apiAvailable: true, sessionId: "a-operator", router: "rules" });
+  });
+
+  it("gives a copyable support summary with the request ID and failure reason, without the question", async () => {
+    stub();
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    render(<NavigatorDemo />);
+    fail();
+    expect(screen.queryByTestId("demo-support-text")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Get support" }));
+    const summary = screen.getByTestId("demo-support-text");
+    expect(summary).toHaveTextContent("Request ID: REQ-DEMO-001");
+    expect(summary).toHaveTextContent("Failure reason: Service lookup timed out");
+    expect(summary).toHaveTextContent("Asked as: Operator · TENANT-DEMO-A");
+    expect(summary).not.toHaveTextContent("SVC-DEMO-104");
+    fireEvent.click(screen.getByRole("button", { name: "Copy summary" }));
+    await waitFor(() => expect(screen.getByText("Copied to your clipboard.")).toBeVisible());
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Request ID: REQ-DEMO-001"));
+  });
+
+  it("sends each repeated failure as its own request and stops at the retry limit", async () => {
+    const asks = stub();
+    render(<NavigatorDemo />);
+    fail();
+    for (let retry = 1; retry <= 3; retry += 1) {
+      fireEvent.click(screen.getByRole("button", { name: "Retry lookup" }));
+      expect(screen.getByTestId("demo-state")).toHaveTextContent("Service lookup temporarily unavailable");
+    }
+    expect(screen.getByRole("button", { name: "Retry lookup" })).toBeDisabled();
+    expect(screen.getByTestId("demo-recovery-note")).toHaveTextContent("Retry limit reached");
+    fireEvent.click(screen.getByRole("button", { name: "Get support" }));
+    expect(screen.getByTestId("demo-support-text")).toHaveTextContent("Request ID: REQ-DEMO-004");
+    expect(screen.getByTestId("demo-support-text")).toHaveTextContent("Original request ID: REQ-DEMO-001");
+    await waitFor(() => expect(asks()).toHaveLength(4));
+    expect(asks().map(body => [body.requestId, body.retryOf])).toEqual([["REQ-DEMO-001", undefined], ["REQ-DEMO-002", "REQ-DEMO-001"], ["REQ-DEMO-003", "REQ-DEMO-001"], ["REQ-DEMO-004", "REQ-DEMO-001"]]);
+  });
+
+  it("drops the saved question when the user changes, so a restricted user is never offered the retry", () => {
+    stub();
+    render(<NavigatorDemo />);
+    fail();
+    expect(screen.getByRole("button", { name: "Retry lookup" })).toBeVisible();
+    fireEvent.click(screen.getByRole("radio", { name: "Help-desk viewer · TENANT-DEMO-A (no service access)" }));
+    expect(screen.queryByTestId("demo-recovery")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    expect(screen.getByTestId("demo-state")).toHaveTextContent("Access denied / unavailable record");
+    expect(screen.queryByRole("button", { name: "Retry lookup" })).not.toBeInTheDocument();
+  });
+
+  it("shows the server's decision when a signed-in account retries and access is refused", async () => {
+    const failure = { state: "failure", message: "We couldn’t retrieve the service details.", tool: "get_service_summary", policy: "platform API deadline exceeded", apiCalls: 1, fields: null, destination: null };
+    const denied = { state: "denied", message: "Server says no.", tool: "get_service_summary", policy: "blocked before API: session lacks service:read", apiCalls: 0, fields: null, destination: null };
+    const ask = vi.fn(async (input: { retryOf?: string }) => ({ router: "rules", outcome: input.retryOf ? denied : failure, audit: { stored: true, reason: null } }));
+    account.current = { ...account.current, status: "member", email: "a@example.com", membership: { tenant: "TENANT-DEMO-A", role: "operator", code: "U-ABC123" }, ask, readLog: async () => ({ ok: true, events: [] }) };
+    render(<NavigatorDemo />);
+    fireEvent.click(screen.getByRole("radio", { name: "My own account (real sign-in)" }));
+    fireEvent.change(screen.getByLabelText("Your question"), { target: { value: QUESTION } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+    await waitFor(() => expect(screen.getByTestId("demo-state")).toHaveTextContent("Service lookup temporarily unavailable"));
+    fireEvent.click(screen.getByRole("button", { name: "Retry lookup" }));
+    await waitFor(() => expect(screen.getByTestId("demo-message")).toHaveTextContent("Server says no."));
+    expect(ask).toHaveBeenLastCalledWith({ question: QUESTION, apiAvailable: true, router: "rules", needsChoice: false, requestId: "REQ-DEMO-002", retryOf: "REQ-DEMO-001" });
+    expect(screen.queryByTestId("demo-recovery")).not.toBeInTheDocument();
+    account.current = { ...account.current, status: "signedOut", membership: null };
   });
 });

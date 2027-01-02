@@ -42,15 +42,16 @@ export type OperatorReply = (NavigatorReply | RulesReply) & { audit: AuditWrite 
 export async function askAsOperator(userId: string, input: OperatorAsk, membership: MembershipSource, store: AuditStore = databaseAuditStore): Promise<OperatorReply | null> {
   const member = await membership(userId);
   if (!member) return null;
+  // A retry is answered like any other request: the membership is read again and every check runs again.
   const session = sessionForMembership(member);
   const started = performance.now();
   const { reply, routing } = await runNavigator({ question: input.question, apiAvailable: input.apiAvailable, router: input.router, ...(input.previousReference ? { previousReference: input.previousReference } : {}), ...(input.needsChoice ? { needsChoice: true } : {}) }, session);
   // The account id doubles as the grouping handle, which also caps stored entries per account.
-  const audit = await recordAudit(store, { ...buildAuditRecord(userId, input.requestId, session, reply.outcome, routing, userId), elapsedMs: Math.max(0, performance.now() - started) });
+  const audit = await recordAudit(store, { ...buildAuditRecord(userId, input.requestId, session, reply.outcome, routing, userId, input.retryOf ?? null), elapsedMs: Math.max(0, performance.now() - started) });
   return { ...reply, audit };
 }
 
-const READ_COLUMNS = "created_at, request_id, tenant_id, session_id, router, tool, outcome, policy, api_calls, prompt_version, answer, elapsed_ms";
+const READ_COLUMNS = "created_at, request_id, tenant_id, session_id, router, tool, outcome, policy, api_calls, prompt_version, answer, elapsed_ms, retry_of";
 
 /** Reads the log with the caller's own access, so the database applies the tenant rule; the role and tenant are checked here as well. */
 export async function readOperatorAudit(supabase: UserClient, userId: string): Promise<AuditRead> {
@@ -61,7 +62,7 @@ export async function readOperatorAudit(supabase: UserClient, userId: string): P
   if (error) throw new Error(error.message);
   const events = (data ?? []).filter(row => row.tenant_id === member.tenant).map((row): StoredAuditEvent => ({
     createdAt: row.created_at, demoRunId: "", requestId: row.request_id, tenantId: row.tenant_id, sessionId: row.session_id, router: row.router as AuditRouter,
-    tool: row.tool, outcome: row.outcome as Outcome["state"], policy: row.policy, apiCalls: row.api_calls, promptVersion: row.prompt_version, answer: row.answer, elapsedMs: row.elapsed_ms,
+    tool: row.tool, outcome: row.outcome as Outcome["state"], policy: row.policy, apiCalls: row.api_calls, promptVersion: row.prompt_version, answer: row.answer, elapsedMs: row.elapsed_ms, retryOf: row.retry_of,
   }));
   return { ok: true, events };
 }
